@@ -14,8 +14,8 @@ class MusicBeatState extends State {
 	public var rhythmTracker:core.rhythm.RhythmTracker;
 
 	#if HSCRIPT_ALLOWED
-	var script:ScriptHandler;
 	public var scriptClassName:String = null;
+	var script:ScriptHandler;
 	#end
 
 	var infoHelp:InfoHelpDebug;
@@ -59,29 +59,10 @@ class MusicBeatState extends State {
 	}
 	#end
 
-	public function reloadStateScript() {
-		#if HSCRIPT_ALLOWED
-		script.hotReload();
-		#end
-		@:privateAccess Paths.persistentPathCache.clear();
-		#if HSCRIPT_ALLOWED
-		if (scriptClassName != null) {
-			var name = scriptClassName;
-			MusicBeatState.skipNextTransIn = true;
-			MusicBeatState.skipNextTransOut = true;
-			MusicBeatState.switchState(() -> modding.scripting.types.ScriptClass.load(name));
-			return;
-		}
-		#end
-		MusicBeatState.resetState();
-	}
-
 	override function update(elapsed:Float):Void {
 		super.update(elapsed);
 
 		if (core.ConfigMain.globalData.developerMode) {
-			if (FlxG.keys.justPressed.F5)
-				reloadStateScript();
 			if (FlxG.keys.justPressed.F4)
 				infoHelp.openUI();
 		}

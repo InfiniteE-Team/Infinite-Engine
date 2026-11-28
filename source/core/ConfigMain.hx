@@ -79,6 +79,8 @@ class ConfigMain extends flixel.FlxState {
 		cursor = new CursorConfig();
 		cursor.loadCursor();
 
+		FlxG.plugins.addPlugin(new modding.HotReloadStates());
+
 		if (mainState != null) {
 			var innerState:() -> MusicBeatState = () -> {
 				var cls = Type.resolveClass(mainState);

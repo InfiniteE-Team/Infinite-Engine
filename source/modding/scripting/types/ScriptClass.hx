@@ -11,8 +11,12 @@ class ScriptClass {
 
 	public static function switchState(className:String, ?args:Array<Dynamic>):Void {
 		var state = load(className, args);
-		if (state == null)
+		if (state == null) {
+			Console.log('ScriptClass: Cannot switch to "$className" — state not found.', true);
+			FlxG.switchState(() ->
+				new states.CrashState('ScriptClass: State "$className" not found.\n\nMake sure the file exists at:\n  source/states/$className.hx\n\nInside your mod or the base engine folder.'));
 			return;
+		}
 		MusicBeatState.switchState(() -> state);
 	}
 
@@ -29,7 +33,7 @@ class ScriptClass {
 		if (checkIsClass(content)) {
 			var state = loadAsClass(path, className, content, args);
 			if (state != null) {
-				@:privateAccess state.scriptClassName = className;
+				state.scriptClassName = className;
 				return state;
 			}
 			return loadStateFallback(className, args);
@@ -112,8 +116,11 @@ class ScriptClass {
 
 	public static function openSubstate(className:String, ?args:Array<Dynamic>):Void {
 		var sub = loadSub(className, args);
-		if (sub != null)
-			FlxG.state.openSubState(sub);
+		if (sub == null) {
+			Console.log('ScriptClass: Cannot open substate "$className" — not found.', true);
+			return;
+		}
+		FlxG.state.openSubState(sub);
 	}
 
 	public static function loadAsClass<T>(path:String, className:String, content:String, args:Array<Dynamic>):T {

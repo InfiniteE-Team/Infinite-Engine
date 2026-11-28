@@ -224,9 +224,10 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 			FlxG.cameras.add(camSubtitles, false);
 	}
 
-	override public function reloadStateScript() {
+	public function onHotReload():Void {
 		#if HSCRIPT_ALLOWED
-		script.hotReload();
+		if (script != null)
+			script.hotReload();
 		#end
 		if (game.PlayState.instance != null)
 			MusicBeatState.switchState(() -> states.menus.LoadingState.forSong(songFolder, curDifficulty));

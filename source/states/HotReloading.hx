@@ -9,4 +9,6 @@ interface HotReloading {
 	public var prebuilt(default, null):Bool;
 
 	public function prebuildStep():Bool;
+
+	public function onHotReload():Void;
 }
