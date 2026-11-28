@@ -28,7 +28,11 @@ class ScriptClass {
 
 		if (checkIsClass(content)) {
 			var state = loadAsClass(path, className, content, args);
-			return state != null ? state : loadStateFallback(className, args);
+			if (state != null) {
+				@:privateAccess state.scriptClassName = className;
+				return state;
+			}
+			return loadStateFallback(className, args);
 		}
 
 		var state = new MusicBeatState();

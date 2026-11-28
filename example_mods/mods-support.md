@@ -1,6 +1,4 @@
-# Modding Guide — Friday Night Funkin': Infinite Engine
-> Engine version: **0.1.0-pre** · API version: **0.1.0**
-
+# Modding Guide **0.1.0-pre** API version: **0.1.0**
 ---
 
 ## Folder structure
@@ -39,38 +37,40 @@ mods/
     │   │   ├── cursor.json
     │   │   └── cursorCustom.png
     │   └── fonts/...
-    └── menus/
-        ├── freeplay/
-        │   └── albums/
-        ├── mainmenu/...
-        ├── options/...
-        │   └── options.json <- custom options
-        ├── title/...
-        ├── stickers/...
-        │    └── skin-custom
-        │           ├── sticker1.png
-        │           ├── sticker2.png ....
-        │           └── skin-custom.json
-        ├── credits/
-        │    └── credits.json <- custom credits
-        ├── loading/
-        │    └── characters/
-        │           └── customCharacter/...
-        │               ├── customCharacter.json
-        │               ├── customCharacter.png
-        │               └── customCharacter.xml
-        └── storymenu/
-            ├── chars/
-            │       ├── customcharacter.png
-            │       ├── customCharacter.xml
-            │       └── customCharacter.json
-            ├── difficulties/
-            │       └── customDifficulty.png
-            ├── ui/...
-            └── weeks/
-                    ├── weekCustom.png
-                    └── weekCustom.json
-
+    ├── menus/
+    │   ├── freeplay/
+    │   │   └── albums/
+    │   ├── mainmenu/...
+    │   ├── options/...
+    │   │   └── options.json <- custom options
+    │   ├── title/...
+    │   ├── stickers/...
+    │   │    └── skin-custom
+    │   │           ├── sticker1.png
+    │   │           ├── sticker2.png ....
+    │   │           └── skin-custom.json
+    │   ├── credits/
+    │   │    └── credits.json <- custom credits
+    │   ├── loading/
+    │   │    └── characters/
+    │   │           └── customCharacter/...
+    │   │               ├── customCharacter.json
+    │   │               ├── customCharacter.png
+    │   │               └── customCharacter.xml
+    │   └── storymenu/
+    │       ├── chars/
+    │       │       ├── customcharacter.png
+    │       │       ├── customCharacter.xml
+    │       │       └── customCharacter.json
+    │       ├── difficulties/
+    │       │       └── customDifficulty.png
+    │       ├── ui/...
+    │       └── weeks/
+    │               ├── weekCustom.png
+    │               └── weekCustom.json
+    └── source/ <-- menus or classes
+        ├── states/... <- optional HxScript / Lua scripts
+        └── substates/... <- optional HxScript / Lua scripts
 
 ```
 

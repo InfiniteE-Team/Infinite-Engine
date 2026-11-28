@@ -1,12 +1,10 @@
 package states;
 
 import core.json.JsonWatcher;
-import states.menus.FreeplayState;
 import utils.InfoHelpDebug;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end
-import game.controllers.InputController;
 
 class MusicBeatState extends State {
 	public static var nextStickerPack:String = null;
@@ -17,6 +15,7 @@ class MusicBeatState extends State {
 
 	#if HSCRIPT_ALLOWED
 	var script:ScriptHandler;
+	public var scriptClassName:String = null;
 	#end
 
 	var infoHelp:InfoHelpDebug;
@@ -64,8 +63,17 @@ class MusicBeatState extends State {
 		#if HSCRIPT_ALLOWED
 		script.hotReload();
 		#end
-		MusicBeatState.resetState();
 		@:privateAccess Paths.persistentPathCache.clear();
+		#if HSCRIPT_ALLOWED
+		if (scriptClassName != null) {
+			var name = scriptClassName;
+			MusicBeatState.skipNextTransIn = true;
+			MusicBeatState.skipNextTransOut = true;
+			MusicBeatState.switchState(() -> modding.scripting.types.ScriptClass.load(name));
+			return;
+		}
+		#end
+		MusicBeatState.resetState();
 	}
 
 	override function update(elapsed:Float):Void {
