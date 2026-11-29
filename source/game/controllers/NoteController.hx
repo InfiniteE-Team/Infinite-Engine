@@ -555,6 +555,10 @@ class NoteController {
 			if (spawnTime - songTime < spawnWindow) {
 				var strums = note.strumline;
 				note.visible = note.strum.visible && (strums != null ? strums.notesVisible : true);
+				if (strums != null) {
+					note.alpha = strums.alpha;
+				}
+
 				if (sustain != null) {
 					sustains.add(sustain);
 					strums?.sustains.add(sustain);
