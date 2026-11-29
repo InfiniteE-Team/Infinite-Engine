@@ -36,8 +36,8 @@ class ModchartSystem extends FlxBasic {
 	var _events:Array<ScheduledEvent> = [];
 	var _eventsDirty:Bool = false;
 
-	var _baseX:Array<Float> = [];
-	var _baseY:Array<Float> = [];
+	var baseX:Array<Float> = [];
+	var baseY:Array<Float> = [];
 	var _lastX:Array<Null<Float>> = [];
 	var _lastY:Array<Null<Float>> = [];
 	var _baseScaleX:Array<Float> = [];
@@ -54,8 +54,8 @@ class ModchartSystem extends FlxBasic {
 	}
 
 	public function cacheStrumBase():Void {
-		_baseX = [];
-		_baseY = [];
+		baseX = [];
+		baseY = [];
 		_lastX = [];
 		_lastY = [];
 		_baseScaleX = [];
@@ -68,8 +68,8 @@ class ModchartSystem extends FlxBasic {
 			final s = _nc.strums.members[i];
 			if (s == null)
 				continue;
-			_baseX[i] = s.x;
-			_baseY[i] = s.y;
+			baseX[i] = s.x;
+			baseY[i] = s.y;
 			_lastX[i] = s.x;
 			_lastY[i] = s.y;
 			_baseScaleX[i] = s.scale.x;
@@ -83,9 +83,9 @@ class ModchartSystem extends FlxBasic {
 	public function syncBase():Void {
 		for (i in 0..._nc.strums.length) {
 			final s = _nc.strums.members[i];
-			if (s != null){
-				_baseX[i] = s.x;
-				_baseY[i] = s.y;
+			if (s != null) {
+				baseX[i] = s.x;
+				baseY[i] = s.y;
 				_lastX[i] = s.x;
 				_lastY[i] = s.y;
 			}
@@ -153,6 +153,28 @@ class ModchartSystem extends FlxBasic {
 			}
 			mod.markDirty();
 		});
+	}
+
+	public function evaluateNotePos(lane:Int, beat:Float, timeDiff:Float, scrollMult:Float, downscroll:Bool):{x:Float, y:Float} {
+		final bx = baseX[lane] ?? 0.0;
+		final by = baseY[lane] ?? 0.0;
+
+		var baseNoteX = bx;
+		var baseNoteY = downscroll ? by - (timeDiff * scrollMult) : by + (timeDiff * scrollMult);
+
+		final r = evaluateForPoint(lane, beat);
+
+		var fx = baseNoteX + r.x;
+		var fy = baseNoteY + r.y;
+
+		// Z Perspective
+		if (r.z != 0) {
+			final scale = focalLength / (focalLength + r.z);
+			fx += (baseNoteX + r.x - FlxG.width * 0.5) * (scale - 1);
+			fy += (baseNoteY + r.y - FlxG.height * 0.5) * (scale - 1);
+		}
+
+		return {x: fx, y: fy};
 	}
 
 	public function easeModSub(tag:Null<String>, beat:Null<Float>, duration:Null<Float>, easeFunc:Null<Float->Float>, props:Dynamic):Void {
@@ -233,10 +255,10 @@ class ModchartSystem extends FlxBasic {
 	}
 
 	public function getBaseX(idx:Int):Float
-		return _baseX[idx] ?? 0.0;
+		return baseX[idx] ?? 0.0;
 
 	public function getBaseY(idx:Int):Float
-		return _baseY[idx] ?? 0.0;
+		return baseY[idx] ?? 0.0;
 
 	public function getStrumCount():Int
 		return _nc.strums.length;
@@ -303,13 +325,13 @@ class ModchartSystem extends FlxBasic {
 				continue;
 
 			// a script moved the strum since last frame, keep that move -JloorDev
-			if (i < _baseX.length && _lastX[i] != null && strum.x != _lastX[i])
-				_baseX[i] += strum.x - _lastX[i];
-			if (i < _baseY.length && _lastY[i] != null && strum.y != _lastY[i])
-				_baseY[i] += strum.y - _lastY[i];
+			if (i < baseX.length && _lastX[i] != null && strum.x != _lastX[i])
+				baseX[i] += strum.x - _lastX[i];
+			if (i < baseY.length && _lastY[i] != null && strum.y != _lastY[i])
+				baseY[i] += strum.y - _lastY[i];
 
-			final bx = _baseX[i] ?? strum.x;
-			final by = _baseY[i] ?? strum.y;
+			final bx = baseX[i] ?? strum.x;
+			final by = baseY[i] ?? strum.y;
 			final bsx = _baseScaleX[i] ?? strum.scale.x;
 			final bsy = _baseScaleY[i] ?? strum.scale.y;
 			final ba = _baseAngle[i] ?? strum.angle;

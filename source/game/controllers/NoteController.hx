@@ -465,6 +465,7 @@ class NoteController {
 				sustain.reinitSustain(data.time, keys, strum.x, 0, charSkinData, skinForChar, data.lane, data.length, data.type, false);
 			} else {
 				sustain = new NoteSustain(data.time, keys, strum.x, 0, charSkinData, skinForChar, data.lane, data.length, data.type, false);
+				// sustain = new NoteSustainTrail(data.time, keys, strum.x, 0, charSkinData, skinForChar, data.lane, data.length, data.type, false);
 			}
 			sustain.ID = globalLane;
 			sustain.direction = globalLane;
@@ -555,10 +556,8 @@ class NoteController {
 			if (spawnTime - songTime < spawnWindow) {
 				var strums = note.strumline;
 				note.visible = note.strum.visible && (strums != null ? strums.notesVisible : true);
-				if (strums != null) {
+				if (strums != null)
 					note.alpha = strums.alpha;
-				}
-
 				if (sustain != null) {
 					sustains.add(sustain);
 					strums?.sustains.add(sustain);
@@ -633,6 +632,7 @@ class NoteController {
 			}
 		}
 
+		// sustain body
 		for (sustain in sustains.members) {
 			if (sustain == null)
 				continue;
@@ -735,6 +735,9 @@ class NoteController {
 			var scx = sustain.strum.x - sustain.strum.offset.x + sustain.strum.frameWidth * sustain.strum.scale.x * 0.5;
 			sustain.x = scx - sustain.frameWidth * sustain.scale.x * 0.5;
 			var strumMid = sustain.strum.y + (sustain.strum.frameHeight * 0.5) - (sustain.strum.offset.y * 1.45);
+
+			// var _isTrail = (sustain is NoteSustainTrail);
+
 			var scaledH:Float;
 			if (sustain.isHeld && sustain.strumTime <= songTime) {
 				var rem = Math.max(0, (sustain.strumTime + sustain.length) - songTime);
@@ -750,6 +753,10 @@ class NoteController {
 			}
 			sustain.offset.y = 0;
 			sustain.clipRect = null;
+			/*
+				if (_isTrail)
+					cast(sustain, NoteSustainTrail).rebuildMesh(sustain.x, sustain.y, scaledH, downscroll,
+						songTime, sm, game.PlayState.instance?.modchartSystem, lk, core.rhythm.RhythmCore.crochet); */
 			#if HSCRIPT_ALLOWED
 			if (scriptNC.hasScripts)
 				scriptNC.call("onSustainMovement", [sustain, songTime]);

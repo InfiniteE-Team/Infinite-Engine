@@ -1,243 +1,170 @@
 package game.objects.sprites.notes;
 
-import flixel.FlxSprite;
 import flixel.graphics.tile.FlxDrawTrianglesItem.DrawData;
-import core.assets.FunkinSprite;
-import core.json.extensions.SpriteData.ObjectData;
 import core.render.shaders.hardcode.RGBShader;
 import core.json.game.objects.NoteSkinData;
 
 /**
- * Triangle-mesh sustain trail.
- *
- * All vertex positions are expressed in *local space* (relative to the
- * sprite's own origin).  The `draw()` override adds `_point` (= world
- * x/y – offset) so the camera ends up with the correct world position.
- *
- * Coordinate convention (upscroll):
- *   Y = 0  → top of the trail  (earliest time / furthest away)
- *   Y > 0  → bottom of the trail (latest time / closest to strums)
- *
- * Two quads, 4 vertices each:
- *   Quad A (indices 0-3) – the repeating body tile
- *   Quad B (indices 4-7) – the hold-end cap
+ * Triangle-mesh sustain trail (body only — the hold-end cap is a
+ * separate NoteSustain sprite managed by NoteController).
  */
-class NoteSustainTrail extends Note {
-	// Winding: two CCW triangles per quad
-	static final TRIANGLE_VERTEX_INDICES:Array<Int> = [
-		0,
-		1,
-		2,
-		1,
-		2,
-		3, // quad A  (body)
-		4,
-		5,
-		6,
-		5,
-		6,
-		7 // quad B  (end cap)
-	];
-
-	public var length:Float = 0;
-	public var isHeld:Bool = false;
-	public var isSustainEnd:Bool = false;
-	public var parentNote:NoteSustainTrail = null;
+class NoteSustainTrail extends NoteSustain {
+	public static var SEGMENTS:Int = 12;
 
 	public var vertices:DrawData<Float> = new DrawData<Float>();
 	public var indices:DrawData<Int> = new DrawData<Int>();
 	public var uvtData:DrawData<Float> = new DrawData<Float>();
 
-	/** Fraction of the atlas frame height that the end-cap occupies. */
-	public var endOffset:Float = 0.5;
-
-	/**
-	 * Fraction of the atlas frame height at which the end-cap bottom
-	 * edge sits (measured from the same origin as endOffset).
-	 * Must be > endOffset.
-	 */
-	public var bottomClip:Float = 0.9;
-
-	// Derived from the atlas frame – populated in setupSustainData()
 	public var graphicWidth:Float = 0;
-
-	/** Total unclipped pixel height of the body portion. */
 	public var graphicHeight:Float = 0;
 
-	// Reference to NoteController so we can read scrollSpeed / isDownscroll
+	public var meshOffsetX:Float = 20;
+	public var meshOffsetY:Float = 50;
+
 	public var noteTrailControl:game.controllers.NoteController = null;
 
 	public function new(strumTime:Float, keys:Int, x:Float, y:Float, noteSkinData:NoteSkinData, noteSkin:String, direction:Int = 0, length:Float,
 			?noteType:String = 'normal', isSustainEnd:Bool = false) {
-		this.length = length;
-		this.isSustainEnd = isSustainEnd;
-
-		vertices = new DrawData<Float>(16, true);
-		uvtData = new DrawData<Float>(16, true);
-
-		super(strumTime, keys, x, y, noteSkinData, noteSkin, direction, noteType);
-
-		setIndices(TRIANGLE_VERTEX_INDICES);
+		super(strumTime, keys, x, y, noteSkinData, noteSkin, direction, length, noteType, isSustainEnd);
 		setupSustainData();
 	}
 
-	public function setIndices(idx:Array<Int>):Void {
-		if (indices.length == idx.length) {
-			for (i in 0...idx.length)
-				indices[i] = idx[i];
-		} else {
-			indices = new DrawData<Int>(idx.length, false, idx);
-		}
-	}
+	var holdFrame:flixel.graphics.frames.FlxFrame = null;
 
 	public function setupSustainData():Void {
-		if (graphic == null)
+		if (frames == null)
 			return;
-
-		// Width: 75 % of the atlas frame, matching the old code's intent
-		graphicWidth = (frame != null) ? (frame.frame.width * 0.75) : 15.0;
-
-		// Height uses the same 0.45 factor as NoteController's scrollMult,
-		// so the trail pixel height matches what NoteController computes.
-		// We use scrollSpeed=1.0 as the default; updateClipping multiplies
-		// by the actual speed each frame.
-		graphicHeight = length * 0.45;
-
-		updateClipping(strumTime);
+		var holdAnim = isSustainEnd ? 'note$direction-HoldEnd' : 'note$direction-Hold';
+		var anim = animation.getByName(holdAnim);
+		holdFrame = (anim != null && anim.frames.length > 0) ? frames.getByIndex(anim.frames[0]) : frame;
+		if (holdFrame != null)
+			graphicWidth = holdFrame.frame.width * scale.x;
 	}
 
-	/**
-	 * Rebuild vertex / UV data.
-	 *
-	 * Local-space convention (upscroll):
-	 *   Y = 0        → top anchor of the sprite (world: sustain.y)
-	 *   Y = totalH   → bottom of the full trail (world: sustain.y + totalH = strumMid)
-	 *
-	 * @param songTime    Current song position in ms.
-	 * @param scrollSpeed NoteController's current scrollSpeed.
-	 * @param strumMidY   World-space Y of the strum centre, used to clip the
-	 *                    bottom of the trail so it never draws past the receptor.
-	 *                    Pass 0 (default) to skip bottom-clipping.
-	 * @param isDownscroll Pass true to flip the clipping direction.
-	 */
-	public function updateClipping(songTime:Float = 0, scrollSpeed:Float = 1.0, strumMidY:Float = 0, isDownscroll:Bool = false):Void {
-		if (graphic == null || frame == null)
-			return;
-
-		var scrollMult:Float = 0.45 * scrollSpeed;
-		var totalH:Float = length * scrollMult; // full pixel height of the body
-
-		var remaining:Float = (strumTime + length) - songTime;
-		if (remaining <= 0) {
+	public function rebuildMesh(spawnX:Float, spawnY:Float, scaledH:Float, downscroll:Bool, songTime:Float = 0, scrollMult:Float = 1,
+			modchart:game.modchart.ModchartSystem = null, lane:Int = 0, crochet:Float = 500):Void {
+		var drawFrame = holdFrame ?? frame;
+		if (drawFrame == null || scaledH <= 0.1) {
 			visible = false;
+			vertices.length = 0;
+			indices.length = 0;
+			uvtData.length = 0;
 			return;
 		}
 		visible = true;
+		graphicHeight = scaledH;
 
-		var visibleH:Float = Math.min(remaining * scrollMult, totalH);
+		spawnX += meshOffsetX;
+		spawnY += meshOffsetY;
 
-		if (strumMidY != 0) {
-			if (!isDownscroll) {
-				var maxVisible:Float = strumMidY - y;
-				if (maxVisible <= 0) {
-					visible = false;
-					return;
-				}
-				visibleH = Math.min(visibleH, maxVisible);
-			} else {
-				var maxVisible:Float = y - strumMidY + totalH;
-				if (maxVisible <= 0) {
-					visible = false;
-					return;
-				}
-				visibleH = Math.min(visibleH, maxVisible);
-			}
+		var uv = drawFrame.uv;
+		var uL:Float = uv.left;
+		var uR:Float = uv.right;
+		var vT:Float = uv.top;
+		var vB:Float = uv.bottom;
+		var uvTileH:Float = vB - vT;
+		var framePixH:Float = drawFrame.frame.height;
+		var uvAccum:Float = 0.0;
+
+		var numVerts = SEGMENTS * 4;
+		var numIdx = SEGMENTS * 6;
+		if (vertices.length != numVerts * 2)
+			vertices = new DrawData<Float>(numVerts * 2, true);
+		if (indices.length != numIdx)
+			indices = new DrawData<Int>(numIdx, true);
+		if (uvtData.length != numVerts * 2)
+			uvtData = new DrawData<Float>(numVerts * 2, true);
+
+		var W:Float = graphicWidth;
+		var halfW:Float = W * 0.5;
+
+		var vertIdx:Int = 0;
+		var idxIdx:Int = 0;
+		var uvIdx:Int = 0;
+
+		var clipStartMs:Float = isHeld ? Math.max(songTime, strumTime) : strumTime;
+		var clipEndMs:Float = strumTime + length;
+
+		var getPoint = function(t:Float):{x:Float, y:Float} {
+			if (modchart == null)
+				return {x: halfW, y: t * scaledH};
+			var ms:Float = clipStartMs + (clipEndMs - clipStartMs) * t;
+			var timeDiff:Float = ms - songTime;
+			var beat:Float = crochet > 0 ? ms / crochet : 0.0;
+			var wp = modchart.evaluateNotePos(lane, beat, timeDiff, scrollMult, downscroll);
+			return {x: wp.x - spawnX + halfW, y: wp.y - spawnY};
+		};
+
+		for (i in 0...SEGMENTS) {
+			var t0:Float = i / SEGMENTS;
+			var t1:Float = (i + 1) / SEGMENTS;
+
+			var p0 = getPoint(t0);
+			var p1 = getPoint(t1);
+
+			var dx:Float = p1.x - p0.x;
+			var dy:Float = p1.y - p0.y;
+			var len:Float = Math.sqrt(dx * dx + dy * dy);
+			if (len < 0.001)
+				continue;
+
+			var nx:Float = (-dy / len) * halfW;
+			var ny:Float = (dx / len) * halfW;
+
+			var uvy0:Float = vT + ((uvAccum % framePixH) / framePixH) * uvTileH;
+			uvAccum += len;
+			var uvy1:Float = vT + ((uvAccum % framePixH) / framePixH) * uvTileH;
+
+			var base:Int = Std.int(vertIdx / 2);
+
+			vertices[vertIdx++] = p0.x - nx;
+			vertices[vertIdx++] = p0.y - ny; // TL
+			vertices[vertIdx++] = p0.x + nx;
+			vertices[vertIdx++] = p0.y + ny; // TR
+			vertices[vertIdx++] = p1.x - nx;
+			vertices[vertIdx++] = p1.y - ny; // BL
+			vertices[vertIdx++] = p1.x + nx;
+			vertices[vertIdx++] = p1.y + ny; // BR
+
+			uvtData[uvIdx++] = uL;
+			uvtData[uvIdx++] = uvy0; // TL
+			uvtData[uvIdx++] = uR;
+			uvtData[uvIdx++] = uvy0; // TR
+			uvtData[uvIdx++] = uL;
+			uvtData[uvIdx++] = uvy1; // BL
+			uvtData[uvIdx++] = uR;
+			uvtData[uvIdx++] = uvy1; // BR
+
+			indices[idxIdx++] = base; // TL
+			indices[idxIdx++] = base + 1; // TR
+			indices[idxIdx++] = base + 2; // BL
+			indices[idxIdx++] = base + 1; // TR
+			indices[idxIdx++] = base + 3; // BR
+			indices[idxIdx++] = base + 2; // BL
 		}
-
-		// Horizontal centering — purely in local space, no world offset
-		var halfW:Float = graphicWidth * 0.5;
-		var x0:Float = -halfW;
-		var x1:Float = halfW;
-
-		// Body quad Y range in local space (Y=0 = top anchor = sustain.y in world)
-		var bodyTop:Float = totalH - visibleH;
-		var bodyBottom:Float = bodyTop + visibleH; // = totalH when fully visible
-
-		// End-cap
-		var capH:Float = graphic.height * (bottomClip - endOffset);
-		var capTop:Float = totalH; // always anchored at the full bottom
-		var capBot:Float = totalH + capH;
-
-		// uvs
-		var uv = frame.uv;
-		var uL = uv.left;
-		var uR = uv.right;
-		var vT = uv.top;
-		var vB = uv.bottom;
-
-		// Bottom of body always maps to vB; top clips proportionally
-		var uvTopV:Float = vB - (vB - vT) * (visibleH / totalH);
-
-		// body
-		vertices[0] = x0;
-		vertices[1] = bodyTop; // v0 top-left
-		vertices[2] = x1;
-		vertices[3] = bodyTop; // v1 top-right
-		vertices[4] = x0;
-		vertices[5] = bodyBottom; // v2 bot-left
-		vertices[6] = x1;
-		vertices[7] = bodyBottom; // v3 bot-right
-
-		uvtData[0] = uL;
-		uvtData[1] = uvTopV; // v0
-		uvtData[2] = uR;
-		uvtData[3] = uvTopV; // v1
-		uvtData[4] = uL;
-		uvtData[5] = vB; // v2
-		uvtData[6] = uR;
-		uvtData[7] = vB; // v3
-
-		// end cap
-		vertices[8] = x0;
-		vertices[9] = capTop; // v4 top-left
-		vertices[10] = x1;
-		vertices[11] = capTop; // v5 top-right
-		vertices[12] = x0;
-		vertices[13] = capBot; // v6 bot-left
-		vertices[14] = x1;
-		vertices[15] = capBot; // v7 bot-right
-
-		var capUvTop:Float = vB - (vB - vT) * (bottomClip - endOffset);
-		uvtData[8] = uL;
-		uvtData[9] = capUvTop; // v4
-		uvtData[10] = uR;
-		uvtData[11] = capUvTop; // v5
-		uvtData[12] = uL;
-		uvtData[13] = vB; // v6
-		uvtData[14] = uR;
-		uvtData[15] = vB; // v7
 	}
 
-	/** Alias kept for backwards compatibility. */
-	public inline function reinitSustain(strumTime:Float, keys:Int, x:Float, y:Float, noteSkinData:NoteSkinData, noteSkin:String, direction:Int = 0,
+	override public function reinitSustain(strumTime:Float, keys:Int, x:Float, y:Float, noteSkinData:NoteSkinData, noteSkin:String, direction:Int = 0,
 			length:Float, ?noteType:String = 'normal', isSustainEnd:Bool = false):Void {
-		reinitSustainTrail(strumTime, keys, x, y, noteSkinData, noteSkin, direction, length, noteType, isSustainEnd);
-	}
+		var prevSkin = this.noteSkin;
+		var prevType = this.noteType;
 
-	public function reinitSustainTrail(strumTime:Float, keys:Int, x:Float, y:Float, noteSkinData:NoteSkinData, noteSkin:String, direction:Int = 0,
-			length:Float, ?noteType:String = 'normal', isSustainEnd:Bool = false):Void {
 		this.length = length;
 		this.isSustainEnd = isSustainEnd;
 		this.isHeld = false;
 		this.parentNote = null;
 		this.strumTime = strumTime;
-
 		clipRect = null;
+
 		reinit(strumTime, keys, x, y, noteSkinData, noteSkin, direction, noteType);
 
 		var animName = isSustainEnd ? 'note$direction-HoldEnd' : 'note$direction-Hold';
-		playAnim(animName, true);
-		RGBShader.applyByAnimation(this, noteSkinData, animName);
+		if (noteSkin != prevSkin || (noteType ?? 'normal') != (prevType ?? 'normal'))
+			loadSprite(noteSkinData);
+		else {
+			playAnim(animName, true);
+			RGBShader.applyByAnimation(this, noteSkinData, animName);
+		}
 		setupSustainData();
 	}
 
@@ -248,23 +175,17 @@ class NoteSustainTrail extends Note {
 		RGBShader.applyByAnimation(this, noteSkinData, animName);
 	}
 
-	@:access(flixel.FlxCamera)
+	@:access(game.objects.Camera)
 	override public function draw():Void {
-		if (alpha == 0 || graphic == null || vertices == null)
+		var drawFrame = holdFrame ?? frame;
+		if (alpha == 0 || drawFrame == null || vertices == null || vertices.length == 0)
 			return;
-
+		var drawGraphic = drawFrame.parent;
 		for (camera in cameras) {
 			if (!camera.visible || !camera.exists)
 				continue;
-			// The mesh vertex positions are already in world-relative space.
-			// Animation offsets (applied by FunkinSprite.activeOffsets) must NOT
-			// shift the mesh, so we ignore offset entirely and use (x, y) directly.
-			_point.set(x, y);
-			camera.drawTriangles(graphic, vertices, indices, uvtData, null, _point, blend, true, antialiasing, colorTransform, shader);
+			getScreenPosition(_point, camera).subtract(offset);
+			camera.drawTriangles(drawGraphic, vertices, indices, uvtData, null, _point, blend, true, antialiasing, colorTransform, shader);
 		}
-	}
-
-	override public function destroy():Void {
-		super.destroy();
 	}
 }
