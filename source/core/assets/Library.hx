@@ -74,6 +74,14 @@ class Library {
 	}
 
 	public static function findLib(file:String):String {
+		if (ModsRegistry.onMod && ModsRegistry.currentMod != null && ModsRegistry.currentMod != '') {
+			var currentModPath = '$modsFolder/${ModsRegistry.currentMod}/$file';
+			if (FileSystem.exists(currentModPath)) {
+				@:privateAccess Paths.pathCache.set(file, currentModPath);
+				return currentModPath;
+			}
+		}
+
 		@:privateAccess {
 			if (Paths.persistentPathCache.exists(file))
 				return Paths.persistentPathCache.get(file);
@@ -83,12 +91,6 @@ class Library {
 
 		if (ModsRegistry.onMod) {
 			if (ModsRegistry.currentMod != null && ModsRegistry.currentMod != '') {
-				var currentModPath = '$modsFolder/${ModsRegistry.currentMod}/$file';
-				if (FileSystem.exists(currentModPath)) {
-					@:privateAccess
-					Paths.pathCache.set(file, currentModPath);
-					return currentModPath;
-				}
 				var sharedPath = '$modsFolder/${ModsRegistry.currentMod}/shared/$file';
 				if (modding.vslice.VSlice.isActive() && FileSystem.exists(sharedPath)) {
 					@:privateAccess

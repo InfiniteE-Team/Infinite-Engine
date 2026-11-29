@@ -48,14 +48,15 @@ class FPS extends openfl.display.FPS {
 
 		var mem:String = Memory.formatRam(currentMem);
 		var maxMem:String = Memory.formatRam(peakRAM);
+		var gc:String = Memory.formatRam(cpp.vm.Gc.memUsage() / (1024 * 1024));
 
 		if (!core.ConfigMain.globalData.developerMode) {
-			text = 'FPS: $currentFPS\n\nTask MEM: $mem / $maxMem';
+			text = 'FPS: $currentFPS | GC: $gc\n\nTask: $mem / $maxMem';
 		} else {
 			if (modding.mods.ModsRegistry.onMod)
 				mods = ' - ' + modding.mods.ModsRegistry.currentMod;
 
-			text = 'FPS: $currentFPS\n\nTask MEM: $mem / $maxMem\n\nDeveloper Mode' + mods;
+			text = 'FPS: $currentFPS | GC: $gc\n\nTask: $mem / $maxMem\n\nDeveloper Mode' + mods;
 		}
 	}
 }

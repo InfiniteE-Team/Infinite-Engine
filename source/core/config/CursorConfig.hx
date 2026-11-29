@@ -17,17 +17,35 @@ class CursorConfig extends FunkinSprite {
 		cursorProps = FormatJson.readJson(Paths.getPath('general/cursor/cursor', "json"));
 		loadProps(cursorProps, 'general/cursor');
 
-		if (this.graphic == null || this.graphic.bitmap == null) {
-			Console.log("CursorConfig: graphic is null, cursor not loaded", true);
-			return;
-		}
-
 		var file = core.assets.Library.findLib('general/cursor/${cursorProps.path}.png');
-		if (file != null && sys.FileSystem.exists(file))
-			cursorBitmap = openfl.display.BitmapData.fromFile(file);
 
-		if (cursorBitmap == null)
-			cursorBitmap = this.graphic.bitmap;
+		var rawBitmap:openfl.display.BitmapData = null;
+		if (file != null && sys.FileSystem.exists(file))
+			rawBitmap = openfl.display.BitmapData.fromFile(file);
+
+		if (rawBitmap == null)
+			return;
+
+		var scaleX:Float = (cursorProps.scale != null && cursorProps.scale.length >= 1) ? cursorProps.scale[0] : 1.0;
+		var scaleY:Float = (cursorProps.scale != null && cursorProps.scale.length >= 2) ? cursorProps.scale[1] : scaleX;
+
+		var w = Std.int(rawBitmap.width * scaleX);
+		var h = Std.int(rawBitmap.height * scaleY);
+
+		if (w <= 0)
+			w = rawBitmap.width;
+		if (h <= 0)
+			h = rawBitmap.height;
+
+		if (scaleX != 1.0 || scaleY != 1.0) {
+			var scaled = new openfl.display.BitmapData(w, h, true, 0x00000000);
+			var matrix = new openfl.geom.Matrix();
+			matrix.scale(scaleX, scaleY);
+			scaled.draw(rawBitmap, matrix, null, null, null, (cursorProps.antialiasing == true));
+			cursorBitmap = scaled;
+		} else {
+			cursorBitmap = rawBitmap;
+		}
 
 		FlxG.mouse.load(cursorBitmap);
 		FlxG.mouse.visible = true;

@@ -12,7 +12,6 @@ class ScriptClass {
 	public static function switchState(className:String, ?args:Array<Dynamic>):Void {
 		var state = load(className, args);
 		if (state == null) {
-			Console.log('ScriptClass: Cannot switch to "$className" — state not found.', true);
 			FlxG.switchState(() ->
 				new states.CrashState('ScriptClass: State "$className" not found.\n\nMake sure the file exists at:\n  source/states/$className.hx\n\nInside your mod or the base engine folder.'));
 			return;

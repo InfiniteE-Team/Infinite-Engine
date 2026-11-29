@@ -4,6 +4,7 @@ import hxscript.Config;
 import hxscript.setup.Boot;
 import game.modchart.modifiers.Modifiers;
 import modding.editors.DebugMenu;
+import states.menus.CreditsState;
 
 class ScriptGlobals {
 	static var initialized:Bool = false;
