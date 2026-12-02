@@ -123,7 +123,12 @@ class ScriptClass {
 	}
 
 	public static function loadAsClass<T>(path:String, className:String, content:String, args:Array<Dynamic>):T {
-		var env = new hxscript.Environment();
+		var allModules:Array<Module> = [];
+		for (_ => mod in ScriptHandler.moduleRegistry)
+			allModules.push(mod);
+
+		var env = new hxscript.Environment(allModules);
+
 		for (k => v in ScriptHandler.globalEnv.variables)
 			env.variables.set(k, v);
 
@@ -136,8 +141,6 @@ class ScriptClass {
 		}
 
 		env.addModule(module);
-		for (_ => mod in ScriptHandler.moduleRegistry)
-			env.addModule(mod);
 
 		try {
 			env.start();

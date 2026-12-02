@@ -409,12 +409,7 @@ class ModsState extends MusicBeatState {
 			acceptSelectedMod();
 
 		if (Controls.BACK) {
-			if (changeMod) {
-				#if DISCORD_ALLOWED
-				core.api.DiscordAPI.instance.shutdown();
-				#end
-				FlxG.switchState(() -> new core.ConfigMain());
-			} else
+			if (!changeMod)
 				modding.scripting.types.ScriptClass.switchState('MainMenuState');
 		}
 	}
@@ -512,10 +507,22 @@ class ModsState extends MusicBeatState {
 				if (electrocuted.isFinished('crispy'))
 					electrocuted.playAnim('crispy-loop');
 			}
-
 			carbattery.playAnim('idle');
 
 			initMod();
+
+			if (changeMod) {
+				FlxTimer.wait(2, () -> {
+					#if DISCORD_ALLOWED
+					core.api.DiscordAPI.instance.shutdown();
+					#end
+					#if HSCRIPT_ALLOWED
+					modding.scripting.ScriptHandler.clearModuleRegistry();
+					#end
+
+					FlxG.switchState(() -> new core.ConfigMain());
+				});
+			}
 		});
 	}
 

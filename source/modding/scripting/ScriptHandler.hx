@@ -7,6 +7,8 @@ class ScriptHandler {
 	public static var globalEnv:ScriptEnvironment = new ScriptEnvironment();
 	public static var moduleRegistry:Map<String, Module> = [];
 
+	static var folderCache:Map<String, Array<String>> = new Map();
+
 	var scripts:Array<Script> = [];
 	var luaScripts:Array<modding.scripting.lua.LuaScript> = [];
 
@@ -59,24 +61,44 @@ class ScriptHandler {
 			modDir = '${core.assets.Library.modsFolder}/${modding.mods.ModsRegistry.currentMod}/$folder';
 
 		var files:Map<String, String> = new Map();
-		if (sys.FileSystem.exists(baseDir) && sys.FileSystem.isDirectory(baseDir)) {
-			for (file in sys.FileSystem.readDirectory(baseDir)) {
-				var ext = haxe.io.Path.extension(file);
-				if (ext == 'hx' || ext == 'lua' || ext == 'hxc')
-					files.set(file, '$baseDir/$file');
-			}
+
+		var basePaths = getOrScanFolder(baseDir);
+		for (path in basePaths) {
+			var file = haxe.io.Path.withoutDirectory(path);
+			files.set(file, path);
 		}
 
-		if (modDir != null && sys.FileSystem.exists(modDir) && sys.FileSystem.isDirectory(modDir)) {
-			for (file in sys.FileSystem.readDirectory(modDir)) {
-				var ext = haxe.io.Path.extension(file);
-				if (ext == 'hx' || ext == 'lua' || ext == 'hxc')
-					files.set(file, '$modDir/$file');
+		if (modDir != null) {
+			var modPaths = getOrScanFolder(modDir);
+			for (path in modPaths) {
+				var file = haxe.io.Path.withoutDirectory(path);
+				files.set(file, path);
 			}
 		}
 
 		for (_ => path in files)
 			load(path);
+	}
+
+	static function getOrScanFolder(dir:String):Array<String> {
+		if (folderCache.exists(dir))
+			return folderCache.get(dir);
+
+		var result:Array<String> = [];
+		if (sys.FileSystem.exists(dir) && sys.FileSystem.isDirectory(dir)) {
+			for (file in sys.FileSystem.readDirectory(dir)) {
+				var ext = haxe.io.Path.extension(file);
+				if (ext == 'hx' || ext == 'lua' || ext == 'hxc')
+					result.push('$dir/$file');
+			}
+		}
+		folderCache.set(dir, result);
+		return result;
+	}
+
+	public static function clearModuleRegistry():Void {
+		moduleRegistry.clear();
+		folderCache.clear();
 	}
 
 	public function loadTypedef(name:String):Void {
@@ -102,12 +124,12 @@ class ScriptHandler {
 			return null;
 		}
 
-		scanAndLoadImports(content, filePath);
+		var cleanContent = scanAndLoadImports(content, filePath);
 
 		var fileName = haxe.io.Path.withoutDirectory(haxe.io.Path.withoutExtension(filePath));
 		var pack = derivePackage(filePath);
 
-		var mod = new Module(content, fileName, pack, filePath);
+		var mod = new Module(cleanContent, fileName, pack, filePath);
 		mod.onParsingError = e -> Console.log('[$fileName] Parse error: ${e.message}');
 		mod.onProgramError = e -> Console.log('[$fileName] Runtime error: ${e.message}');
 
@@ -125,13 +147,16 @@ class ScriptHandler {
 		return mod;
 	}
 
-	static function scanAndLoadImports(content:String, originPath:String):Void {
+	static function scanAndLoadImports(content:String, originPath:String):String {
 		var reg = ~/^[ \t]*import\s+([\w.]+)(\.\*)?;[ \t]*(\r?\n)?/gm;
-		reg.map(content, function(r) {
+		return reg.map(content, function(r) {
 			var importPath = r.matched(1);
 			var filePath = globalEnv.importPathToFile(importPath);
-			if (filePath != null && sys.FileSystem.exists(filePath) && !moduleRegistry.exists(filePath))
-				loadModuleFile(filePath, importPath);
+			if (filePath != null && sys.FileSystem.exists(filePath)) {
+				if (!moduleRegistry.exists(filePath))
+					loadModuleFile(filePath, importPath);
+				return '';
+			}
 			return r.matched(0);
 		});
 	}
@@ -198,6 +223,15 @@ class ScriptHandler {
 		return fns;
 	}
 
+	function invalidateCacheForScript(script:Script):Void {
+		for (key in callCache.keys()) {
+			var fns = callCache.get(key);
+			var filtered = fns.filter(fn -> fn.script != script);
+			if (filtered.length != fns.length)
+				callCache.set(key, filtered);
+		}
+	}
+
 	public function exposeStatics(cls:Class<Dynamic>):Void {
 		for (field in Type.getClassFields(cls))
 			setVar(field, Reflect.getProperty(cls, field));
@@ -211,18 +245,13 @@ class ScriptHandler {
 	public function hotReload():Void {
 		if (paths == null)
 			return;
-		var reloaded = false;
 		for (i in 0...paths.length) {
 			if (!sys.FileSystem.exists(paths[i]))
 				continue;
 			var mtime = sys.FileSystem.stat(paths[i]).mtime.getTime();
-			if (mtime > modifiedTimes[i]) {
+			if (mtime > modifiedTimes[i])
 				reload(i);
-				reloaded = true;
-			}
 		}
-		if (reloaded)
-			callCache.clear();
 	}
 
 	function buildScript(path:String):Null<Script> {
@@ -234,20 +263,12 @@ class ScriptHandler {
 			return null;
 		}
 
-		scanAndLoadImports(rawContent, path);
-
-		var importReg = ~/^[ \t]*import\s+([\w.]+)(\.\*)?;[ \t]*(\r?\n)?/gm;
-		var content = importReg.map(rawContent, function(r) {
-			var importPath = r.matched(1);
-			var filePath = globalEnv.importPathToFile(importPath);
-			return (filePath != null && sys.FileSystem.exists(filePath)) ? '' : r.matched(0);
-		});
+		var content = scanAndLoadImports(rawContent, path);
 
 		var scriptName = haxe.io.Path.withoutDirectory(path);
 		var script = new Script(content, scriptName, globalEnv);
 
-		script.onParsingError = function(e)
-			Console.log('[$scriptName] Parse error: ${e.message}');
+		script.onParsingError = function(e) Console.log('[$scriptName] Parse error: ${e.message}');
 
 		script.onProgramError = function(e) {
 			var d = hxscript.error.Sink.history[hxscript.error.Sink.history.length - 1];
@@ -292,7 +313,9 @@ class ScriptHandler {
 		if (moduleRegistry.exists(paths[i]))
 			moduleRegistry.get(paths[i]).snapshot();
 
-		var content = sys.io.File.getContent(paths[i]);
+		invalidateCacheForScript(scripts[i]);
+
+		var content = scanAndLoadImports(sys.io.File.getContent(paths[i]), paths[i]);
 		scripts[i].parse(content);
 		scripts[i].start();
 		setupScript(scripts[i]);

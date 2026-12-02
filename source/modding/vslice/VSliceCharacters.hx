@@ -102,6 +102,10 @@ class VSliceCharacters {
 			path = 'game/icons/$id';
 			png = Paths.getPath(path, 'image');
 		}
+		if (png == null) {
+			path = 'game/characters/$id/$id';
+			png = Paths.getPath(path, 'image');
+		}
 		if (png == null)
 			return null;
 
@@ -116,8 +120,18 @@ class VSliceCharacters {
 					flipX: flip,
 					antialiasing: !pixel,
 					anims: [
-						{name: 'normal', prefix: 'idle', looped: true, framerate: 24},
-						{name: 'losing', prefix: 'losing', looped: true, framerate: 24}
+						{
+							name: 'normal',
+							prefix: 'idle',
+							looped: true,
+							framerate: 24
+						},
+						{
+							name: 'losing',
+							prefix: 'losing',
+							looped: true,
+							framerate: 24
+						}
 					]
 				}
 			};
@@ -137,21 +151,34 @@ class VSliceCharacters {
 				antialiasing: !pixel,
 				frameScale: [size, size],
 				anims: [
-					{name: 'normal', indices: [0], looped: false, framerate: 24},
-					{name: 'losing', indices: [1], looped: false, framerate: 24}
+					{
+						name: 'normal',
+						indices: [0],
+						looped: false,
+						framerate: 24
+					},
+					{
+						name: 'losing',
+						indices: [1],
+						looped: false,
+						framerate: 24
+					}
 				]
 			}
 		};
 	}
 
 	static function hasAtlas(path:String):Bool
-		return Library.findLib('images/$path.png') != null || Library.findLib('images/$path/Animation.json') != null;
+		return Library.findLib('images/$path.png') != null
+			|| Library.findLib('images/$path/Animation.json') != null
+			|| Library.findLib('$path.png') != null
+			|| Library.findLib('$path/Animation.json') != null;
 
 	static function atlasHas(cache:Map<String, String>, path:String, prefix:String):Bool {
 		if (prefix == null)
 			return false;
 		if (!cache.exists(path)) {
-			var file = Library.findLib('images/$path/Animation.json') ?? Library.findLib('images/$path.xml');
+			var file = Library.findLib('images/$path/Animation.json') ?? Library.findLib('images/$path.xml') ?? Library.findLib('$path/Animation.json') ?? Library.findLib('$path.xml');
 			cache.set(path, file != null ? sys.io.File.getContent(file) : '');
 		}
 		var text = cache.get(path);
