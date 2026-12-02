@@ -31,6 +31,8 @@ class PreviewEvents {
 		this.onCharChanged = onCharChanged;
 	}
 
+	var initialZoom:Float = 1.0;
+
 	public function attach(cam:Camera, chars:CharacterController, charData:Array<core.json.song.SongData.CharDataJson>, speed:Float, bpm:Float):Void {
 		this.cam = cam;
 		this.chars = chars;
@@ -39,6 +41,7 @@ class PreviewEvents {
 		this.bpm = bpm;
 
 		var currentZoom:Float = cam != null ? cam.zoom : 1.0;
+		initialZoom = currentZoom;
 		camCtrl = new CameraController(cam, null);
 		camCtrl.zoomEnabled = false;
 		camCtrl.lerp = 0.04;
@@ -79,6 +82,7 @@ class PreviewEvents {
 		var wanted:Map<String, String> = new Map();
 		for (c in charData)
 			wanted.set(c.id, c.name);
+		var targetZoom:Float = initialZoom;
 		var last:Int = 0;
 		while (last < events.length && events[last].time <= pos) {
 			var e = events[last++];
@@ -86,6 +90,13 @@ class PreviewEvents {
 			var name:String = arg(e, 'newCharacter');
 			if (e.name == 'Change Character' && id != null && name != null && wanted.exists(id))
 				wanted.set(id, name);
+			if (e.name == 'Zoom Camera' && camCtrl != null) {
+				var zoom:Float = arg(e, 'zoom') ?? 1.0;
+				var mode:String = arg(e, 'mode') ?? 'stage';
+				if (mode != 'direct')
+					zoom *= camCtrl.stageZoom;
+				targetZoom = zoom;
+			}
 		}
 		for (id => name in wanted)
 			setCharacter(id, name, 'restore');
@@ -100,6 +111,7 @@ class PreviewEvents {
 				var p = initChar.getCamPosition();
 				camCtrl.snapCameraTo(p.x, p.y);
 			}
+			camCtrl.zoomTo(targetZoom, 0, null);
 		}
 
 		while (index < last) {
