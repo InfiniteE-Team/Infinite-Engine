@@ -525,6 +525,7 @@ class NoteController {
 			strums.update(elapsed);
 		for (strums in strumlines)
 			if (strums.isPlayer) {
+				strums.input.beginFrame();
 				scrollSpeed = strums.scrollSpeed;
 				break;
 			}
@@ -578,10 +579,6 @@ class NoteController {
 		for (note in notes.members) {
 			if (note == null)
 				continue;
-			#if HSCRIPT_ALLOWED
-			if (scriptNC.hasScripts && scriptNC.callCancellable('onNoteMovementCancel', [note]))
-				continue;
-			#end
 			var downscroll = note.noteDownscroll;
 			var sm = note.scrollMult;
 			note.x = note.strum.x;
@@ -796,12 +793,16 @@ class NoteController {
 		#end
 	}
 
+	var globalHoldSet:Map<HoldSplash, Bool> = new Map();
+
 	inline function syncHoldSplashToGlobal(strums:Strumline):Void {
 		if (strums == null)
 			return;
 		for (h in strums.holdsplashes.members)
-			if (h != null && !holdsplashes.members.contains(h))
+			if (h != null && !globalHoldSet.exists(h)) {
 				holdsplashes.add(h);
+				globalHoldSet.set(h, true);
+			}
 	}
 
 	public function spawnSplash(strum:StrumNote, direction:Int, noteType:String = 'normal'):Void {

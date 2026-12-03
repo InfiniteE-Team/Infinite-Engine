@@ -16,6 +16,8 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 class StoryMenuState extends MusicBeatState {
 	var weeks:Array<core.json.menus.storymenu.WeekData> = [];
 
+	public static var weeksCache:Array<core.json.menus.storymenu.WeekData> = null;
+
 	public static var curWeek:Int = 0;
 
 	var acceptOption:Bool = false;
@@ -254,7 +256,12 @@ class StoryMenuState extends MusicBeatState {
 		FlxTween.tween(noWeeksText, {alpha: 1}, 1, {type: FlxTweenType.PINGPONG});
 	}
 
-	function loadAllWeeks() {
+	function loadAllWeeks():Void {
+		if (weeksCache != null) {
+			weeks = weeksCache.copy();
+			return;
+		}
+
 		if (modding.vslice.VSlice.isActive()) {
 			for (week in modding.vslice.VSliceSongs.weeks())
 				weeks.push(week);
@@ -278,6 +285,8 @@ class StoryMenuState extends MusicBeatState {
 		if (script.callCancellable("postLoadAllWeeksCancel", []))
 			return;
 		#end
+
+		weeksCache = weeks.copy();
 	}
 
 	function refreshWeek(animate:Bool = true) {

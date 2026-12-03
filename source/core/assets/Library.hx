@@ -152,6 +152,10 @@ class Library {
 			Paths.persistentPathCache.clear();
 		}
 
+		states.menus.StoryMenuState.weeksCache = null;
+		states.menus.FreeplayState.curSelected = 0;
+		states.menus.FreeplayState.curDiff = 0;
+
 		core.audio.Sound.clearGlobalCache();
 	}
 }

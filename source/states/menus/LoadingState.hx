@@ -26,7 +26,7 @@ class LoadingState extends MusicBeatState {
 	var barStartX:Float = 0;
 
 	// loading more at once spikes the RAM -JloorDev
-	static inline final MAX_LOADING:Int = 2;
+	static inline final MAX_LOADING:Int = 6;
 
 	var loading:Int = 0;
 	var nextImage:Int = 0;

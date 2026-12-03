@@ -83,12 +83,13 @@ class MusicBeatState extends State {
 		if (core.ConfigMain.globalData.developerMode)
 			JsonWatcher.updateSwitch();
 
+		var built = state();
 		var isGlobalSkip = core.ConfigMain.globalData != null && core.ConfigMain.globalData.skipTrans == true;
 		var skipOut = skipNextTransOut || isGlobalSkip;
 
 		if (skipOut) {
 			skipNextTransOut = false;
-			FlxG.switchState(state);
+			FlxG.switchState(() -> built);
 			return;
 		}
 		/*
@@ -101,7 +102,7 @@ class MusicBeatState extends State {
 		} else {*/
 		if (FlxG.state != null) {
 			FlxG.state.openSubState(new modding.custom.transitions.CustomTransition(false, 0.2, function() {
-				FlxG.switchState(state);
+				FlxG.switchState(() -> built);
 			}));
 		}
 		/*else {

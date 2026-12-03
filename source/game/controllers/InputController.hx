@@ -7,6 +7,11 @@ import game.objects.sprites.notes.Note;
 import game.objects.sprites.notes.StrumNote;
 import game.objects.sprites.notes.NoteSustain;
 
+private typedef InputEvent = {
+	lane:Int,
+	songTime:Float
+}
+
 class InputController {
 	public var isGhostTapping:Bool = true;
 	public var control:Controls;
@@ -15,20 +20,42 @@ class InputController {
 	public var onMiss:Void->Void = function() {};
 	public var onSustainDrop:Void->Void = function() {};
 
+	var pressBuffer:Array<InputEvent> = [];
+	var releaseBuffer:Array<InputEvent> = [];
+
+	var frameStartMs:Float = 0;
+	var frameStartSongPos:Float = 0;
+
 	public function new() {
 		control = core.ConfigMain.controls;
 	}
 
+	public function beginFrame():Void {
+		frameStartMs = lime.system.System.getTimer();
+		frameStartSongPos = core.rhythm.RhythmCore.songPosition;
+	}
+
+	inline function songPosAt(eventMs:Float):Float {
+		var delta = frameStartMs - eventMs;
+		if (delta < 0 || delta > 200)
+			return frameStartSongPos;
+		return frameStartSongPos - delta;
+	}
+
 	// player
 	public function processLane(i:Int, strum:StrumNote, noteController:NoteController, gameAudio:GameAudio, playStateConfig:PlayStateConfig):InputType {
-		if (control.justPressed("noteKeys", i))
-			return onPressed(i, strum, noteController, gameAudio, playStateConfig);
+		if (control.justPressed("noteKeys", i)) {
+			pressBuffer.push({lane: i, songTime: songPosAt(lime.system.System.getTimer())});
+			return onPressed(i, strum, noteController, gameAudio, playStateConfig, pressBuffer[pressBuffer.length - 1].songTime);
+		}
 
 		if (control.getGroupInput("noteKeys")[i])
 			return onHeld(i, strum, noteController);
 
-		if (control.justReleased("noteKeys", i))
-			return onReleased(i, strum, noteController, gameAudio, playStateConfig);
+		if (control.justReleased("noteKeys", i)) {
+			releaseBuffer.push({lane: i, songTime: songPosAt(lime.system.System.getTimer())});
+			return onReleased(i, strum, noteController, gameAudio, playStateConfig, releaseBuffer[releaseBuffer.length - 1].songTime);
+		}
 
 		return Nothing;
 	}
@@ -44,10 +71,10 @@ class InputController {
 		PlayStateConfig.totalNotes++;
 	}
 
-	function onPressed(i:Int, strum:StrumNote, nc:NoteController, audio:GameAudio, cfg:PlayStateConfig):InputType {
-		var note = findBestNote(strum, nc);
+	function onPressed(i:Int, strum:StrumNote, nc:NoteController, audio:GameAudio, cfg:PlayStateConfig, songPos:Float):InputType {
+		var note = findBestNote(strum, nc, songPos);
 		if (note != null) {
-			registerHit(i, note, strum, nc, cfg);
+			registerHit(i, note, strum, nc, cfg, songPos);
 			onNoteHit(note);
 			nc.noteTypeManager?.onNoteHit(note);
 			return NoteHit(note);
@@ -56,7 +83,6 @@ class InputController {
 		if (!isGhostTapping)
 			applyMiss(cfg, nc, audio);
 
-		var songPos = core.rhythm.RhythmCore.songPosition;
 		var missTarget:Note = null;
 		var bestDiff = Math.POSITIVE_INFINITY;
 		for (n in nc.notes.members) {
@@ -82,7 +108,10 @@ class InputController {
 		for (sustain in nc.sustains.members) {
 			if (!isSustainOnStrum(sustain, strum))
 				continue;
-			var canHold = sustain.wasNoteHit && !sustain.wasMissed && songPos >= sustain.strumTime - 50 && songPos <= sustain.strumTime + sustain.length;
+			var canHold = sustain.wasNoteHit
+				&& !sustain.wasMissed
+				&& songPos >= sustain.strumTime - 50
+				&& songPos <= sustain.strumTime + sustain.length;
 			if (canHold) {
 				if (!sustain.isHeld)
 					nc.spawnHoldSplash(strum, i, sustain.noteType);
@@ -109,8 +138,7 @@ class InputController {
 		return heldSustain != null ? SustainHeld(heldSustain) : Nothing;
 	}
 
-	function onReleased(i:Int, strum:StrumNote, nc:NoteController, audio:GameAudio, cfg:PlayStateConfig):InputType {
-		var songPos = core.rhythm.RhythmCore.songPosition;
+	function onReleased(i:Int, strum:StrumNote, nc:NoteController, audio:GameAudio, cfg:PlayStateConfig, songPos:Float):InputType {
 		var dropped = false;
 		for (sustain in nc.sustains.members) {
 			if (!isSustainOnStrum(sustain, strum) || !sustain.isHeld)
@@ -121,7 +149,6 @@ class InputController {
 			if (remaining > 50) {
 				sustain.wasMissed = true;
 				sustain.canBeHit = false;
-				//nc.holdKill(strum);
 				onSustainDrop();
 				applyMiss(cfg, nc, audio);
 				dropped = true;
@@ -132,10 +159,9 @@ class InputController {
 	}
 
 	// Find the note closest to the current `strumTime` within the hit range.
-	function findBestNote(strum:StrumNote, nc:NoteController):Null<Note> {
+	function findBestNote(strum:StrumNote, nc:NoteController, songPos:Float):Null<Note> {
 		var best:Note = null;
 		var bestDiff = Math.POSITIVE_INFINITY;
-		var songPos = core.rhythm.RhythmCore.songPosition;
 		for (note in nc.notes.members) {
 			if (note == null || !note.alive || !note.mustPress || note.wasGoodHit || note.wasMissed)
 				continue;
@@ -151,8 +177,8 @@ class InputController {
 	}
 
 	// note hit: scoring, sustains, animation, splash.
-	function registerHit(i:Int, note:Note, strum:StrumNote, nc:NoteController, cfg:PlayStateConfig):Void {
-		var diff = Math.abs(note.strumTime - core.rhythm.RhythmCore.songPosition);
+	function registerHit(i:Int, note:Note, strum:StrumNote, nc:NoteController, cfg:PlayStateConfig, songPos:Float):Void {
+		var diff = Math.abs(note.strumTime - songPos);
 		var rating = nc.getRatingForDiff(diff);
 		if (rating != null) {
 			PlayStateConfig.score += rating.score;

@@ -37,6 +37,11 @@ class GameAudio extends flixel.group.FlxGroup.FlxTypedGroup<FlxSound> {
 		}
 		soundMisses = [];
 
+		FlxG.sound.list.forEachDead(function(s) {
+			FlxG.sound.list.remove(s, true);
+			s.destroy();
+		});
+
 		if (SONG.absolutePath != null)
 			inst = audioFromPath(SONG.absolutePath + '/audio/Inst' + (SONG.instPrefix ?? '') + '.ogg', onfinish);
 		else
