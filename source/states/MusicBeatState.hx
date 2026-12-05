@@ -15,6 +15,7 @@ class MusicBeatState extends State {
 
 	#if HSCRIPT_ALLOWED
 	public var scriptClassName:String = null;
+
 	var script:ScriptHandler;
 	#end
 
@@ -40,11 +41,18 @@ class MusicBeatState extends State {
 
 		if (skipIn) {
 			skipNextTransIn = false;
+			#if HSCRIPT_ALLOWED
+			script.call("onCreate", []);
+			#end
 			return;
 		}
 		if (!skipNextTransIn && !isGlobalSkip)
 			openSubState(new modding.custom.transitions.CustomTransition(true, 0.2));
 		skipNextTransIn = false;
+
+		#if HSCRIPT_ALLOWED
+		script.call("onCreate", []);
+		#end
 	}
 
 	#if HSCRIPT_ALLOWED
@@ -60,6 +68,11 @@ class MusicBeatState extends State {
 	#end
 
 	override function update(elapsed:Float):Void {
+		#if HSCRIPT_ALLOWED
+		if (script != null && script.callCancellable("onUpdateCancel", [elapsed]))
+			return;
+		#end
+
 		super.update(elapsed);
 
 		if (core.ConfigMain.globalData.developerMode) {
@@ -71,6 +84,11 @@ class MusicBeatState extends State {
 			core.rhythm.RhythmCore.songPosition = FlxG.sound.music.time;
 
 		rhythmTracker.check(stepHit, beatHit);
+
+		#if HSCRIPT_ALLOWED
+		if (script != null)
+			script.call("onUpdate", [elapsed]);
+		#end
 	}
 
 	public static function resetState():Void {
@@ -113,9 +131,11 @@ class MusicBeatState extends State {
 
 	public function stepHit(step:Int) {
 		#if HSCRIPT_ALLOWED
-		if (script.callCancellable("onStepHitCancel", [step]))
-			return;
-		script.call("onStepHit", [step]);
+		if (script != null) {
+			if (script.callCancellable("onStepHitCancel", [step]))
+				return;
+			script.call("onStepHit", [step]);
+		}
 		#end
 
 		if (core.ConfigMain.globalData.developerMode)
@@ -124,9 +144,11 @@ class MusicBeatState extends State {
 
 	public function beatHit(beat:Float):Void {
 		#if HSCRIPT_ALLOWED
-		if (script.callCancellable("onBeatHitCancel", [beat]))
-			return;
-		script.call("onBeatHit", [beat]);
+		if (script != null) {
+			if (script.callCancellable("onBeatHitCancel", [beat]))
+				return;
+			script.call("onBeatHit", [beat]);
+		}
 		#end
 	}
 

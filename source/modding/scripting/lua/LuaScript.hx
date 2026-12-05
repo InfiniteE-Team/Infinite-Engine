@@ -189,11 +189,14 @@ class LuaScript {
 	}
 
 	function luaFunctionAtDynamic(tableIdx:Int, name:String, fn:Array<Dynamic>->Dynamic):Void {
-		luaFunctionAt(tableIdx, name, function() {
-			return null;
+		var key = '__tbl_${name}_${metaCounter++}';
+		callbacks.set(key, function():Dynamic {
+			var args = readArgs(L);
+			return fn(args);
 		});
-		var key = '__tbl_${name}_${metaCounter}';
-		callbacks.set(key, fn);
+		Lua.pushstring(L, key);
+		Lua.pushcclosure(L, dispatchFn, 1);
+		Lua.setfield(L, tableIdx, name);
 	}
 
 	function registerCoreFunctions():Void {
@@ -419,10 +422,19 @@ class LuaScript {
 		var capturedCls = cls;
 		Lua.newtable(L);
 		var metaIdx = Lua.gettop(L);
-		luaFunctionAt(metaIdx, "__call", function(args:Array<Dynamic>):Dynamic {
+		luaFunctionAtDynamic(metaIdx, "__call", function(args:Array<Dynamic>):Dynamic {
 			if (args.length > 0)
 				args.shift();
 			return Type.createInstance(capturedCls, args);
+		});
+		luaFunctionAt(metaIdx, "__index", function():Dynamic {
+			var args = readArgs(L);
+			var key:String = args[1];
+			var val = Reflect.field(capturedCls, key);
+			if (val == null)
+				val = Reflect.getProperty(capturedCls, key);
+			pushValue(val);
+			return null;
 		});
 		Lua.setmetatable(L, tableIdx);
 	}

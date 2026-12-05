@@ -55,6 +55,9 @@ class InputController {
 		if (control.justReleased("noteKeys", i)) {
 			releaseBuffer.push({lane: i, songTime: songPosAt(lime.system.System.getTimer())});
 			return onReleased(i, strum, noteController, gameAudio, playStateConfig, releaseBuffer[releaseBuffer.length - 1].songTime);
+			var hud = game.PlayState.instance?.controllerHUD;
+			if (hud != null)
+				hud.lerpScore = false;
 		}
 
 		return Nothing;
@@ -176,10 +179,14 @@ class InputController {
 		return best;
 	}
 
+	var scoreBeforeHit:Float = 0;
+
 	// note hit: scoring, sustains, animation, splash.
 	function registerHit(i:Int, note:Note, strum:StrumNote, nc:NoteController, cfg:PlayStateConfig, songPos:Float):Void {
 		var diff = Math.abs(note.strumTime - songPos);
 		var rating = nc.getRatingForDiff(diff);
+		scoreBeforeHit = PlayStateConfig.score;
+
 		if (rating != null) {
 			PlayStateConfig.score += rating.score;
 			cfg.health += rating.health;
@@ -189,10 +196,30 @@ class InputController {
 			PlayStateConfig.totalNotes++;
 			PlayStateConfig.combo = rating.miss == true ? 0 : PlayStateConfig.combo + 1;
 		}
+
 		note.wasGoodHit = true;
-		for (sustain in nc.sustains.members)
-			if (sustain != null && sustain.alive && sustain.strum == strum && sustain.strumTime == note.strumTime)
+
+		var hasSustain = false;
+		var sustainLength:Float = 0;
+		for (sustain in nc.sustains.members) {
+			if (sustain != null && sustain.alive && sustain.strum == strum && sustain.strumTime == note.strumTime) {
 				sustain.wasNoteHit = true;
+				if (!sustain.isSustainEnd) {
+					hasSustain = true;
+					sustainLength = sustain.length;
+				}
+			}
+		}
+		if (hasSustain) {
+			var hud = game.PlayState.instance?.controllerHUD;
+			if (hud != null) {
+				hud.intendedScore = scoreBeforeHit;
+				hud.lerpScore = true;
+				hud.lerpDuration = sustainLength / 1000;
+				hud.lerpTimer = 0;
+			}
+		}
+
 		note.kill();
 		strum.playAnim('confirm$i', false);
 		strum.confirmHoldTimer = -1;

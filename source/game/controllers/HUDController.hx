@@ -26,7 +26,10 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 	public var scoreText:FlxText;
 	public var combo:PopUp;
 
-	var intendedScore:Float = 0;
+	public var intendedScore:Float = 0;
+	public var lerpDuration:Float = 1;
+	public var lerpTimer:Float = 0;
+	public var lerpScore:Bool = false;
 
 	public function new(script:ScriptHandler) {
 		super();
@@ -133,7 +136,19 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 			return;
 		#end
 
-		intendedScore = flixel.math.FlxMath.lerp(intendedScore, game.PlayStateConfig.score, flixel.math.FlxMath.bound(elapsed * 16, 0, 1));
+		if (lerpScore) {
+			lerpTimer += elapsed;
+			var timer = flixel.math.FlxMath.bound(lerpTimer / lerpDuration, 0, 1);
+			intendedScore = flixel.math.FlxMath.lerp(intendedScore, game.PlayStateConfig.score, timer);
+			if (timer >= 1 || Math.abs(intendedScore - game.PlayStateConfig.score) < 1) {
+				intendedScore = game.PlayStateConfig.score;
+				lerpScore = false;
+				lerpTimer = 0;
+			}
+		} else {
+			intendedScore = game.PlayStateConfig.score;
+			lerpTimer = 0;
+		}
 
 		var displayScore:String = InfiniteUtil.formatNumber(Math.round(intendedScore));
 

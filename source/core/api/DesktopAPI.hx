@@ -7,7 +7,10 @@ import openfl.Lib;
 import sys.io.Process;
 import flash.system.System;
 
+#if desktop
 class DesktopAPI {
+	public static final commandKey:String = #if mac 'Cmd'; #else 'Ctrl'; #end
+
 	public static function init() {
 		#if windows
 		WindowsAPI.reDefineMainWindowTitle(lime.app.Application.current.window.title);
@@ -41,14 +44,31 @@ class DesktopAPI {
 	public static function configWindow() {
 		switch (SaveData.data.windowmode) {
 			case 'Fullscreen':
-				core.api.DesktopAPI.setFullscreen(true);
-				core.api.DesktopAPI.setBorderless(false);
+				DesktopAPI.setFullscreen(true);
+				DesktopAPI.setBorderless(false);
 			case 'Windowed':
-				core.api.DesktopAPI.setFullscreen(false);
-				core.api.DesktopAPI.setBorderless(false);
+				DesktopAPI.setFullscreen(false);
+				DesktopAPI.setBorderless(false);
 			case 'Borderless':
-				core.api.DesktopAPI.setFullscreen(false);
-				core.api.DesktopAPI.setBorderless(true);
+				DesktopAPI.setFullscreen(false);
+				DesktopAPI.setBorderless(true);
 		}
 	}
 }
+#else
+class DesktopAPI {
+	public static final commandKey:String = #if mac 'Cmd'; #else 'Ctrl'; #end
+
+	public static function init() {}
+
+	public static function scaleWindow() {}
+
+	public static function setFullscreen(value:Bool) {}
+
+	public static function setBorderless(value:Bool) {}
+
+	public static function setAutoPause(value:Bool) {}
+
+	public static function configWindow() {}
+}
+#end

@@ -87,6 +87,8 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 
 	var prePhase:Int = 0;
 
+	var songScript:Song = null;
+
 	public function prebuildStep():Bool {
 		switch (prePhase++) {
 			case 0:
@@ -153,7 +155,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 	function finishPrebuilt() {
 		#if HSCRIPT_ALLOWED
 		startScript();
-		script.call("onCreate", []);
+		callHook("onCreate", []);
 		#end
 
 		addCameras();
@@ -196,7 +198,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 
 		#if HSCRIPT_ALLOWED
 		modding.scripting.ScriptedVars.gameplayVars(script, this);
-		script.call("postCreate", []);
+		callHook("postCreate", []);
 		#end
 	}
 
@@ -235,7 +237,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 
 	function buildStageAndChars():Void {
 		#if HSCRIPT_ALLOWED
-		script.call("buildStage", []);
+		callHook("buildStage", []);
 		#end
 
 		stage = new Stage(SONG.stage);
@@ -272,7 +274,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 		loadVSliceSong();
 
 		#if HSCRIPT_ALLOWED
-		script.call("postBuildStage", []);
+		callHook("postBuildStage", []);
 		#end
 	}
 
@@ -422,7 +424,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 		if (funkin.play.PlayState.instance != null)
 			funkin.play.PlayState.instance.isInCountdown = true;
 		#if HSCRIPT_ALLOWED
-		script.call("onCountdown", []);
+		callHook("onCountdown", []);
 		#end
 		isInCountdown = true;
 
@@ -473,7 +475,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 		modding.vslice.VSliceHooks.dispatch('onCountdownEnd', modding.vslice.VSliceHooks.event('COUNTDOWN_END'));
 		modding.vslice.VSliceHooks.dispatch('onSongStart', modding.vslice.VSliceHooks.event('SONG_STARTED'));
 		#if HSCRIPT_ALLOWED
-		script.call("postSongStart", []);
+		callHook("postSongStart", []);
 		#end
 	}
 
@@ -490,7 +492,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 		#end
 
 		#if HSCRIPT_ALLOWED
-		script.call('onEndSong', []);
+		callHook('onEndSong', []);
 		#end
 
 		modding.vslice.VSliceHooks.dispatch('onSongEnd', modding.vslice.VSliceHooks.event('SONG_END'));
@@ -536,7 +538,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 		#end
 
 		#if HSCRIPT_ALLOWED
-		script.call('postEndSong', []);
+		callHook('postEndSong', []);
 		#end
 
 		PlayStateConfig.blueBalled = 0;
@@ -566,7 +568,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 		gameAudio.pauseAll();
 		RhythmCore.pause(gameAudio);
 		#if HSCRIPT_ALLOWED
-		script.call('onPause', []);
+		callHook('onPause', []);
 		#end
 		modding.vslice.VSliceHooks.dispatch('onPause', modding.vslice.VSliceHooks.event('PAUSE'));
 		events?.videos.pause();
@@ -580,7 +582,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 		openSubState(new states.substates.menus.PauseMenuSubstate());
 
 		#if HSCRIPT_ALLOWED
-		script.call('postPauseMenu', []);
+		callHook('postPauseMenu', []);
 		#end
 	}
 
@@ -615,7 +617,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 		RhythmCore.resume(gameAudio);
 
 		#if HSCRIPT_ALLOWED
-		script.call('onResume', []);
+		callHook('onResume', []);
 		#end
 		modding.vslice.VSliceHooks.dispatch('onResume', modding.vslice.VSliceHooks.event('RESUME'));
 		events?.videos.resume();
@@ -630,32 +632,42 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 
 	override function onFocusLost():Void {
 		#if HSCRIPT_ALLOWED
-		script.call('onFocusLost', []);
+		callHook('onFocusLost', []);
 		#end
 		pauseMenu();
 	}
 
 	override function onFocus():Void {
 		#if HSCRIPT_ALLOWED
-		script.call('onFocus', []);
+		callHook('onFocus', []);
 		#end
 
 		#if HSCRIPT_ALLOWED
-		script.call('postFocus', []);
+		callHook('postFocus', []);
 		#end
 	}
 
+	#if HSCRIPT_ALLOWED
 	function startScript() {
 		initScript();
 		script.loadFolder('game/songs/$songFolder/scripts');
 		script.loadFolder('game');
 		script.executeAll();
+
+		songScript = script.findSongScript();
 	}
+
+	function callHook(name:String, ?args:Array<Dynamic>):Void {
+		if (args == null)
+			args = [];
+		script.call(name, args);
+	}
+	#end
 
 	public function rewindSong():Void {
 		#if HSCRIPT_ALLOWED
 		if (script != null) {
-			script.call("onDestroy", []);
+			callHook("onDestroy", []);
 			script.destroy();
 			script = null;
 		}
@@ -710,7 +722,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 
 		#if HSCRIPT_ALLOWED
 		startScript();
-		script.call("onCreate", []);
+		callHook("onCreate", []);
 		#end
 
 		if (controllerHUD != null) {
@@ -724,7 +736,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 		}
 
 		#if HSCRIPT_ALLOWED
-		script.call('onRewind', []);
+		callHook('onRewind', []);
 		#end
 
 		if (countDown != null) {
@@ -743,13 +755,13 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 
 		#if HSCRIPT_ALLOWED
 		modding.scripting.ScriptedVars.gameplayVars(script, this);
-		script.call("postCreate", []);
+		callHook("postCreate", []);
 		#end
 
 		flixel.tweens.FlxTween.cancelTweensOf(cameraController);
 
 		#if HSCRIPT_ALLOWED
-		script.call('postRewind', []);
+		callHook('postRewind', []);
 		if (stage != null)
 			stage.postRewind();
 		#end
@@ -758,7 +770,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 	override public function update(elapsed:Float) {
 		#if HSCRIPT_ALLOWED
 		if (script != null && script.hasScripts)
-			script.call("onUpdate", [elapsed]);
+			callHook("onUpdate", [elapsed]);
 		#end
 
 		super.update(elapsed);
@@ -835,7 +847,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 
 		#if HSCRIPT_ALLOWED
 		if (script != null && script.hasScripts)
-			script.call("postUpdate", [elapsed]);
+			callHook("postUpdate", [elapsed]);
 		#end
 	}
 
@@ -870,7 +882,7 @@ class PlayState extends MusicBeatState implements states.HotReloading {
 		funkin.Conductor.beatHit.dispatch();
 
 		#if HSCRIPT_ALLOWED
-		script.call('postBeatHit', [beat]);
+		callHook('postBeatHit', [beat]);
 		#end
 	}
 

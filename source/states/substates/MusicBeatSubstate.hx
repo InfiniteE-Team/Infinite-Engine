@@ -29,6 +29,10 @@ class MusicBeatSubstate extends Substate {
 			infoHelp = new InfoHelpDebug(FlxG.width - 300, 0, 0);
 			add(infoHelp);
 		}
+
+		#if HSCRIPT_ALLOWED
+		script.call("onCreate", []);
+		#end
 	}
 
 	#if HSCRIPT_ALLOWED
@@ -44,6 +48,11 @@ class MusicBeatSubstate extends Substate {
 	#end
 
 	override function update(elapsed:Float):Void {
+		#if HSCRIPT_ALLOWED
+		if (script.callCancellable("onUpdateCancel", [elapsed]))
+			return;
+		#end
+
 		super.update(elapsed);
 
 		if (core.ConfigMain.globalData.developerMode) {
@@ -56,6 +65,10 @@ class MusicBeatSubstate extends Substate {
 		}
 
 		t.check(stepHit, beatHit);
+
+		#if HSCRIPT_ALLOWED
+		script.call("onUpdate", [elapsed]);
+		#end
 	}
 
 	public function stepHit(step:Int):Void {

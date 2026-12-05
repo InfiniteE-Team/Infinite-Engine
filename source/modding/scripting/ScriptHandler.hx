@@ -23,6 +23,20 @@ class ScriptHandler {
 
 	public var hasScripts(get, never):Bool;
 
+	static final ALIASES:Map<String, Array<String>> = [
+		"onCreate" => ["onCreate", "create", "onLoad"],
+		"postCreate" => ["postCreate", "onPostCreate", "loaded"],
+		"onUpdate" => ["onUpdate", "update"],
+		"postUpdate" => ["postUpdate", "onPostUpdate"],
+		"onDestroy" => ["onDestroy", "destroy", "onUnload"],
+		"onPause" => ["onPause", "pause"],
+		"onResume" => ["onResume", "resume"],
+		"onCountdown" => ["onCountdown", "countdown"],
+		"onEndSong" => ["onEndSong", "endSong", "finish"],
+		"onBeatHit" => ["onBeatHit", "beatHit"],
+		"onStepHit" => ["onStepHit", "stepHit"],
+	];
+
 	inline function get_hasScripts():Bool
 		return scripts.length > 0 || luaScripts.length > 0;
 
@@ -78,6 +92,32 @@ class ScriptHandler {
 
 		for (_ => path in files)
 			load(path);
+	}
+
+	public function findSongScript():Null<game.Song> {
+		for (script in scripts) {
+			var interp = Std.downcast(script.interp, GameInterp);
+			if (interp != null)
+				interp.setContext(game.PlayState.instance);
+			for (name => value in script.variables) {
+				if (!Reflect.isFunction(value))
+					continue;
+				try {
+					var instance = Type.createInstance(value, []);
+					if (Std.isOfType(instance, game.Song)) {
+						script.variables.set("__songInstance", instance);
+						for (field in Type.getInstanceFields(Type.getClass(instance))) {
+							var fn = Reflect.field(instance, field);
+							if (Reflect.isFunction(fn))
+								script.variables.set(field, fn);
+						}
+						return cast instance;
+					}
+				} catch (e)
+					continue;
+			}
+		}
+		return null;
 	}
 
 	static function getOrScanFolder(dir:String):Array<String> {
@@ -186,12 +226,17 @@ class ScriptHandler {
 		if (scripts == null)
 			return null;
 
+		var names = ALIASES.get(name) ?? [name];
 		var result:Dynamic = null;
-		var fns = hookFns(name);
-		for (fn in fns)
-			result = safeCall(fn.script, fn.fun, args);
-		for (script in luaScripts)
-			result = script.call(name, args);
+
+		for (alias in names) {
+			var fns = hookFns(alias);
+			for (fn in fns)
+				result = safeCall(fn.script, fn.fun, args);
+			for (script in luaScripts)
+				result = script.call(alias, args);
+		}
+
 		return result;
 	}
 
@@ -199,12 +244,17 @@ class ScriptHandler {
 		if (scripts == null)
 			return false;
 
-		for (fn in hookFns(name))
-			if (safeCall(fn.script, fn.fun, args) == true)
-				return true;
-		for (script in luaScripts)
-			if (script.callCancellable(name, args))
-				return true;
+		var names = ALIASES.get(name) ?? [name];
+
+		for (alias in names) {
+			for (fn in hookFns(alias))
+				if (safeCall(fn.script, fn.fun, args) == true)
+					return true;
+			for (script in luaScripts)
+				if (script.callCancellable(alias, args))
+					return true;
+		}
+
 		return false;
 	}
 

@@ -23,7 +23,7 @@ class SaveData {
 		if (SaveData.data.autoPause == null)
 			SaveData.data.autoPause = false;
 
-		core.api.DesktopAPI.setAutoPause(SaveData.data.autoPause);
+		DesktopAPI.setAutoPause(SaveData.data.autoPause);
 
 		if (SaveData.data.comboPosX == null)
 			SaveData.data.comboPosX = FlxG.width * 0.54;

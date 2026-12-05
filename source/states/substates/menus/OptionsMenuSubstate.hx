@@ -529,7 +529,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubState {
 				}
 
 				if (opt.saveField == 'autoPause')
-					core.api.DesktopAPI.setAutoPause(newValue);
+					DesktopAPI.setAutoPause(newValue);
 
 				if (opt.saveField == 'fpsVisible')
 					core.ui.FPSCounter.instance?.updateVisibility();
@@ -581,14 +581,14 @@ class OptionsMenuSubstate extends states.substates.BlurSubState {
 				if (opt.saveField == 'windowmode') {
 					switch (selectedString) {
 						case 'Fullscreen':
-							core.api.DesktopAPI.setFullscreen(true);
-							core.api.DesktopAPI.setBorderless(false);
+							DesktopAPI.setFullscreen(true);
+							DesktopAPI.setBorderless(false);
 						case 'Windowed':
-							core.api.DesktopAPI.setFullscreen(false);
-							core.api.DesktopAPI.setBorderless(false);
+							DesktopAPI.setFullscreen(false);
+							DesktopAPI.setBorderless(false);
 						case 'Borderless':
-							core.api.DesktopAPI.setFullscreen(false);
-							core.api.DesktopAPI.setBorderless(true);
+							DesktopAPI.setFullscreen(false);
+							DesktopAPI.setBorderless(true);
 					}
 				}
 

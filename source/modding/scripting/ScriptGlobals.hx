@@ -48,6 +48,7 @@ class ScriptGlobals {
 		'modding.scripting.interfaces.ScriptState',
 		'modding.scripting.interfaces.ScriptSubstate',
 		'modding.scripting.types.ScriptClass',
+		'game.Song',
 		// Shaders
 		'core.render.shaders.CustomShader',
 		// Modchart
@@ -153,6 +154,7 @@ class ScriptGlobals {
 		set("ScriptState", modding.scripting.interfaces.ScriptState);
 		set("ScriptSubstate", modding.scripting.interfaces.ScriptSubstate);
 		set("ScriptClass", modding.scripting.types.ScriptClass);
+		set("Song", game.Song);
 		// Debug / System
 		set("Console", Console);
 		set("FileSystem", sys.FileSystem);

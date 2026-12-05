@@ -348,7 +348,7 @@ class GameplayEditor extends MusicBeatState {
 		resumeActive = false;
 		if (resumeDirty) {
 			dirty = true;
-			setStatus('Unsaved changes (Ctrl/Cmd+S to save)', 0xFFFFCC33);
+			setStatus('Unsaved changes (${DesktopAPI.commandKey}+S to save)', 0xFFFFCC33);
 		}
 
 		var pos:Float = Math.max(0, resumePosition);
@@ -501,10 +501,10 @@ class GameplayEditor extends MusicBeatState {
 		helpText.setFormat(null, 12, 0xFFE4E4EE, LEFT, OUTLINE, FlxColor.BLACK);
 		helpText.applyMarkup('<k>Top menus<k> everything with the mouse   <k>Click<k> note   <k>Drag down<k> sustain   <k>Drag a note<k> move   <k>Right click<k> remove   <k>Space<k> play   <k>Wheel<k> scroll\n'
 			+
-			'<k>Shift+Click/Drag<k> select   <k>Ctrl/Cmd+A/C/X/V<k> all/copy/cut/paste   <k>Del<k> delete   <k>Arrows<k> nudge   <k>Ctrl/Cmd+Z/Y<k> undo/redo\n'
+			'<k>Shift+Click/Drag<k> select   <k>${DesktopAPI.commandKey}+A/C/X/V<k> all/copy/cut/paste   <k>Del<k> delete   <k>Arrows<k> nudge   <k>${DesktopAPI.commandKey}+Z/Y<k> undo/redo\n'
 			+
 			'<k>Q/E<k> snap   <k>T<k> note type (<k>Shift+T<k> new)   <k>M<k> metronome   <k>H<k> hit sounds   <k>F<k> camera follow   <k>, .<k> speed   <k>1-4<k> panels\n'
-			+ '<k>EVT column<k> events   <k>Tab<k> setup (stage, characters, speed, BPM)   <k>Ctrl/Cmd+S<k> save   <k>Back<k> leave',
+			+ '<k>EVT column<k> events   <k>Tab<k> setup (stage, characters, speed, BPM)   <k>${DesktopAPI.commandKey}+S<k> save   <k>Back<k> leave',
 			[
 				new flixel.text.FlxText.FlxTextFormatMarkerPair(new flixel.text.FlxText.FlxTextFormat(EditorWidgets.ACCENT), '<k>')
 			]);
@@ -539,7 +539,7 @@ class GameplayEditor extends MusicBeatState {
 		refreshTools();
 
 		if (isNewChart)
-			startupNotes.unshift('New chart: Ctrl/Cmd+S will create ' + ChartDefaults.newChartPath(songDir, chartDiff));
+			startupNotes.unshift('New chart: ${DesktopAPI.commandKey}+S will create ' + ChartDefaults.newChartPath(songDir, chartDiff));
 		showStartupNotes();
 	}
 
@@ -606,7 +606,7 @@ class GameplayEditor extends MusicBeatState {
 		var bpm:Float = Std.parseFloat(newChartAnswers[2]);
 		applyBpm(Math.isNaN(bpm) || bpm <= 0 ? ChartDefaults.DEFAULT_BPM : bpm);
 
-		setStatus('New chart: Ctrl/Cmd+S will create ' + ChartDefaults.newChartPath(songDir, chartDiff), 0xFFFFCC33);
+		setStatus('New chart: ${DesktopAPI.commandKey}+S will create ' + ChartDefaults.newChartPath(songDir, chartDiff), 0xFFFFCC33);
 	}
 
 	function safeName(text:String, fallback:String):String {
@@ -1812,7 +1812,7 @@ class GameplayEditor extends MusicBeatState {
 		previewDirty = true;
 		dirty = true;
 		leaveArmed = false;
-		setStatus('Unsaved changes (Ctrl/Cmd+S to save)', 0xFFFFCC33);
+		setStatus('Unsaved changes (${DesktopAPI.commandKey}+S to save)', 0xFFFFCC33);
 	}
 
 	function pickDiffName():String {
@@ -2099,7 +2099,7 @@ class GameplayEditor extends MusicBeatState {
 	function requestLeave():Void {
 		if (dirty && !leaveArmed) {
 			leaveArmed = true;
-			setStatus('Unsaved changes! Press back again to leave without saving, or Ctrl/Cmd+S to save.', 0xFFFF5555);
+			setStatus('Unsaved changes! Press back again to leave without saving, or ${DesktopAPI.commandKey}+S to save.', 0xFFFF5555);
 			return;
 		}
 
@@ -2245,10 +2245,10 @@ class GameplayEditor extends MusicBeatState {
 			{
 				title: 'File',
 				items: () -> [
-					item('New chart...', 'Ctrl/Cmd+N', openNew),
-					item('Import chart/song...', 'Ctrl/Cmd+O', openChartPicker),
+					item('New chart...', '${DesktopAPI.commandKey}+N', openNew),
+					item('Import chart/song...', '${DesktopAPI.commandKey}+O', openChartPicker),
 					line,
-					item('Save', 'Ctrl/Cmd+S', saveChart),
+					item('Save', '${DesktopAPI.commandKey}+S', saveChart),
 					line,
 					item('Leave editor', 'Esc', requestLeave)
 				]
@@ -2256,14 +2256,14 @@ class GameplayEditor extends MusicBeatState {
 			{
 				title: 'Edit',
 				items: () -> [
-					item('Undo', 'Ctrl/Cmd+Z', undo),
-					item('Redo', 'Ctrl/Cmd+Y', redo),
+					item('Undo', '${DesktopAPI.commandKey}+Z', undo),
+					item('Redo', '${DesktopAPI.commandKey}+Y', redo),
 					line,
-					item('Copy', 'Ctrl/Cmd+C', copySelection),
-					item('Cut', 'Ctrl/Cmd+X', cutSelection),
-					item('Paste', 'Ctrl/Cmd+V', pasteClipboard),
+					item('Copy', '${DesktopAPI.commandKey}+C', copySelection),
+					item('Cut', '${DesktopAPI.commandKey}+X', cutSelection),
+					item('Paste', '${DesktopAPI.commandKey}+V', pasteClipboard),
 					line,
-					item('Select all', 'Ctrl/Cmd+A', selectAll),
+					item('Select all', '${DesktopAPI.commandKey}+A', selectAll),
 					item('Delete selected', 'Del', deleteSelected)
 				]
 			},
@@ -2526,7 +2526,7 @@ class GameplayEditor extends MusicBeatState {
 
 	function pasteClipboard():Void {
 		if (clipboard.length == 0) {
-			setStatus('Nothing to paste: select notes and press Ctrl/Cmd+C first.', 0xFFDDDDDD);
+			setStatus('Nothing to paste: select notes and press ${DesktopAPI.commandKey}+C first.', 0xFFDDDDDD);
 			return;
 		}
 

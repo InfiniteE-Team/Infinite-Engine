@@ -11,7 +11,7 @@ class Game extends flixel.FlxGame {
 		_customSoundTray = cast core.ui.SoundTray;
 
 		#if desktop
-		core.api.DesktopAPI.init();
+		DesktopAPI.init();
 		#end
 	}
 }

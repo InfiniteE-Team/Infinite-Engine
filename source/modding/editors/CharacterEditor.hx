@@ -68,6 +68,18 @@ class CharacterEditor extends MusicBeatState {
 
 	var advertency:FlxText;
 
+	var previewIcon:game.objects.sprites.Icon = null;
+	var previewBarBG:flixel.FlxSprite = null;
+	var previewBar:flixel.FlxSprite = null;
+	var previewBarContainer:flixel.group.FlxGroup = null;
+
+	var iconPathInput:flixel.text.FlxInputText;
+	var iconSizeStepper:NumberStepper;
+	var iconBeatStepper:NumberStepper;
+	var iconBumpBox:CheckBox;
+
+	var lastMusicTime:Float = 0;
+
 	public function new(curCharacter:String) {
 		super();
 		this.curCharacter = curCharacter;
@@ -105,7 +117,6 @@ class CharacterEditor extends MusicBeatState {
 		add(grid);
 
 		selectionObj = new SelectionObj();
-		add(selectionObj);
 
 		createHUD();
 
@@ -127,9 +138,13 @@ class CharacterEditor extends MusicBeatState {
 			refreshLayerList();
 		}
 		refreshCharProps();
+		add(selectionObj);
 
 		FlxG.cameras.remove(camHud, false);
 		FlxG.cameras.add(camHud, false);
+
+		buildPreviewBar();
+		refreshPreviewBar();
 	}
 
 	function loadCharacter(id:String, name:String, x:Float, y:Float):Character {
@@ -250,6 +265,9 @@ class CharacterEditor extends MusicBeatState {
 			ghostChar.visible = false;
 
 			char = loadCharacter('idk', selected, 0, 0);
+			remove(selectionObj, true);
+			add(selectionObj);
+			refreshPreviewBar();
 
 			if (char.characterData != null
 				&& char.characterData.render != null
@@ -275,7 +293,7 @@ class CharacterEditor extends MusicBeatState {
 		watermark.cameras = [camHud];
 		add(watermark);
 
-		advertency = new FlxText(20, FlxG.height * 0.9, 0, 'Unsaved Changes (Ctrl/Cmd+S to save)');
+		advertency = new FlxText(20, FlxG.height * 0.9, 0, 'Unsaved Changes (${DesktopAPI.commandKey}+S to save)');
 		advertency.setFormat(Paths.getPath('Funkin.otf', 'font'), 24, FlxColor.RED, 'left');
 		advertency.setBorderStyle(FlxTextBorderStyle.OUTLINE, FlxColor.BLACK, 1);
 		advertency.scrollFactor.set(0, 0);
@@ -363,6 +381,7 @@ class CharacterEditor extends MusicBeatState {
 	var draggingThumb:Bool = false;
 	var animNameInput:flixel.text.FlxInputText;
 	var animPrefixInput:flixel.text.FlxInputText;
+	var healthBarColorInput:flixel.text.FlxInputText;
 	var offsetX:NumberStepper;
 	var offsetY:NumberStepper;
 	var fpsStepper:NumberStepper;
@@ -377,7 +396,7 @@ class CharacterEditor extends MusicBeatState {
 		tab.cameras = [camHud];
 		add(tab);
 
-		final lowerTab = new Tab(px, py + 320, 352, 292);
+		final lowerTab = new Tab(px, py + 320, 352, 182);
 		lowerTab.cameras = [camHud];
 		add(lowerTab);
 
@@ -397,6 +416,7 @@ class CharacterEditor extends MusicBeatState {
 
 		buildCharProps(px, py + 75);
 		buildAnimProps(px, py + 75);
+		buildIconProps(px, py + 320);
 
 		importErrorText = new flixel.text.FlxText(px + 10, py + 340, 270, '');
 		importErrorText.setFormat(Paths.getPath('Funkin.otf', 'font'), 20, flixel.util.FlxColor.RED, 'left');
@@ -407,11 +427,176 @@ class CharacterEditor extends MusicBeatState {
 		add(importErrorText);
 	}
 
+	function buildIconProps(px:Float, tabY:Float) {
+		final col1 = px + 20;
+		final y = tabY + 30;
+
+		label(null, col1, y + 20, 'Icon Path:');
+		iconPathInput = input(null, col1, y + 38);
+		label(null, col1 + 140, y + 35, '(Enter)').size = 14;
+		iconPathInput.onEnter.add(setIconPath);
+
+		iconSizeStepper = stepper(null, col1, y + 65, 'Size px:', 1, setIconSize, 0, 1, 9999);
+		iconSizeStepper.x += 36;
+		iconBeatStepper = stepper(null, col1 + 180, y + 65, 'Beats:', 1, setIconBeatStep, 0, 1, 32);
+		iconBeatStepper.x += 26;
+
+		iconBumpBox = new CheckBox(col1, y + 90, 'Bump in beats', false, camHud, setIconBump);
+		iconBumpBox.cameras = [camHud];
+		add(iconBumpBox);
+	}
+
+	function refreshIconProps() {
+		if (iconPathInput == null || char == null || char.characterData == null)
+			return;
+		var icon = char.characterData.icon;
+		iconPathInput.text = icon?.props?.path ?? '';
+		iconSizeStepper.setValue(icon?.size ?? 150);
+		iconBeatStepper.setValue(icon?.stepTempo ?? 2);
+		iconBumpBox.setChecked(icon?.bumpInBeats != false);
+	}
+
+	function setIconPath(path:String) {
+		if (char == null || char.characterData == null)
+			return;
+		path = StringTools.trim(path);
+		char.characterData.icon ??= {};
+		if (path != '') {
+			var existingProps = char.characterData.icon.props;
+			if (existingProps != null) {
+				existingProps.path = path;
+				existingProps.name = haxe.io.Path.withoutDirectory(path);
+			} else {
+				char.characterData.icon.props = {
+					name: haxe.io.Path.withoutDirectory(path),
+					path: path
+				};
+			}
+		}
+		markChanged();
+		refreshPreviewBar();
+	}
+
+	function setIconSize(v:Float) {
+		if (char == null || char.characterData == null)
+			return;
+		char.characterData.icon ??= {};
+		char.characterData.icon.size = v;
+		markChanged();
+		refreshPreviewBar();
+	}
+
+	function setIconBeatStep(v:Float) {
+		if (char == null || char.characterData == null)
+			return;
+		char.characterData.icon ??= {};
+		char.characterData.icon.stepTempo = v;
+		if (previewIcon != null)
+			previewIcon.stepTempo = v;
+		markChanged();
+	}
+
+	function setIconBump(v:Bool) {
+		if (char == null || char.characterData == null)
+			return;
+		char.characterData.icon ??= {};
+		char.characterData.icon.bumpInBeats = v;
+		if (previewIcon != null)
+			previewIcon.bumpInBeats = v;
+		markChanged();
+	}
+
+	function buildPreviewBar() {
+		previewBarContainer = new flixel.group.FlxGroup();
+
+		previewBarBG = new flixel.FlxSprite(0, 0);
+		previewBarBG.loadGraphic(Paths.getPath('game/ui/healthBar', 'image'));
+		previewBarBG.scrollFactor.set(0, 0);
+		previewBarBG.cameras = [camHud];
+		previewBarContainer.add(previewBarBG);
+
+		previewBar = new flixel.FlxSprite(0, 0);
+		previewBar.makeGraphic(1, 1, FlxColor.WHITE);
+		previewBar.scrollFactor.set(0, 0);
+		previewBar.cameras = [camHud];
+		previewBarContainer.add(previewBar);
+
+		add(previewBarContainer);
+	}
+
+	public function refreshPreviewBar() {
+		if (previewBarContainer == null)
+			return;
+
+		if (previewIcon != null) {
+			previewBarContainer.remove(previewIcon, true);
+			previewIcon.destroy();
+			previewIcon = null;
+		}
+
+		if (char != null && char.characterData != null) {
+			previewIcon = new game.objects.sprites.Icon(char.characterData.meta?.isPlayer == true, char.characterData, curCharacter);
+			previewIcon.scrollFactor.set(0, 0);
+			previewIcon.cameras = [camHud];
+			previewBarContainer.add(previewIcon);
+		}
+
+		if (previewBar != null)
+			previewBar.color = getBarColor();
+
+		setupPreviewIconSize();
+		layoutPreviewBar();
+	}
+
+	function getBarColor():FlxColor {
+		if (char != null
+			&& char.characterData != null
+			&& char.characterData.icon != null
+			&& char.characterData.icon.healthBarColor != null)
+			return flixel.util.FlxColor.fromString(char.characterData.icon.healthBarColor);
+		return char?.characterData?.meta?.isPlayer == true ? 0xFF66FF33 : 0xFFFF0000;
+	}
+
+	function setupPreviewIconSize() {
+		if (previewIcon == null)
+			return;
+		final iconSz:Float = char?.characterData?.icon?.size ?? 150.0;
+		previewIcon.setGraphicSize(iconSz, iconSz);
+		previewIcon.updateHitbox();
+	}
+
+	function layoutPreviewBar() {
+		if (previewBarBG == null)
+			return;
+
+		final margin = 15.0;
+		final barW = 260.0;
+		final barH = 11.0;
+		final iconSz:Float = char?.characterData?.icon?.size ?? 150.0;
+
+		final barX = FlxG.width - margin - barW - 40;
+		final barY = FlxG.height - margin - barH - 150.0 * 0.5 - 10;
+
+		previewBarBG.setGraphicSize(barW, barH);
+		previewBarBG.updateHitbox();
+		previewBarBG.setPosition(barX, barY);
+
+		previewBar.setGraphicSize(Std.int(barW), Std.int(barH));
+		previewBar.updateHitbox();
+		previewBar.setPosition(barX, barY);
+
+		if (previewIcon != null)
+			previewIcon.setPosition(barX + barW * 0.5 - previewIcon.width * 0.5, barY - previewIcon.height * 0.5);
+	}
+
 	function label(group:flixel.group.FlxGroup, x:Float, y:Float, text:String):FlxText {
 		var t = new FlxText(x, y, 0, text);
 		t.setFormat(Paths.getPath('Funkin.otf', 'font'), 14, FlxColor.WHITE, 'left');
 		t.cameras = [camHud];
-		group.add(t);
+		if (group != null)
+			group.add(t);
+		else
+			add(t);
 		return t;
 	}
 
@@ -420,7 +605,10 @@ class CharacterEditor extends MusicBeatState {
 		label(group, x, y, name);
 		var s = new NumberStepper(x + 18, y, 0, step, camHud, onChange, decimals, min, max);
 		s.cameras = [camHud];
-		group.add(s);
+		if (group != null)
+			group.add(s);
+		else
+			add(s);
 		return s;
 	}
 
@@ -479,6 +667,7 @@ class CharacterEditor extends MusicBeatState {
 			char.characterData.meta ??= {};
 			char.characterData.meta.isPlayer = v;
 			markChanged();
+			refreshPreviewBar();
 		});
 		flipXBox = new CheckBox(col3, rows + 20, 'FlipX', false, camHud, v -> setFlip(v, flipYBox.checked));
 		flipYBox = new CheckBox(col3, rows + 42, 'FlipY', false, camHud, v -> setFlip(flipXBox.checked, v));
@@ -490,6 +679,18 @@ class CharacterEditor extends MusicBeatState {
 		alphaStepper = stepper(g, col1, rows + 75, 'a:', 0.1, setAlpha, 1, 0, 1);
 		sizeStepper = stepper(g, col2, rows + 75, 'Size:', 0.05, setSize, 2, 0.05, 10);
 		sizeStepper.x += 18;
+
+		label(null, col1, rows + 160, 'Bar Color:');
+		final colorInputBg = new flixel.FlxSprite(col1, rows + 176).loadGraphic(Paths.getPath('menus/editors/ui/inputText', 'image'));
+		colorInputBg.scale.set(0.6, 0.6);
+		colorInputBg.updateHitbox();
+		colorInputBg.cameras = [camHud];
+		add(colorInputBg);
+		healthBarColorInput = new flixel.text.FlxInputText(colorInputBg.x + 4, colorInputBg.y + 1, colorInputBg.width - 8, '', 10, FlxColor.BLACK,
+			FlxColor.TRANSPARENT);
+		healthBarColorInput.cameras = [camHud];
+		healthBarColorInput.onTextChange.add((text, _) -> setHealthBarColor(text));
+		add(healthBarColorInput);
 
 		final saveButton = new Button(col1 + 80, y + 20, 'Save', saveCharacter, camHud, 70, 25.9);
 		saveButton.cameras = [camHud];
@@ -523,19 +724,41 @@ class CharacterEditor extends MusicBeatState {
 		bg.scale.set(0.6, 0.6);
 		bg.updateHitbox();
 		bg.cameras = [camHud];
-		group.add(bg);
+		if (group != null)
+			group.add(bg);
+		else
+			add(bg);
 
 		final field = new flixel.text.FlxInputText(x + 4, y + 1, bg.width - 8, '', 10, FlxColor.BLACK, FlxColor.TRANSPARENT);
 		field.cameras = [camHud];
-		group.add(field);
+		if (group != null)
+			group.add(field);
+		else
+			add(field);
 		return field;
 	}
 
 	function isTyping():Bool {
-		for (field in [gameOverInput, animNameInput, animPrefixInput])
+		for (field in [
+			gameOverInput,
+			animNameInput,
+			animPrefixInput,
+			healthBarColorInput,
+			iconPathInput
+		])
 			if (field != null && field.hasFocus)
 				return true;
 		return false;
+	}
+
+	function setHealthBarColor(value:String) {
+		if (char == null || char.characterData == null)
+			return;
+		char.characterData.icon ??= {};
+		var trimmed = StringTools.trim(value);
+		char.characterData.icon.healthBarColor = trimmed != '' ? trimmed : null;
+		markChanged();
+		refreshPreviewBar();
 	}
 
 	function selectedLayerData():Null<core.json.extensions.SpriteData.ObjectData>
@@ -640,6 +863,12 @@ class CharacterEditor extends MusicBeatState {
 			for (i => l in data.render.layers)
 				'${i + 1}. ${haxe.io.Path.withoutDirectory(l.path ?? l.name)}.png'
 		].join('\n');
+
+		if (healthBarColorInput != null)
+			healthBarColorInput.text = data.icon?.healthBarColor ?? '';
+
+		refreshIconProps();
+		refreshPreviewBar();
 	}
 
 	// the ANIM.PROP fields follow the selected anim, offsets also move with the arrow keys -JloorDev
@@ -715,6 +944,7 @@ class CharacterEditor extends MusicBeatState {
 				char.characterData.render.layers[i].scale = [v, v];
 		}
 		markChanged();
+		refreshPreviewBar();
 	}
 
 	function setDeathCharacter(name:String) {
@@ -1174,6 +1404,9 @@ class CharacterEditor extends MusicBeatState {
 		for (layer in ghostChar.layers)
 			layer.alpha = 0.7;
 		ghostChar.visible = false;
+
+		remove(selectionObj, true);
+		add(selectionObj);
 	}
 
 	function reorderLayer(fromIndex:Int, toIndex:Int) {
@@ -1585,6 +1818,11 @@ class CharacterEditor extends MusicBeatState {
 
 	override public function update(elapsed:Float) {
 		super.update(elapsed);
+		// fixed update for music time tracking in icon preview
+		var musicTime = FlxG.sound.music != null ? FlxG.sound.music.time : 0.0;
+		if (musicTime < lastMusicTime - 500)
+			rhythmTracker.reset();
+		lastMusicTime = musicTime;
 
 		infoOffsetsandFramerate();
 
@@ -1634,6 +1872,23 @@ class CharacterEditor extends MusicBeatState {
 			keysLocked = true;
 			MusicBeatState.switchState(() -> new DebugMenu());
 		}
+
+		if (previewIcon != null && previewIcon.scale.x > previewIcon.baseScale) {
+			previewIcon.scale.x = flixel.math.FlxMath.lerp(previewIcon.scale.x, previewIcon.baseScale, elapsed * 12);
+			previewIcon.scale.y = flixel.math.FlxMath.lerp(previewIcon.scale.y, previewIcon.baseScale, elapsed * 12);
+		}
+
+		layoutPreviewBar();
+	}
+
+	override function beatHit(beat:Float) {
+		super.beatHit(beat);
+
+		if (previewIcon == null || !previewIcon.bumpInBeats)
+			return;
+
+		if (Math.floor(beat % Math.max(1, previewIcon.stepTempo)) == 0)
+			previewIcon.scale.set(1.2 * previewIcon.baseScale, 1.2 * previewIcon.baseScale);
 	}
 
 	override public function destroy():Void {

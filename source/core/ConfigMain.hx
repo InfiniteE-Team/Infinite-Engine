@@ -22,7 +22,7 @@ class ConfigMain extends flixel.FlxState {
 		SaveData.initSave();
 
 		#if desktop
-		core.api.DesktopAPI.configWindow();
+		DesktopAPI.configWindow();
 		#end
 
 		controls = new Controls();
