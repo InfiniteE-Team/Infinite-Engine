@@ -40,6 +40,6 @@ class GlobalConfig {
 		globalScripts.call('onDestroy', []);
 		globalScripts.destroy();
 		globalScripts = new modding.scripting.ScriptHandler(null);
-		globalScripts.loadFolder('general/global');
+		globalScripts.loadFolder('general');
 	}
 }

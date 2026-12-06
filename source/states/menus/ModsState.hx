@@ -487,12 +487,6 @@ class ModsState extends MusicBeatState {
 
 		acceptOption = true;
 
-		if (ModsRegistry.onMod && ModsRegistry.currentMod == ModsRegistry.mods[curSelected]) {
-			disableMods();
-			acceptOption = false;
-			return;
-		}
-
 		for (electrocuted in [boyfriend, gf, carbattery])
 			electrocuted.playAnim('press');
 
@@ -509,7 +503,10 @@ class ModsState extends MusicBeatState {
 			}
 			carbattery.playAnim('idle');
 
-			initMod();
+			if (ModsRegistry.onMod && ModsRegistry.currentMod == ModsRegistry.mods[curSelected])
+				disableMods();
+			else
+				initMod();
 
 			if (changeMod) {
 				FlxTimer.wait(2, () -> {
@@ -540,12 +537,14 @@ class ModsState extends MusicBeatState {
 
 		FlxTimer.wait(0.1, () -> {
 			Library.reloadMods();
+			if (core.ui.SoundTray.instance != null)
+				core.ui.SoundTray.instance.reload();
 		});
-
 		changeMod = true;
 	}
 
 	function disableMods():Void {
+		Library.clearModCache();
 		ModsRegistry.onMod = false;
 		ModsRegistry.currentMod = '';
 
@@ -655,12 +654,10 @@ class ModsState extends MusicBeatState {
 	}
 
 	override public function destroy() {
-		if (dragPlugin != null) {
+		if (dragPlugin != null)
 			dragPlugin.destroy();
-		}
-		if (camMods != null) {
+		if (camMods != null)
 			FlxG.cameras.remove(camMods, true);
-		}
 		camMods = null;
 		FlxG.mouse.visible = mouseWasVisible;
 		super.destroy();

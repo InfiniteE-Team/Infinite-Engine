@@ -144,7 +144,7 @@
 		]
 	},
 	"gameplay": {
-		"singTime": 1,
+		"singTime": 2,
 		"death": {
 			"endSound": "default/gameOverEnd",
 			"music": "default/gameOver",

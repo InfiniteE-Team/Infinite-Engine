@@ -4,7 +4,6 @@ import game.objects.sprites.notes.NoteSkins;
 import game.PlayStateConfig;
 import core.json.song.SongData.NoteData;
 import core.json.song.SongConfig;
-import core.json.engine.GlobalData.GlobalConfig;
 import core.json.game.objects.RatingData;
 import core.json.game.objects.NoteSkinData;
 import game.objects.sprites.notes.*;

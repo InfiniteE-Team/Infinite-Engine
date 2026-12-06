@@ -1,7 +1,6 @@
 package core;
 
 import core.config.CursorConfig;
-import core.json.engine.GlobalData.GlobalConfig;
 import modding.scripting.ScriptGlobals;
 
 class ConfigMain extends flixel.FlxState {
@@ -74,7 +73,13 @@ class ConfigMain extends flixel.FlxState {
 		globalData.loadGlobalScripts();
 		GlobalConfig.globalScripts.executeAll();
 		GlobalConfig.globalScripts.call('onInit', []);
+		if (modding.scripting.GlobalScripts.instance != null)
+			FlxG.plugins.remove(modding.scripting.GlobalScripts.instance);
+		FlxG.plugins.addPlugin(new modding.scripting.GlobalScripts());
 		#end
+
+		if (core.ui.SoundTray.instance != null)
+			core.ui.SoundTray.instance.reload();
 
 		cursor = new CursorConfig();
 		cursor.loadCursor();

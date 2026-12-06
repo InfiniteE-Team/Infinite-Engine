@@ -13,6 +13,8 @@ import flixel.system.FlxAssets.FlxSoundAsset;
  *  since it's a Sprite rather than Flixel related object
  */
 class SoundTray extends FlxSoundTray {
+	public static var instance:SoundTray;
+
 	var graphicScale:Float = 0.30;
 	var lerpYPos:Float = 0;
 	var alphaTarget:Float = 0;
@@ -23,6 +25,7 @@ class SoundTray extends FlxSoundTray {
 		// calls super, then removes all children to add our own
 		// graphics
 		super();
+		instance = this;
 		removeChildren();
 
 		var bg:Bitmap = new Bitmap(Assets.getBitmapData(Paths.getPath("general/soundtray/volumebox", 'image')));
@@ -107,15 +110,25 @@ class SoundTray extends FlxSoundTray {
 	override function showIncrement():Void {
 		moveTrayMakeVisible(true);
 		saveVolumePreferences();
+		#if HSCRIPT_ALLOWED
+		GlobalConfig.globalScripts.call('onVolumeUp', [FlxG.sound.volume]);
+		#end
 	}
 
 	override function showDecrement():Void {
 		moveTrayMakeVisible(false);
 		saveVolumePreferences();
+		#if HSCRIPT_ALLOWED
+		GlobalConfig.globalScripts.call('onVolumeDown', [FlxG.sound.volume]);
+		#end
 	}
 
 	function moveTrayMakeVisible(up:Bool = false):Void {
 		showTray();
+
+		#if HSCRIPT_ALLOWED
+		GlobalConfig.globalScripts.call('onVolumeChange', [FlxG.sound.volume, up]);
+		#end
 
 		if (!silent) {
 			// This is a FlxSoundAsset currently, but there is or was a Flixel PR to change this to a FlxSound or a Sound bject
@@ -134,6 +147,10 @@ class SoundTray extends FlxSoundTray {
 		active = true;
 		alphaTarget = 1;
 
+		#if HSCRIPT_ALLOWED
+		GlobalConfig.globalScripts.call('onSoundTrayShow', []);
+		#end
+
 		updateBars();
 	}
 
@@ -142,6 +159,10 @@ class SoundTray extends FlxSoundTray {
 
 		for (i in 0..._bars.length)
 			_bars[i].visible = i < globalVolume;
+
+		#if HSCRIPT_ALLOWED
+		GlobalConfig.globalScripts.call('onUpdateBars', [_bars, globalVolume]);
+		#end
 	}
 
 	function getVolumePreferences():Void {
@@ -166,5 +187,54 @@ class SoundTray extends FlxSoundTray {
 			FlxG.save.flush();
 		}
 		#end
+	}
+
+	// reload for mod support, since the soundtray is a sprite and not a FlxObject, it doesn't get destroyed when switching states
+	public function reload():Void {
+		#if HSCRIPT_ALLOWED
+		GlobalConfig.globalScripts.call('onSoundTrayReload', []);
+		#end
+		removeChildren();
+
+		var bg:Bitmap = new Bitmap(openfl.display.BitmapData.fromFile(Paths.getPath("general/soundtray/volumebox", 'image')));
+		bg.scaleX = graphicScale;
+		bg.scaleY = graphicScale;
+		bg.smoothing = true;
+		addChild(bg);
+
+		var backingBar:Bitmap = new Bitmap(openfl.display.BitmapData.fromFile(Paths.getPath("general/soundtray/bars_10", 'image')));
+		backingBar.x = 9;
+		backingBar.y = 5;
+		backingBar.scaleX = graphicScale;
+		backingBar.scaleY = graphicScale;
+		backingBar.smoothing = true;
+		backingBar.alpha = 0.4;
+		addChild(backingBar);
+
+		_bars = [];
+		for (i in 1...11) {
+			var bar:Bitmap = new Bitmap(openfl.display.BitmapData.fromFile(Paths.getPath("general/soundtray/bars_" + i, 'image')));
+			bar.x = 9;
+			bar.y = 5;
+			bar.scaleX = graphicScale;
+			bar.scaleY = graphicScale;
+			bar.smoothing = true;
+			addChild(bar);
+			_bars.push(bar);
+		}
+
+		screenCenter();
+		trayHeight = height;
+		y = -trayHeight - 10;
+
+		volumeUpSound = Paths.getPath("general/soundtray/Volup", 'sound');
+		volumeDownSound = Paths.getPath("general/soundtray/Voldown", 'sound');
+		volumeMaxSound = Paths.getPath("general/soundtray/VolMAX", 'sound');
+
+		#if HSCRIPT_ALLOWED
+		GlobalConfig.globalScripts.call('postSoundTrayCreate', [bg, backingBar, _bars, graphicScale]);
+		#end
+
+		updateBars();
 	}
 }

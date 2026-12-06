@@ -16,7 +16,7 @@ class FPS extends openfl.display.FPS {
 		autoSize = TextFieldAutoSize.LEFT;
 		defaultTextFormat = new openfl.text.TextFormat(Paths.getPath("5by7_b.ttf", "font"), 13, color);
 		var glow = new openfl.filters.GlowFilter(glowColor, 1.0, 6, 6, 100, BitmapFilterQuality.MEDIUM);
-		text = 'FPS: 0\n\nTask MEM: 0.0 MB / 0.0 MB';
+		text = 'FPS: 0 | GC: 0.0B\n\nTask MEM: 0.0B / 0.0B';
 		filters = [glow];
 	}
 
@@ -46,9 +46,9 @@ class FPS extends openfl.display.FPS {
 			peakRAM = currentMem;
 		}
 
-		var mem:String = Memory.formatRam(currentMem);
-		var maxMem:String = Memory.formatRam(peakRAM);
-		var gc:String = Memory.formatRam(cpp.vm.Gc.memUsage() / (1024 * 1024));
+		var mem:String = flixel.util.FlxStringUtil.formatBytes(currentMem);
+		var maxMem:String = flixel.util.FlxStringUtil.formatBytes(peakRAM);
+		var gc:String = flixel.util.FlxStringUtil.formatBytes(cpp.vm.Gc.memUsage());
 
 		if (!core.ConfigMain.globalData.developerMode) {
 			text = 'FPS: $currentFPS | GC: $gc\n\nTask: $mem / $maxMem';

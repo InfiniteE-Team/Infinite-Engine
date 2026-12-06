@@ -13,5 +13,6 @@ import core.input.Controls;
 import core.input.mobile.TouchInput;
 #end
 import core.api.DesktopAPI;
+import core.json.engine.GlobalData.GlobalConfig;
 using StringTools;
 using Lambda;

@@ -158,13 +158,16 @@ class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funk
 	 * Effect Bump
 	 */
 	function playStandardPopupTween(sprite:FunkinSprite) {
+		FlxTween.cancelTweensOf(sprite);
+		FlxTween.cancelTweensOf(sprite.scale);
+
 		var sx = sprite.scale.x * 1.15;
 		var sy = sprite.scale.y * 1.15;
 
 		FlxTween.tween(sprite.scale, {x: sx, y: sy}, 0.07, {
 			ease: FlxEase.quadOut,
 			onComplete: function(_) {
-				if (sprite == null || !sprite.alive)
+				if (sprite == null || !sprite.alive || !sprite.exists || sprite.scale == null)
 					return;
 				FlxTween.tween(sprite.scale, {x: sprite.scale.x / 1.15, y: sprite.scale.y / 1.15}, 0.10, {
 					ease: FlxEase.quadIn

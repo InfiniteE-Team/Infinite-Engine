@@ -22,16 +22,17 @@ class MusicBeatState extends State {
 	var infoHelp:InfoHelpDebug;
 
 	override function create():Void {
+		super.create();
+
 		#if HSCRIPT_ALLOWED
 		if (script == null)
 			initScript();
 		#end
-		super.create();
 
 		if (rhythmTracker == null)
 			rhythmTracker = new core.rhythm.RhythmTracker();
 
-		if (core.ConfigMain.globalData.developerMode && infoHelp == null) {
+		if (core.ConfigMain.globalData != null && core.ConfigMain.globalData.developerMode && infoHelp == null) {
 			infoHelp = new InfoHelpDebug(FlxG.width - 300, 0, 0);
 			add(infoHelp);
 		}
@@ -39,20 +40,17 @@ class MusicBeatState extends State {
 		var isGlobalSkip = core.ConfigMain.globalData != null && core.ConfigMain.globalData.skipTrans == true;
 		var skipIn = skipNextTransIn || isGlobalSkip;
 
+		#if HSCRIPT_ALLOWED
+		script.call("onCreate", []);
+		#end
+
 		if (skipIn) {
 			skipNextTransIn = false;
-			#if HSCRIPT_ALLOWED
-			script.call("onCreate", []);
-			#end
 			return;
 		}
 		if (!skipNextTransIn && !isGlobalSkip)
 			openSubState(new modding.custom.transitions.CustomTransition(true, 0.2));
 		skipNextTransIn = false;
-
-		#if HSCRIPT_ALLOWED
-		script.call("onCreate", []);
-		#end
 	}
 
 	#if HSCRIPT_ALLOWED
@@ -75,7 +73,7 @@ class MusicBeatState extends State {
 
 		super.update(elapsed);
 
-		if (core.ConfigMain.globalData.developerMode) {
+		if (core.ConfigMain.globalData != null && core.ConfigMain.globalData.developerMode) {
 			if (FlxG.keys.justPressed.F4)
 				infoHelp.openUI();
 		}
@@ -92,13 +90,13 @@ class MusicBeatState extends State {
 	}
 
 	public static function resetState():Void {
-		if (core.ConfigMain.globalData.developerMode)
+		if (core.ConfigMain.globalData != null && core.ConfigMain.globalData.developerMode)
 			JsonWatcher.updateSwitch();
 		FlxG.resetState();
 	}
 
 	public static function switchState(state:() -> MusicBeatState, ?packName:String = null):Void {
-		if (core.ConfigMain.globalData.developerMode)
+		if (core.ConfigMain.globalData != null && core.ConfigMain.globalData.developerMode)
 			JsonWatcher.updateSwitch();
 
 		var built = state();
@@ -138,7 +136,7 @@ class MusicBeatState extends State {
 		}
 		#end
 
-		if (core.ConfigMain.globalData.developerMode)
+		if (core.ConfigMain.globalData != null && core.ConfigMain.globalData.developerMode)
 			infoHelp.text = 'Steps: $step';
 	}
 
