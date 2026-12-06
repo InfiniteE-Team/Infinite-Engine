@@ -5,6 +5,7 @@ import hxluajit.LuaL;
 import hxluajit.Types;
 import hxluajit.LuaJIT;
 
+#if LUA_ALLOWED
 class LuaScript {
 	var L:cpp.RawPointer<Lua_State>;
 	var superInstance:Dynamic;
@@ -14,7 +15,7 @@ class LuaScript {
 
 	static var stateMap:Map<Int, LuaScript> = [];
 
-	static inline function stateKey(L:cpp.RawPointer<Lua_State>):Int {
+	public static inline function stateKey(L:cpp.RawPointer<Lua_State>):Int {
 		return untyped __cpp__("(int)(intptr_t)({0})", L);
 	}
 
@@ -23,66 +24,8 @@ class LuaScript {
 
 	var ownedObjectIds:Array<Int> = [];
 
-	static var dispatchFn:Lua_CFunction = cpp.Function.fromStaticFunction(dispatch);
-	static var hxIndexFn:Lua_CFunction = cpp.Function.fromStaticFunction(hxIndexCallback);
-
-	static function dispatch(L:cpp.RawPointer<Lua_State>):Int {
-		var fname:String = Lua.tostring(L, Lua.upvalueindex(1));
-		var self = stateMap.get(stateKey(L));
-		if (self == null || fname == null)
-			return 0;
-		var fn = self.callbacks.get(fname);
-		if (fn == null)
-			return 0;
-		var args = self.readArgs(L);
-		var ret:Dynamic = Reflect.callMethod(null, fn, args);
-		if (ret != null) {
-			self.pushValue(ret);
-			return 1;
-		}
-		return 0;
-	}
-
-	static function hxIndexCallback(L:cpp.RawPointer<Lua_State>):Int {
-		var self = stateMap.get(stateKey(L));
-		if (self == null) {
-			Lua.pushnil(L);
-			return 1;
-		}
-		var key:String = Lua.tostring(L, 2);
-		Lua.getfield(L, 1, "__hx_id");
-		var oid:Int = (Lua.tointeger(L, -1) : Int);
-		Lua.pop(L, 1);
-		var o = getObject(oid);
-		if (o == null) {
-			Lua.pushnil(L);
-			return 1;
-		}
-
-		var val = Reflect.getProperty(o, key);
-		if (val == null)
-			val = Reflect.field(o, key);
-
-		if (val != null && Reflect.isFunction(val)) {
-			var methodKey = '__method_${oid}_${key}';
-			if (!self.callbacks.exists(methodKey)) {
-				final capturedSelf = self;
-				self.callbacks.set(methodKey, function():Dynamic {
-					var freshO = getObject(oid);
-					var freshFn = Reflect.getProperty(freshO, key);
-					if (freshFn == null)
-						freshFn = Reflect.field(freshO, key);
-					var args = capturedSelf.readArgs(capturedSelf.L);
-					return Reflect.callMethod(freshO, freshFn, args);
-				});
-			}
-			Lua.pushstring(L, methodKey);
-			Lua.pushcclosure(L, dispatchFn, 1);
-		} else {
-			self.pushValue(val);
-		}
-		return 1;
-	}
+	static var dispatchFn:Lua_CFunction = cpp.Function.fromStaticFunction(LuaScriptCallbacks.dispatch);
+	static var hxIndexFn:Lua_CFunction = cpp.Function.fromStaticFunction(LuaScriptCallbacks.hxIndexCallback);
 
 	public function new(path:String, superInstance:Dynamic) {
 		this.path = path;
@@ -298,8 +241,9 @@ class LuaScript {
 
 		luaFunction("luaCallback", function(funcName:String):Dynamic {
 			final self = this;
+			final capturedL:cpp.RawPointer<Lua_State> = L;
 			return Reflect.makeVarArgs(function(callArgs:Array<Dynamic>):Dynamic {
-				Lua.getglobal(self.L, funcName);
+				Lua.getglobal(capturedL, funcName);
 				var argc = 0;
 				if (callArgs != null) {
 					for (a in callArgs) {
@@ -307,9 +251,9 @@ class LuaScript {
 						argc++;
 					}
 				}
-				if (Lua.pcall(self.L, argc, 0, 0) != 0) {
+				if (Lua.pcall(capturedL, argc, 0, 0) != 0) {
 					self.traceError(funcName);
-					Lua.pop(self.L, 1);
+					Lua.pop(capturedL, 1);
 				}
 				return null;
 			});
@@ -533,8 +477,9 @@ class LuaScript {
 				Lua.pushvalue(L, idx);
 				Lua.setglobal(L, fnName);
 				final self = this;
+				final capturedL:cpp.RawPointer<Lua_State> = L;
 				Reflect.makeVarArgs(function(callArgs:Array<Dynamic>):Dynamic {
-					Lua.getglobal(self.L, fnName);
+					Lua.getglobal(capturedL, fnName);
 					var argc = 0;
 					if (callArgs != null) {
 						for (a in callArgs) {
@@ -542,13 +487,13 @@ class LuaScript {
 							argc++;
 						}
 					}
-					if (Lua.pcall(self.L, argc, 1, 0) != 0) {
+					if (Lua.pcall(capturedL, argc, 1, 0) != 0) {
 						self.traceError(fnName);
-						Lua.pop(self.L, 1);
+						Lua.pop(capturedL, 1);
 						return null;
 					}
-					var ret = self.readValue(self.L, -1);
-					Lua.pop(self.L, 1);
+					var ret = self.readValue(capturedL, -1);
+					Lua.pop(capturedL, 1);
 					return ret;
 				});
 			default: null;
@@ -634,3 +579,68 @@ class LuaScript {
 		superInstance = null;
 	}
 }
+
+@:access(modding.scripting.lua.LuaScript)
+@:unreflective
+private class LuaScriptCallbacks {
+	@:noCompletion @:noDebug @:unreflective
+	public static function dispatch(L:cpp.RawPointer<Lua_State>):Int {
+		var fname:String = Lua.tostring(L, Lua.upvalueindex(1));
+		var self = LuaScript.stateMap.get(LuaScript.stateKey(cast L));
+		if (self == null || fname == null)
+			return 0;
+		var fn = self.callbacks.get(fname);
+		if (fn == null)
+			return 0;
+		var args = self.readArgs(L);
+		var ret:Dynamic = Reflect.callMethod(null, fn, args);
+		if (ret != null) {
+			self.pushValue(ret);
+			return 1;
+		}
+		return 0;
+	}
+
+	@:noCompletion @:noDebug @:unreflective
+	public static function hxIndexCallback(L:cpp.RawPointer<Lua_State>):Int {
+		var self = LuaScript.stateMap.get(LuaScript.stateKey(cast L));
+		if (self == null) {
+			Lua.pushnil(L);
+			return 1;
+		}
+		var key:String = Lua.tostring(L, 2);
+		Lua.getfield(L, 1, "__hx_id");
+		var oid:Int = (Lua.tointeger(L, -1) : Int);
+		Lua.pop(L, 1);
+		var o = LuaScript.getObject(oid);
+		if (o == null) {
+			Lua.pushnil(L);
+			return 1;
+		}
+
+		var val = Reflect.getProperty(o, key);
+		if (val == null)
+			val = Reflect.field(o, key);
+
+		if (val != null && Reflect.isFunction(val)) {
+			var methodKey = '__method_${oid}_${key}';
+			if (!self.callbacks.exists(methodKey)) {
+				final capturedSelf = self;
+				self.callbacks.set(methodKey, function():Dynamic {
+					var freshO = LuaScript.getObject(oid);
+					var freshFn = Reflect.getProperty(freshO, key);
+					if (freshFn == null)
+						freshFn = Reflect.field(freshO, key);
+					var args = capturedSelf.readArgs(capturedSelf.L);
+					return Reflect.callMethod(freshO, freshFn, args);
+				});
+			}
+			Lua.pushstring(L, methodKey);
+			Lua.pushcclosure(L, LuaScript.dispatchFn, 1);
+		} else {
+			self.pushValue(val);
+		}
+		return 1;
+	}
+}
+#end

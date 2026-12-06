@@ -57,9 +57,9 @@ class DiscordAPI {
 
 		handlers = new DiscordEventHandlers();
 
-		handlers.ready = cpp.Function.fromStaticFunction(onReady);
-		handlers.disconnected = cpp.Function.fromStaticFunction(onDisconnected);
-		handlers.errored = cpp.Function.fromStaticFunction(onError);
+		handlers.ready = cpp.Function.fromStaticFunction(DiscordAPICallbacks.onReady);
+		handlers.disconnected = cpp.Function.fromStaticFunction(DiscordAPICallbacks.onDisconnected);
+		handlers.errored = cpp.Function.fromStaticFunction(DiscordAPICallbacks.onError);
 		#end
 	}
 
@@ -113,16 +113,19 @@ class DiscordAPI {
 		Discord.UpdatePresence(cpp.RawConstPointer.addressOf(presence));
 		#end
 	}
+}
 
-	#if DISCORD_ALLOWED
-	private static function onReady(request:cpp.RawConstPointer<DiscordUser>):Void {
+@:unreflective
+private class DiscordAPICallbacks {
+	@:noCompletion @:noDebug @:unreflective
+	public static function onReady(request:cpp.RawConstPointer<DiscordUser>):Void {
 		trace(' DISCORD Client has connected!');
 
 		final user:String = request[0].username;
 		final globalName:String = request[0].globalName;
 		final discriminator:Null<Int> = Std.parseInt(request[0].discriminator);
 
-		username = discriminator != 0 ? '$user#$discriminator' : '$user';
+		DiscordAPI.username = discriminator != 0 ? '$user#$discriminator' : '$user';
 		if (discriminator != null && discriminator != 0) {
 			trace(' DISCORD User: ${user}#${discriminator} (${globalName})');
 		} else {
@@ -130,15 +133,16 @@ class DiscordAPI {
 		}
 	}
 
-	private static function onDisconnected(errorCode:Int, message:cpp.ConstCharStar):Void {
+	@:noCompletion @:noDebug @:unreflective
+	public static function onDisconnected(errorCode:Int, message:cpp.ConstCharStar):Void {
 		trace(' DISCORD Client has disconnected! ($errorCode) "${Std.string(message)}"');
-		username = 'Unknown';
+		DiscordAPI.username = 'Unknown';
 	}
 
-	private static function onError(errorCode:Int, message:cpp.ConstCharStar):Void {
+	@:noCompletion @:noDebug @:unreflective
+	public static function onError(errorCode:Int, message:cpp.ConstCharStar):Void {
 		trace(' DISCORD Client has received an error! ($errorCode) "${Std.string(message)}"');
 	}
-	#end
 }
 
 typedef DiscordAPIPresenceParams = {

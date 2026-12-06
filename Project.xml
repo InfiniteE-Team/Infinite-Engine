@@ -11,7 +11,7 @@
 
 	<define name="CRASH_HANDLER" if="desktop" />
 	<define name="HSCRIPT_ALLOWED" />
-	<define name="LUA_ALLOWED" if="cpp" />
+	<!-- <define name="LUA_ALLOWED" if="false" /> -->
 	<define name="DISCORD_ALLOWED" if="desktop" />
 	<define name="VIDEO_ALLOWED" if="cpp" />
 
@@ -87,10 +87,8 @@
 	<haxedef name="hxscript_host" value="modding,game,states,core,utils,funkin" />
 	<haxedef name="hxscript_no_hl_bridges" if="hl" />
 
-	<!--<haxedef
-	name="hxscript_cppia" if="release" />-->
-	<!--<haxedef
-	name="scriptable" if="release" />-->
+	<haxedef name="hxscript_cppia" if="release" />
+	<haxedef name="scriptable" if="release" />
 
 	<haxedef name="no_dce" if="release" />
 

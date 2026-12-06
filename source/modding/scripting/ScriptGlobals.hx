@@ -91,6 +91,7 @@ class ScriptGlobals {
 		#end
 	}
 
+	#if LUA_ALLOWED
 	public static function initLua():Void {
 		if (modding.scripting.lua.LuaScript.globalClasses != null)
 			return;
@@ -106,6 +107,7 @@ class ScriptGlobals {
 
 		modding.scripting.lua.LuaScript.globalClasses = map;
 	}
+	#end
 
 	static function registerValues(set:String->Dynamic->Void):Void {
 		// Flixel

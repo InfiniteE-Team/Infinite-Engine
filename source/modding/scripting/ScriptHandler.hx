@@ -10,7 +10,9 @@ class ScriptHandler {
 	static var folderCache:Map<String, Array<String>> = new Map();
 
 	var scripts:Array<Script> = [];
+	#if LUA_ALLOWED
 	var luaScripts:Array<modding.scripting.lua.LuaScript> = [];
+	#end
 
 	var paths:Array<String> = [];
 	var modifiedTimes:Array<Float> = [];
@@ -38,7 +40,7 @@ class ScriptHandler {
 	];
 
 	inline function get_hasScripts():Bool
-		return scripts.length > 0 || luaScripts.length > 0;
+		return scripts.length > 0 #if LUA_ALLOWED || luaScripts.length > 0 #end;
 
 	public function new(superInstance:Dynamic) {
 		this.superInstance = superInstance;
@@ -48,14 +50,17 @@ class ScriptHandler {
 		extraVars.set(name, value);
 		for (script in scripts)
 			script.variables.set(name, value);
+		#if LUA_ALLOWED
 		for (script in luaScripts)
 			script.expose(name, value);
+		#end
 	}
 
 	public function load(path:String):Void {
 		if (path == null || !sys.FileSystem.exists(path))
 			return;
 
+		#if LUA_ALLOWED
 		if (haxe.io.Path.extension(path) == 'lua') {
 			var script = new modding.scripting.lua.LuaScript(path, superInstance);
 			luaScripts.push(script);
@@ -63,6 +68,7 @@ class ScriptHandler {
 				script.expose(name, value);
 			return;
 		}
+		#end
 		pendingPaths.push(path);
 		Console.log('[ScriptHandler] find: $path');
 	}
@@ -128,7 +134,7 @@ class ScriptHandler {
 		if (sys.FileSystem.exists(dir) && sys.FileSystem.isDirectory(dir)) {
 			for (file in sys.FileSystem.readDirectory(dir)) {
 				var ext = haxe.io.Path.extension(file);
-				if (ext == 'hx' || ext == 'lua' || ext == 'hxc')
+				if (ext == 'hx' || #if LUA_ALLOWED ext == 'lua' || #end ext == 'hxc')
 					result.push('$dir/$file');
 			}
 		}
@@ -233,8 +239,10 @@ class ScriptHandler {
 			var fns = hookFns(alias);
 			for (fn in fns)
 				result = safeCall(fn.script, fn.fun, args);
+			#if LUA_ALLOWED
 			for (script in luaScripts)
 				result = script.call(alias, args);
+			#end
 		}
 
 		return result;
@@ -250,9 +258,11 @@ class ScriptHandler {
 			for (fn in hookFns(alias))
 				if (safeCall(fn.script, fn.fun, args) == true)
 					return true;
+			#if LUA_ALLOWED
 			for (script in luaScripts)
 				if (script.callCancellable(alias, args))
 					return true;
+			#end
 		}
 
 		return false;
@@ -404,9 +414,11 @@ class ScriptHandler {
 		callCache = null;
 		extraVars = null;
 		superInstance = null;
+		#if LUA_ALLOWED
 		for (script in luaScripts)
 			script.destroy();
-		pendingPaths = null;
 		luaScripts = null;
+		#end
+		pendingPaths = null;
 	}
 }

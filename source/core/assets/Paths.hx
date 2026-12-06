@@ -75,7 +75,7 @@ class Paths {
 	}
 
 	public static function resolveScript(fileName:String):String {
-		var extensions = ['.hx', '.lua', '.hxc'];
+		var extensions = ['.hx', #if LUA_ALLOWED '.lua', #end '.hxc'];
 		var roots = [Library.baseFolder];
 		if (modding.mods.ModsRegistry.onMod && modding.mods.ModsRegistry.currentMod != null && modding.mods.ModsRegistry.currentMod != '')
 			roots.unshift('${Library.modsFolder}/${modding.mods.ModsRegistry.currentMod}');
