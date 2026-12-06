@@ -130,12 +130,11 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 		updateIconPositions(elapsed);
 	}
 
-	function updateScore(elapsed:Float) {
+	function animScore(elapsed:Float) {
 		#if HSCRIPT_ALLOWED
-		if (scriptHUD.hasScripts && scriptHUD.callCancellable('onUpdateScore', [elapsed]))
+		if (scriptHUD.hasScripts && scriptHUD.callCancellable('onAnimScoreCancel', [elapsed]))
 			return;
 		#end
-
 		if (lerpScore) {
 			lerpTimer += elapsed;
 			var timer = flixel.math.FlxMath.bound(lerpTimer / lerpDuration, 0, 1);
@@ -149,13 +148,26 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 			intendedScore = game.PlayStateConfig.score;
 			lerpTimer = 0;
 		}
+	}
 
-		var displayScore:String = InfiniteUtil.formatNumber(Math.round(intendedScore));
+	public var songScore(get, never):String;
+
+	function get_songScore():String {
+		return InfiniteUtil.formatNumber(Math.round(intendedScore));
+	}
+
+	function updateScore(elapsed:Float) {
+		animScore(elapsed);
+
+		#if HSCRIPT_ALLOWED
+		if (scriptHUD.hasScripts && scriptHUD.callCancellable('onUpdateScore', [songScore, elapsed]))
+			return;
+		#end
 
 		if (SaveData.data.botplay)
 			scoreText.text = 'BOTPLAY';
 		else
-			scoreText.text = 'Score: $displayScore // Combo Breaks: ${game.PlayStateConfig.misses}';
+			scoreText.text = 'Score: $songScore // Combo Breaks: ${game.PlayStateConfig.misses}';
 	}
 
 	public function applyDownscroll(newDownscroll:Bool):Void {
