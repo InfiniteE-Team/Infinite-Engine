@@ -265,7 +265,7 @@ class ResultScreen extends ScriptState {
 
 			new FlxTimer().start(0.7, function(_) {
 				if (!PlayStateConfig.isStoryMode)
-					MusicBeatState.switchState(() -> new funkinIE.menus.FreeplayState());
+					MusicBeatState.switchState(() -> new funkinIE.menus.FreeplayState(), funkinIE.menus.StoryMenuState.stickerPackFreeplay ?? 'default');
 				else
 					MusicBeatState.switchState(() -> new funkinIE.menus.StoryMenuState(), funkinIE.menus.StoryMenuState.stickerPackStory ?? 'default');
 			});

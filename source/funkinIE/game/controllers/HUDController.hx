@@ -95,7 +95,7 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 			else
 				iconP2 = icon;
 		}
-		updateIconPositions(0.016);
+		updateIconPositions(0.016, true);
 
 		combo = new PopUp(SaveData.data.comboPosX, SaveData.data.comboPosY, scriptHUD);
 		add(combo);
@@ -120,7 +120,7 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 			return;
 
 		for (icon in [iconP1, iconP2]) {
-			if (icon.scale.x > icon.baseScale) {
+			if (icon != null && icon.scale.x > icon.baseScale) {
 				icon.scale.x = flixel.math.FlxMath.lerp(icon.scale.x, icon.baseScale, elapsed * 12);
 				icon.scale.y = flixel.math.FlxMath.lerp(icon.scale.y, icon.baseScale, elapsed * 12);
 			}
@@ -215,13 +215,18 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 		return null;
 	}
 
-	function updateIconPositions(elapsed:Float = 0.016) {
+	function updateIconPositions(elapsed:Float = 0.016, instant:Bool = false) {
+		#if HSCRIPT_ALLOWED
+		if (scriptHUD != null && scriptHUD.hasScripts && scriptHUD.callCancellable('onUpdateIconPositions', [elapsed]))
+			return;
+		#end
+
 		if (healthBarBG == null)
 			return;
 
 		var ratio = 1.0 - Math.max(0, Math.min(PlayState.instance.playStateConfig.health / 2.0, 1.0));
 		var centerX = healthBarBG.x + healthBarBG.width * ratio;
-		var lerpVal = Math.max(0, Math.min(1, elapsed * 12));
+		var lerpVal = instant ? 1.0 : Math.max(0, Math.min(1, elapsed * 12));
 
 		var icons = [iconP1, iconP2];
 		var offsets = [55, -55];
@@ -234,7 +239,7 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 			var targetX = centerX - icon.width * 0.5 + offsets[i];
 			var targetY = healthBarBG.y - icon.height * 0.5;
 
-			icon.x = flixel.math.FlxMath.lerp(icon.x, targetX, lerpVal);
+			icon.x = instant ? targetX : flixel.math.FlxMath.lerp(icon.x, targetX, lerpVal);
 			icon.y = targetY;
 		}
 	}
@@ -255,9 +260,7 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 
 	override function destroy() {
 		super.destroy();
-		combo.destroy();
 		combo = null;
-		scoreText.destroy();
 		scoreText = null;
 		iconP1 = null;
 		iconP2 = null;

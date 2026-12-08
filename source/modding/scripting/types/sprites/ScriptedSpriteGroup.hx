@@ -4,7 +4,7 @@ package modding.scripting.types.sprites;
 import modding.scripting.ScriptHandler;
 #end
 
-class ScriptedSpriteGroup extends core.util.FunkinObjectRegistry {
+class ScriptedSpriteGroup extends core.graphics.sprites.FunkinSpriteRegistry {
 	#if HSCRIPT_ALLOWED
 	public var script:ScriptHandler;
 	#end

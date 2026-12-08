@@ -3,7 +3,7 @@ package funkinIE.game.controllers;
 import funkinIE.game.PlayState;
 import funkinIE.game.PlayStateConfig;
 import funkinIE.game.objects.sprites.Character;
-import core.util.FunkinObjectRegistry;
+import core.graphics.sprites.FunkinSpriteRegistry;
 import funkinIE.game.controllers.NoteController;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import core.audio.GameAudio;
@@ -11,7 +11,7 @@ import core.audio.GameAudio;
 import modding.scripting.ScriptHandler;
 #end
 
-class CharacterController extends FunkinObjectRegistry {
+class CharacterController extends FunkinSpriteRegistry {
 	public var isPlayer:Bool = true;
 
 	public var chars:Character;
@@ -117,7 +117,7 @@ class CharacterController extends FunkinObjectRegistry {
 	}
 
 	public function loadCharacter(id:String, name:String, role:String, targetGroup:FlxTypedGroup<flixel.FlxBasic>, script:ScriptHandler):Character {
-		if (existsId(id))
+		if (hasId(id))
 			return cast(get(id), Character);
 
 		chars = new Character(id, name);
@@ -343,7 +343,7 @@ class CharacterController extends FunkinObjectRegistry {
 	}
 
 	public function removeChar(id:String):Void {
-		if (!existsId(id))
+		if (!hasId(id))
 			return;
 		chars = cast(get(id), Character);
 		for (layer in chars.layers) {

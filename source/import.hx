@@ -1,3 +1,6 @@
+package;
+
+#if !macro
 import flixel.FlxG;
 import states.MusicBeatState;
 import core.assets.Paths;
@@ -16,3 +19,4 @@ import core.api.DesktopAPI;
 import core.schema.data.engine.GlobalData.GlobalConfig;
 using StringTools;
 using Lambda;
+#end

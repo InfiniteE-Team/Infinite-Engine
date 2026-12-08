@@ -389,14 +389,14 @@ class LoadingState extends MusicBeatState {
 
 	function launchState() {
 		#if HSCRIPT_ALLOWED
-		if (script.callCancellable("onLaunchPlayState", []))
+		if (script.callCancellable("onLaunch", []))
 			return;
 		#end
 
 		if (prebuiltState != null)
-			MusicBeatState.switchState(() -> prebuiltState)
+			FlxG.switchState(() -> prebuiltState)
 		else if (onStateReady != null)
-			MusicBeatState.switchState(onStateReady);
+			FlxG.switchState(onStateReady);
 	}
 
 	override public function update(elapsed:Float) {

@@ -19,5 +19,17 @@
         "picoSticker1",
         "picoSticker2",
         "picoSticker3"
-    ]
+    ],
+    "sounds": {
+        "names": [
+            "keyClick1",
+            "keyClick2",
+            "keyClick3",
+            "keyClick4",
+            "keyClick5",
+            "keyClick7",
+            "keyClick8",
+            "keyClick9"
+        ]
+    }
 }

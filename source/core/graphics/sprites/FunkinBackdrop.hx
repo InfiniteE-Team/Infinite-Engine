@@ -1,5 +1,9 @@
 package core.graphics.sprites;
 
+/**
+ * A copy of `FlxBackdrop` but extending `FunkinSprite`.
+ */
+@:nullSafety
 class FunkinBackdrop extends FunkinSprite {
 	public var velocityX:Float = 0;
 	public var velocityY:Float = 0;
@@ -10,8 +14,8 @@ class FunkinBackdrop extends FunkinSprite {
 	public var spacingX:Float = 0;
 	public var spacingY:Float = 0;
 
-	var _offsetX:Float = 0;
-	var _offsetY:Float = 0;
+	var offsetX:Float = 0;
+	var offsetY:Float = 0;
 
 	public function new(x:Float = 0, y:Float = 0, velocityX:Float = 0, velocityY:Float = 0, repeatX:Bool = true, repeatY:Bool = true) {
 		super(x, y);
@@ -26,12 +30,12 @@ class FunkinBackdrop extends FunkinSprite {
 		super.update(elapsed);
 
 		if (velocityX != 0) {
-			_offsetX += velocityX * elapsed;
-			_offsetX %= (frameWidth + spacingX);
+			offsetX += velocityX * elapsed;
+			offsetX %= (frameWidth + spacingX);
 		}
 		if (velocityY != 0) {
-			_offsetY += velocityY * elapsed;
-			_offsetY %= (frameHeight + spacingY);
+			offsetY += velocityY * elapsed;
+			offsetY %= (frameHeight + spacingY);
 		}
 	}
 
@@ -44,32 +48,30 @@ class FunkinBackdrop extends FunkinSprite {
 
 		var cam = cameras[0] ?? FlxG.camera;
 
-		var camLeft = cam.scroll.x * scrollFactor.x;
-		var camTop = cam.scroll.y * scrollFactor.y;
+		var zoomMarginX = (cam.width / cam.zoom - cam.width) * 0.5;
+		var zoomMarginY = (cam.height / cam.zoom - cam.height) * 0.5;
 
-		var cols = repeatX ? Math.ceil(cam.width / cam.zoom / tileW) + 2 : 1;
-		var rows = repeatY ? Math.ceil(cam.height / cam.zoom / tileH) + 2 : 1;
+		var viewLeft = (cam.scroll.x * scrollFactor.x) - zoomMarginX;
+		var viewTop = (cam.scroll.y * scrollFactor.y) - zoomMarginY;
 
-		var startCol = repeatX ? Math.floor((camLeft + x - _offsetX) / tileW) : 0;
-		var startRow = repeatY ? Math.floor((camTop + y - _offsetY) / tileH) : 0;
+		var cols = repeatX ? Math.ceil((cam.width / cam.zoom) / tileW) + 2 : 1;
+		var rows = repeatY ? Math.ceil((cam.height / cam.zoom) / tileH) + 2 : 1;
+
+		var startCol = repeatX ? Math.floor((viewLeft - x - offsetX) / tileW) : 0;
+		var startRow = repeatY ? Math.floor((viewTop - y - offsetY) / tileH) : 0;
 
 		var ox = x;
 		var oy = y;
 
-		var sfx = scrollFactor.x;
-		var sfy = scrollFactor.y;
-		scrollFactor.set(0, 0);
-
 		for (row in 0...rows) {
 			for (col in 0...cols) {
-				x = (startCol + col) * tileW + _offsetX - (repeatX ? camLeft : 0) + (repeatX ? 0 : ox);
-				y = (startRow + row) * tileH + _offsetY - (repeatY ? camTop : 0) + (repeatY ? 0 : oy);
+				x = ox + (repeatX ? (startCol + col) * tileW : 0) + offsetX;
+				y = oy + (repeatY ? (startRow + row) * tileH : 0) + offsetY;
 				super.draw();
 			}
 		}
 
 		x = ox;
 		y = oy;
-		scrollFactor.set(sfx, sfy);
 	}
 }

@@ -49,8 +49,8 @@
     - [x] MusicBeatSubState
 
 - [x] Scripting
-    - [x] HScript
-    - [x] Lua
+    - [x] HScript (CPPIA)
+    - [ ] Lua
     - [x] ScriptState
     - [x] ScriptSubstate
     - [X] ScriptClass - load states or substates into scripts

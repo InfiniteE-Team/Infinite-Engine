@@ -104,7 +104,7 @@ class StickerTransition extends flixel.FlxBasic {
 			sticker.y = yPos;
 			sticker.angle = FlxG.random.int(-60, 70);
 
-			xPos += sticker.frameWidth * 0.6;
+			xPos += sticker.frameWidth * 0.7;
 			regularStickers.push(sticker);
 			transitionSprite.addSticker(sticker);
 
@@ -187,8 +187,11 @@ class StickerTransition extends flixel.FlxBasic {
 			return null;
 		}
 
+		var sc = pack.stickerScale();
+
 		sticker.visible = false;
-		sticker.scale.set(1, 1);
+		sticker.scale.set(sc, sc);
+		sticker.antialiasing = pack.stickerAntialiasing();
 		sticker.updateHitbox();
 		sticker.scrollFactor.set(0, 0);
 		return sticker;

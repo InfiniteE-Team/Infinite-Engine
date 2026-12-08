@@ -13,7 +13,10 @@
 	<define name="HSCRIPT_ALLOWED" />
 	<!-- <define name="LUA_ALLOWED" if="false" /> -->
 	<define name="DISCORD_ALLOWED" if="desktop" />
-	<define name="VIDEO_ALLOWED" if="cpp" />
+
+	<section if="cpp">
+		<define name="VIDEO_ALLOWED" if="desktop || mobile" />
+	</section>
 
 	<define name="FORCE_TOUCH" if="mobile" />
 	<define name="HX_WINDOWS" if="windows cpp" />

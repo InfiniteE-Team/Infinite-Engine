@@ -10,7 +10,7 @@ import modding.scripting.ScriptHandler;
 @:nullSafety
 class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<FunkinSprite> {
 	#if HSCRIPT_ALLOWED
-	var scripRat:ScriptHandler;
+	var scriptPop:ScriptHandler;
 	#end
 
 	var comboPool:Array<FunkinSprite> = [];
@@ -28,7 +28,7 @@ class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funk
 		super(x, y);
 		scrollFactor.set(0, 0);
 		#if HSCRIPT_ALLOWED
-		scripRat = script;
+		scriptPop = script;
 		#end
 		onNoteHitPlayer = () -> onComboPopUp(PlayState.instance.playStateConfig.rating, funkinIE.game.PlayStateConfig.combo);
 		onNoteHitMiss = onMissPopup;
@@ -36,7 +36,7 @@ class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funk
 
 	public function onComboPopUp(comboName:String, combo:Int) {
 		#if HSCRIPT_ALLOWED
-		if (scripRat?.hasScripts && scripRat?.callCancellable('onComboPopUp', [comboName, combo]))
+		if (scriptPop?.hasScripts && scriptPop?.callCancellable('onComboPopUp', [comboName, combo]))
 			return;
 		#end
 
@@ -52,14 +52,6 @@ class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funk
 			this.x + (skinData != null && skinData.offsetX != null ? skinData.offsetX : -160),
 			this.y + (skinData != null && skinData.offsetY != null ? skinData.offsetY : -90));
 
-		#if HSCRIPT_ALLOWED
-		if (scripRat?.hasScripts && scripRat?.call('onCustomComboAnimation', [comboSprite, comboName]) == true) {
-			if (combo >= 10)
-				onShowComboNumbers(combo);
-			return;
-		}
-		#end
-
 		playStandardPopupTween(comboSprite);
 
 		if (combo >= 10)
@@ -68,7 +60,7 @@ class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funk
 
 	function onShowComboNumbers(combo:Int) {
 		#if HSCRIPT_ALLOWED
-		if (scripRat?.hasScripts && scripRat.callCancellable('onShowComboNumbers', [combo]))
+		if (scriptPop?.hasScripts && scriptPop.callCancellable('onShowComboNumbers', [combo]))
 			return;
 		#end
 
@@ -97,21 +89,14 @@ class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funk
 				+ (skinDigit != null && skinDigit.offsetY != null ? skinDigit.offsetY : 0)
 				+ numberOffsetY);
 
-			#if HSCRIPT_ALLOWED
-			if (scripRat?.hasScripts && scripRat?.call('onCustomNumberAnimation', [numScore, i, daLoop]) == true) {
-				daLoop++;
-				continue;
-			}
-			#end
-
-			playStandardPopupTween(numScore);
+			playStandardPopupTween(numScore, false);
 			daLoop++;
 		}
 	}
 
 	public function onMissPopup() {
 		#if HSCRIPT_ALLOWED
-		if (scripRat?.hasScripts && scripRat.callCancellable('onMissPopup', []))
+		if (scriptPop?.hasScripts && scriptPop.callCancellable('onMissPopup', []))
 			return;
 		#end
 
@@ -124,11 +109,6 @@ class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funk
 		setupSprite(rating, skinData != null && skinData.path != null ? skinData.path : defaultPath, skinData != null && skinData.scale != null ? skinData.scale : 0.62,
 			this.x + (skinData != null && skinData.offsetX != null ? skinData.offsetX : -145),
 			this.y + (skinData != null && skinData.offsetY != null ? skinData.offsetY : -90));
-
-		#if HSCRIPT_ALLOWED
-		if (scripRat?.hasScripts && scripRat?.call('onCustomMissAnimation', [rating]) == true)
-			return;
-		#end
 
 		playStandardPopupTween(rating);
 	}
@@ -157,37 +137,45 @@ class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funk
 	/*
 	 * Effect Bump
 	 */
-	function playStandardPopupTween(sprite:FunkinSprite) {
+	function playStandardPopupTween(sprite:FunkinSprite, ?isRating:Bool = true) {
 		FlxTween.cancelTweensOf(sprite);
-		FlxTween.cancelTweensOf(sprite.scale);
 
-		var sx = sprite.scale.x * 1.15;
-		var sy = sprite.scale.y * 1.15;
+		if (isRating == null)
+			isRating = true;
 
-		FlxTween.tween(sprite.scale, {x: sx, y: sy}, 0.07, {
-			ease: FlxEase.quadOut,
-			onComplete: function(_) {
-				if (sprite == null || !sprite.alive || !sprite.exists || sprite.scale == null)
-					return;
-				FlxTween.tween(sprite.scale, {x: sprite.scale.x / 1.15, y: sprite.scale.y / 1.15}, 0.10, {
-					ease: FlxEase.quadIn
-				});
-			}
-		});
+		#if HSCRIPT_ALLOWED
+		if (scriptPop?.hasScripts && scriptPop?.call('onPopUpAnimCancel', [sprite, isRating]))
+			return;
+		#end
 
-		FlxTween.tween(sprite, {alpha: 0}, 0.20, {
-			startDelay: 0.45,
-			ease: FlxEase.quadIn,
-			onComplete: function(_) {
+		sprite.alpha = 1;
+		sprite.velocity.set(0, 0);
+
+		if (isRating) {
+			sprite.acceleration.y = 550;
+			sprite.velocity.y = -FlxG.random.int(140, 175);
+			sprite.velocity.x = -FlxG.random.int(0, 10);
+		} else {
+			sprite.acceleration.y = FlxG.random.int(200, 300);
+			sprite.velocity.y = -FlxG.random.int(140, 160);
+			sprite.velocity.x = FlxG.random.float(-5, 5);
+		}
+
+		var delay = core.rhythm.RhythmCore.crochet * (isRating ? 0.001 : 0.002);
+
+		FlxTween.tween(sprite, {alpha: 0}, 0.2, {
+			onComplete: function(tween:FlxTween) {
 				sprite.kill();
-			}
+			},
+			startDelay: delay,
+			ease: core.util.EaseUtil.stepped(2)
 		});
 	}
 
 	public function getSkinData(type:String, details:String):Dynamic {
 		#if HSCRIPT_ALLOWED
-		if (scripRat.hasScripts) {
-			var result = scripRat.call('onSkinCombo', [type, details]);
+		if (scriptPop.hasScripts) {
+			var result = scriptPop.call('onSkinCombo', [type, details]);
 			if (result != null && result != false)
 				return result;
 		}

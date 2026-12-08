@@ -11,6 +11,14 @@ import flixel.graphics.frames.FlxTileFrames;
 import flixel.graphics.frames.FlxAtlasFrames;
 import core.graphics.shaders.CustomShader;
 
+/**
+ * Extended sprite class built on top of `FlxAnimate` that serves as the primary
+ * sprite manager for the engine.
+ *
+ * Unifies runtime asset loading (Adobe Animate, Sparrow, TexturePacker, LibGDX, and
+ * static images), data-driven `ObjectData` configuration, multi-atlas merging, and
+ * per-animation offsets/flips into a single component.
+ */
 class FunkinSprite extends animate.FlxAnimate {
 	public var offsets:Map<String, Point> = new Map();
 
@@ -65,8 +73,7 @@ class FunkinSprite extends animate.FlxAnimate {
 
 				var flxGraphic = flixel.graphics.FlxGraphic.fromBitmapData(bmp, false, path);
 				flxGraphic.persist = true;
-				@:privateAccess flxGraphic.bitmap.getTexture(FlxG.stage.context3D);
-				flxGraphic.bitmap.disposeImage();
+				core.system.Memory.uploadToVRAM(flxGraphic);
 
 				var xmlPath = path.substr(0, path.lastIndexOf('.')) + '.xml';
 				if (sys.FileSystem.exists(xmlPath)) {
@@ -184,9 +191,7 @@ class FunkinSprite extends animate.FlxAnimate {
 			activeOffsets(getAnimOffset());
 		}
 
-		if (graphic != null && graphic.bitmap != null) {
-			graphic.bitmap.disposeImage(); // clears RAM to use only the memory in VRAM
-		}
+		core.system.Memory.uploadToVRAM(graphic); // clears RAM to use only the memory in VRAM
 
 		assetLoaded = true;
 	}
@@ -325,10 +330,13 @@ class FunkinSprite extends animate.FlxAnimate {
 	}
 
 	public function loadSolidGraphic(props:ObjectData):FunkinSprite {
-		var color:Null<FlxColor> = props.color != null ? FlxColor.fromString(props.color) : null;
-		makeSolidColor(Std.int(props.scale[0]), Std.int(props.scale[1]), props.color != null ? FlxColor.fromString(props.color) : FlxColor.WHITE);
+		var color:FlxColor = props.color != null ? (FlxColor.fromString(props.color) ?? FlxColor.WHITE) : FlxColor.WHITE;
+		var w = props.scale != null ? Std.int(props.scale[0]) : 1;
+		var h = props.scale != null ? Std.int(props.scale[1]) : 1;
+		makeSolidColor(w, h, color);
 		loadParams(props);
 		updateHitbox();
+		assetLoaded = true;
 		return this;
 	}
 
@@ -452,5 +460,6 @@ class FunkinSprite extends animate.FlxAnimate {
 
 	public static function clearMissingCaches():Void {
 		missingAnims = [];
+		missingAssets = [];
 	}
 }

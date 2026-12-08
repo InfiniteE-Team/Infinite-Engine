@@ -8,8 +8,8 @@ import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.graphics.frames.FlxFramesCollection;
 
 /**
- * Handles the cleanup of textures and sounds, 
- * as well as the retrieval of RAM usage values.
+ * Handles the caching, GPU VRAM uploading, and cleanup of textures and sounds,
+ * as well as the retrieval of process RAM usage values.
  */
 #if (cpp && windows)
 @:cppInclude("windows.h")
@@ -81,7 +81,7 @@ class Memory {
 		if (cache.exists(path)) {
 			var existing = cache.get(path);
 			if (isPersistent)
-				_setPersist(existing, true);
+				setPersist(existing, true);
 			return existing;
 		}
 
@@ -90,8 +90,7 @@ class Memory {
 			return null;
 
 		graphic.persist = isPersistent;
-		@:privateAccess graphic.bitmap.getTexture(FlxG.stage.context3D);
-		graphic.bitmap.disposeImage();
+		uploadToVRAM(graphic);
 
 		cache.set(path, graphic);
 		if (isPersistent)
@@ -99,7 +98,7 @@ class Memory {
 		return graphic;
 	}
 
-	private static function _setPersist(asset:Dynamic, value:Bool):Void {
+	private static function setPersist(asset:Dynamic, value:Bool):Void {
 		if (asset is FlxFramesCollection) {
 			var fc:FlxFramesCollection = cast asset;
 			if (fc.parent != null)
@@ -107,6 +106,19 @@ class Memory {
 		} else if (asset is flixel.graphics.FlxGraphic) {
 			cast(asset, flixel.graphics.FlxGraphic).persist = value;
 		}
+	}
+
+	public static function uploadToVRAM(graphic:Null<flixel.graphics.FlxGraphic>, disposeCPU:Bool = true):Null<flixel.graphics.FlxGraphic> {
+		if (graphic == null || graphic.bitmap == null)
+			return graphic;
+
+		if (FlxG.stage != null && FlxG.stage.context3D != null) {
+			@:privateAccess
+			graphic.bitmap.getTexture(FlxG.stage.context3D);
+			if (disposeCPU)
+				graphic.bitmap.disposeImage();
+		}
+		return graphic;
 	}
 
 	@:access(core.assets.Library)
@@ -226,9 +238,7 @@ class Memory {
 						var bmp = openfl.display.BitmapData.fromImage(img);
 						var graphic = flixel.graphics.FlxGraphic.fromBitmapData(bmp, false, imagePath);
 						graphic.persist = true;
-						@:privateAccess
-						graphic.bitmap.getTexture(FlxG.stage.context3D);
-						graphic.bitmap.disposeImage();
+						uploadToVRAM(graphic);
 						if (img != null) {
 							final i = img;
 							@:nullSafety(Off)

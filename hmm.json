@@ -45,14 +45,13 @@
         },
         {
             "name": "libhxcpp",
-            "type": "git",
-            "dir": null,
-            "ref": "main",
-            "url": "https://github.com/openfl/libhxcpp"
+            "type": "haxelib",
+			"version": "6.0.4"
         },
         {
             "name": "hxvlc",
-            "type": "haxelib"
+            "type": "haxelib",
+            "version": "2.3.5"
         },
         {
             "name": "hxdiscord_rpc",
