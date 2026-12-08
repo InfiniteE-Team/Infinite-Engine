@@ -74,18 +74,4 @@ class Sound extends flixel.sound.FlxSound {
 		}
 		return playbackRate;
 	}
-
-	public static function clearGlobalCache():Void {
-		for (snd in streamedCache) {
-			@:privateAccess
-			if (snd.__buffer != null) {
-				snd.__buffer.dispose();
-				snd.__buffer = null;
-			}
-			snd.close();
-		}
-
-		if (streamedCache != null)
-			streamedCache.clear();
-	}
 }

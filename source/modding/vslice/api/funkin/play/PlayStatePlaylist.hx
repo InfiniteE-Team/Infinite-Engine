@@ -11,10 +11,10 @@ class PlayStatePlaylist {
 	public static var playlistSongIds(get, never):Array<String>;
 
 	static function get_isStoryMode():Bool
-		return game.PlayStateConfig.isStoryMode;
+		return funkinIE.game.PlayStateConfig.isStoryMode;
 
 	static function get_playlistSongIds():Array<String>
-		return game.PlayStateConfig.storyPlaylist;
+		return funkinIE.game.PlayStateConfig.storyPlaylist;
 
 	public static function reset():Void {
 		campaignId = campaignTitle = null;

@@ -1,7 +1,7 @@
 package funkin.play.stage;
 
 // a V-Slice stage prop: engine sprite plus the zIndex/danceEvery/playAnimation scripts touch -JloorDev
-class StageProp extends core.assets.FunkinSprite {
+class StageProp extends core.graphics.sprites.FunkinSprite {
 	public var zIndex:Int = 0;
 	public var danceEvery:Float = 0;
 	public var bopAnims:Array<String> = null;

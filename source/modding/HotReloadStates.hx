@@ -21,16 +21,15 @@ class HotReloadStates extends flixel.FlxBasic {
 	}
 
 	public function reload(state:MusicBeatState):Void {
-		if ((state is states.HotReloading)) {
-			(cast state : states.HotReloading).onHotReload();
+		if ((state is core.schema.interfaces.HotReloading)) {
+			(cast state : core.schema.interfaces.HotReloading).onHotReload();
 			return;
 		}
 		#if HSCRIPT_ALLOWED
-		@:privateAccess {
-			if (state.script != null)
-				state.script.hotReload();
-			Paths.persistentPathCache.clear();
-		}
+		@:privateAccess
+		if (state.script != null)
+			state.script.hotReload();
+		core.system.Memory.clearGlobalCache();
 		var name = state.scriptClassName;
 		if (name != null) {
 			MusicBeatState.skipNextTransIn = true;
@@ -39,7 +38,7 @@ class HotReloadStates extends flixel.FlxBasic {
 			return;
 		}
 		#end
-		@:privateAccess Paths.persistentPathCache.clear();
+		@:privateAccess core.system.Memory.persistentPathCache.clear();
 		MusicBeatState.resetState();
 	}
 }

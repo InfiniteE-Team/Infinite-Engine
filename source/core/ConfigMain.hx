@@ -35,7 +35,7 @@ class ConfigMain extends flixel.FlxState {
 		#end
 
 		core.assets.Library.initPaths();
-		Paths.clearCache();
+		core.system.Memory.clearCache();
 		core.assets.Library.reloadMods();
 
 		modding.mods.ModData.ModConfig.init();
@@ -94,7 +94,7 @@ class ConfigMain extends flixel.FlxState {
 				else
 					return modding.scripting.types.ScriptClass.load(mainState);
 			};
-			MusicBeatState.switchState(() -> new states.preload.FunkinPreloader(innerState));
+			MusicBeatState.switchState(() -> new funkinIE.transitions.loading.FunkinPreloader(innerState));
 		}
 	}
 }

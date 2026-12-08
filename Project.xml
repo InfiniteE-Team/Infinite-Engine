@@ -84,7 +84,7 @@
 
 	<!--HxScript-->
 	<haxedef name="hxscript_hl" if="hl" />
-	<haxedef name="hxscript_host" value="modding,game,states,core,utils,funkin" />
+	<haxedef name="hxscript_host" value="core,funkinIE,modding,states,funkin" />
 	<haxedef name="hxscript_no_hl_bridges" if="hl" />
 
 	<haxedef name="hxscript_cppia" if="release" />

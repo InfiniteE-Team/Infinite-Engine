@@ -1,6 +1,6 @@
 package core.ui;
 
-import core.api.Memory;
+import core.system.Memory;
 import openfl.text.TextFieldAutoSize;
 // filters
 import openfl.filters.GlowFilter;

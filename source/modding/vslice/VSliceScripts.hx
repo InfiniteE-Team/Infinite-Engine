@@ -50,7 +50,7 @@ class VSliceScripts {
 			var inSource = path.indexOf('/source/') >= 0;
 			if (!StringTools.endsWith(f, '.hxc') && !(inSource && StringTools.endsWith(f, '.hx')))
 				continue;
-			var src = Paths.readText(path);
+			var src = InfiniteUtil.readText(path);
 			if (!CLASS_DECL.match(src))
 				continue;
 			var base = CLASS_DECL.matched(2) ?? '';
@@ -157,7 +157,7 @@ class VSliceScripts {
 	}
 
 	static function moduleOf(entry:ScriptEntry, base:Null<Class<Dynamic>>):{module:hxscript.Module, typeName:String, src:String} {
-		var src = Paths.readText(entry.path);
+		var src = InfiniteUtil.readText(entry.path);
 		// hxscript only resolves type names that start uppercase (halloween-gg's class doesn't) -JloorDev
 		var typeName = entry.className.charAt(0).toUpperCase() + entry.className.substr(1);
 		if (typeName != entry.className)
@@ -236,12 +236,12 @@ class VSliceScripts {
 		return modules;
 	}
 
-	public static function loadStageScript(host:game.objects.sprites.Stage, stageId:String):Null<funkin.play.stage.Stage> {
+	public static function loadStageScript(host:funkinIE.game.objects.sprites.Stage, stageId:String):Null<funkin.play.stage.Stage> {
 		var stage:funkin.play.stage.Stage = load('stage', stageId, funkin.play.stage.Stage);
 		if (stage == null)
 			return null;
 		stage.host = host;
-		funkin.play.PlayState.instance ??= new funkin.play.PlayState(null, game.PlayState.instance?.songFolder ?? Paths.currentSong);
+		funkin.play.PlayState.instance ??= new funkin.play.PlayState(null, funkinIE.game.PlayState.instance?.songFolder ?? Paths.currentSong);
 		funkin.play.PlayState.instance.currentStage = stage;
 		return stage;
 	}
@@ -276,15 +276,15 @@ class VSliceScripts {
 		return events;
 	}
 
-	static var schemaCache:{mod:String, list:Array<game.controllers.events.EventManager.EventSchema>} = null;
+	static var schemaCache:{mod:String, list:Array<funkinIE.game.controllers.events.EventManager.EventSchema>} = null;
 
 	// the chart editor shows these next to the engine's events -JloorDev
-	public static function eventSchemas():Array<game.controllers.events.EventManager.EventSchema> {
+	public static function eventSchemas():Array<funkinIE.game.controllers.events.EventManager.EventSchema> {
 		if (!VSlice.isActive())
 			return [];
 		if (schemaCache != null && schemaCache.mod == VSlice.modRoot())
 			return schemaCache.list;
-		var list:Array<game.controllers.events.EventManager.EventSchema> = [];
+		var list:Array<funkinIE.game.controllers.events.EventManager.EventSchema> = [];
 		for (id => event in loadEvents()) {
 			var raw:Dynamic = null;
 			try {
@@ -316,12 +316,12 @@ class VSliceScripts {
 		return list;
 	}
 
-	public static function attachCharacter(host:game.objects.sprites.Character):funkin.play.character.BaseCharacter {
+	public static function attachCharacter(host:funkinIE.game.objects.sprites.Character):funkin.play.character.BaseCharacter {
 		var shim:funkin.play.character.BaseCharacter = load('character', host.curCharacter, funkin.play.character.MultiAnimateAtlasCharacter);
 		shim ??= new funkin.play.character.BaseCharacter(host.curCharacter);
 		shim.host = host;
 		shim._data = FormatJson.readJson(Paths.getPath('game/characters/${host.curCharacter}/${host.curCharacter}', 'json'));
-		funkin.play.PlayState.instance ??= new funkin.play.PlayState(null, game.PlayState.instance?.songFolder ?? core.assets.Paths.currentSong);
+		funkin.play.PlayState.instance ??= new funkin.play.PlayState(null, funkinIE.game.PlayState.instance?.songFolder ?? core.assets.Paths.currentSong);
 		return shim;
 	}
 

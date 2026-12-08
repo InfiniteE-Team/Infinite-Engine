@@ -1,6 +1,6 @@
 package funkin.play.character;
 
-import game.objects.sprites.Character;
+import funkinIE.game.objects.sprites.Character;
 
 // V-Slice CharacterDataParser for stage scripts: builds an engine character by id -JloorDev
 

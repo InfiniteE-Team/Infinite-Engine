@@ -1,11 +1,11 @@
 package modding.editors.gameplay;
 
-import game.controllers.CameraController;
-import game.controllers.CharacterController;
-import game.controllers.events.EventManager;
-import game.objects.Camera;
-import game.objects.sprites.Character;
-import core.json.song.SongData.EventsData;
+import funkinIE.game.controllers.CameraController;
+import funkinIE.game.controllers.CharacterController;
+import funkinIE.game.controllers.events.EventManager;
+import core.graphics.Camera;
+import funkinIE.game.objects.sprites.Character;
+import core.schema.data.song.SongData.EventsData;
 
 class PreviewEvents {
 	public var follow:Bool = true;
@@ -13,7 +13,7 @@ class PreviewEvents {
 	var cam:Camera;
 	var camCtrl:CameraController;
 	var chars:CharacterController;
-	var charData:Array<core.json.song.SongData.CharDataJson> = [];
+	var charData:Array<core.schema.data.song.SongData.CharDataJson> = [];
 	var onCharChanged:Character->Void;
 
 	var events:Array<EventsData> = [];
@@ -33,7 +33,7 @@ class PreviewEvents {
 
 	var initialZoom:Float = 1.0;
 
-	public function attach(cam:Camera, chars:CharacterController, charData:Array<core.json.song.SongData.CharDataJson>, speed:Float, bpm:Float):Void {
+	public function attach(cam:Camera, chars:CharacterController, charData:Array<core.schema.data.song.SongData.CharDataJson>, speed:Float, bpm:Float):Void {
 		this.cam = cam;
 		this.chars = chars;
 		this.charData = charData ?? [];

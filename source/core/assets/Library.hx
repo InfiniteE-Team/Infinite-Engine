@@ -56,7 +56,7 @@ class Library {
 	}
 
 	public static function reloadMods():Void {
-		clearModCache();
+		core.system.Memory.clearModCache();
 		ModsRegistry.mods = getAvailableMods();
 
 		trace('Mods scan -> cwd: ${Sys.getCwd()} | found: ${ModsRegistry.mods}');
@@ -77,16 +77,16 @@ class Library {
 		if (ModsRegistry.onMod && ModsRegistry.currentMod != null && ModsRegistry.currentMod != '') {
 			var currentModPath = '$modsFolder/${ModsRegistry.currentMod}/$file';
 			if (FileSystem.exists(currentModPath)) {
-				@:privateAccess Paths.pathCache.set(file, currentModPath);
+				@:privateAccess core.system.Memory.pathCache.set(file, currentModPath);
 				return currentModPath;
 			}
 		}
 
 		@:privateAccess {
-			if (Paths.persistentPathCache.exists(file))
-				return Paths.persistentPathCache.get(file);
-			if (Paths.pathCache.exists(file))
-				return Paths.pathCache.get(file);
+			if (core.system.Memory.persistentPathCache.exists(file))
+				return core.system.Memory.persistentPathCache.get(file);
+			if (core.system.Memory.pathCache.exists(file))
+				return core.system.Memory.pathCache.get(file);
 		}
 
 		if (ModsRegistry.onMod) {
@@ -94,7 +94,7 @@ class Library {
 				var sharedPath = '$modsFolder/${ModsRegistry.currentMod}/shared/$file';
 				if (modding.vslice.VSlice.isActive() && FileSystem.exists(sharedPath)) {
 					@:privateAccess
-					Paths.pathCache.set(file, sharedPath);
+					core.system.Memory.pathCache.set(file, sharedPath);
 					return sharedPath;
 				}
 				// V-Slice mods keep data/characters, data/stages... without the game folder -JloorDev
@@ -104,7 +104,7 @@ class Library {
 					for (vslicePath in ['$modsFolder/${ModsRegistry.currentMod}/data/$rest', '$baseFolder/vslice/$rest'])
 						if (FileSystem.exists(vslicePath)) {
 							@:privateAccess
-							Paths.pathCache.set(file, vslicePath);
+							core.system.Memory.pathCache.set(file, vslicePath);
 							return vslicePath;
 						}
 				}
@@ -114,48 +114,9 @@ class Library {
 		var basePath = '$baseFolder/$file';
 		if (FileSystem.exists(basePath)) {
 			@:privateAccess
-			Paths.persistentPathCache.set(file, basePath);
+			core.system.Memory.persistentPathCache.set(file, basePath);
 			return basePath;
 		}
 		return null;
-	}
-
-	public static function clearModCache():Void {
-		@:privateAccess {
-			var pathsToRemove = [
-				for (k => v in Paths.pathCache)
-					if (v != null && (v.startsWith(modsFolder) || v.startsWith('$baseFolder/vslice/'))) k
-			];
-			for (trash in pathsToRemove)
-				Paths.pathCache.remove(trash);
-
-			var assetsToRemove = [
-				for (k in Paths.cache.keys())
-					if (k.startsWith(modsFolder)) k
-			];
-			for (trashes in assetsToRemove) {
-				var asset = Paths.cache.get(trashes);
-				if (asset is flixel.graphics.frames.FlxFramesCollection) {
-					var fc = cast(asset, flixel.graphics.frames.FlxFramesCollection);
-					fc.parent?.bitmap?.dispose();
-					if (fc.parent != null)
-						FlxG.bitmap.remove(fc.parent);
-					fc.destroy();
-				} else if (asset is flixel.graphics.FlxGraphic) {
-					var graphic = cast(asset, flixel.graphics.FlxGraphic);
-					graphic.bitmap?.dispose();
-					FlxG.bitmap.remove(graphic);
-					graphic.destroy();
-				}
-				Paths.cache.remove(trashes);
-			}
-			Paths.persistentPathCache.clear();
-		}
-
-		states.menus.StoryMenuState.weeksCache = null;
-		states.menus.FreeplayState.curSelected = 0;
-		states.menus.FreeplayState.curDiff = 0;
-
-		core.audio.Sound.clearGlobalCache();
 	}
 }

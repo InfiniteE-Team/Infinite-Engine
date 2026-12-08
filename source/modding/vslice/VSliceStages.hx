@@ -1,7 +1,7 @@
 package modding.vslice;
 
-import core.json.game.objects.StageData;
-import core.json.extensions.SpriteData.AnimData;
+import core.schema.data.game.objects.StageData;
+import core.schema.data.extensions.SpriteData.AnimData;
 import modding.vslice.VSlice.*;
 
 // V-Slice stage jsons: props and characters sorted by zIndex into engine elements -JloorDev

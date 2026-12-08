@@ -1,4 +1,4 @@
-import game.PlayStateConfig;
+import funkinIE.game.PlayStateConfig;
 import flixel.util.FlxGradient;
 import openfl.display.BitmapData;
 import openfl.geom.Matrix;
@@ -97,7 +97,7 @@ class ResultScreen extends ScriptState {
 		highscoreSprite = new FunkinSprite(0, FlxG.height * 0.75, true);
 
 		@:privateAccess
-		var highScore:Int = SaveScore.getScore(PlayState.SONG.songName, states.menus.FreeplayState.curDiff);
+		var highScore:Int = SaveScore.getScore(PlayState.SONG.songName, funkinIE.menus.FreeplayState.curDiff);
 
 		newHighScore = PlayStateConfig.score > highScore;
 
@@ -265,9 +265,9 @@ class ResultScreen extends ScriptState {
 
 			new FlxTimer().start(0.7, function(_) {
 				if (!PlayStateConfig.isStoryMode)
-					MusicBeatState.switchState(() -> new states.menus.FreeplayState());
+					MusicBeatState.switchState(() -> new funkinIE.menus.FreeplayState());
 				else
-					MusicBeatState.switchState(() -> new states.menus.StoryMenuState());
+					MusicBeatState.switchState(() -> new funkinIE.menus.StoryMenuState(), funkinIE.menus.StoryMenuState.stickerPackStory ?? 'default');
 			});
 		}
 	}

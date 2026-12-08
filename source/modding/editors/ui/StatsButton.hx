@@ -26,7 +26,7 @@ class StatsButton extends Button {
 	var baseY:Float = 0;
 	var dragVisualY:Float = 0;
 
-	override public function new(x:Float, y:Float, text:String, ?onClick:Void->Void, ?cam:game.objects.Camera, ?onDrag:(Int->Void), ?onDelete:Void->Void,
+	override public function new(x:Float, y:Float, text:String, ?onClick:Void->Void, ?cam:core.graphics.Camera, ?onDrag:(Int->Void), ?onDelete:Void->Void,
 			?onVisible:Void->Void) {
 		super(x, y, text, onClick, cam);
 

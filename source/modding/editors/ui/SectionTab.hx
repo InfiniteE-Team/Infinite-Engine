@@ -4,7 +4,7 @@ import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
-import core.assets.FunkinSprite;
+import core.graphics.sprites.FunkinSprite;
 
 typedef TabEntry = {
 	var label:String;

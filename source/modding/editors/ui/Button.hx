@@ -13,9 +13,9 @@ class Button extends flixel.group.FlxSpriteContainer {
 	var isHovered:Bool = false;
 	var isPressed:Bool = false;
 
-	var cam:game.objects.Camera;
+	var cam:core.graphics.Camera;
 
-	public function new(x:Float, y:Float, text:String, ?onClick:Void->Void, ?cam:game.objects.Camera, ?width:Float = 112, ?height:Float = 25.9) {
+	public function new(x:Float, y:Float, text:String, ?onClick:Void->Void, ?cam:core.graphics.Camera, ?width:Float = 112, ?height:Float = 25.9) {
 		super(x, y);
 
 		this.cam = cam;

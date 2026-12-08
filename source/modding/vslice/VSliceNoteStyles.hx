@@ -1,11 +1,11 @@
 package modding.vslice;
 
 import core.assets.Library;
-import core.json.game.objects.NoteSkinData;
-import core.json.extensions.SpriteData.AnimData;
+import core.schema.data.game.objects.NoteSkinData;
+import core.schema.data.extensions.SpriteData.AnimData;
 import modding.vslice.VSlice.*;
 
-// V-Slice notestyles (data/notestyles/<id>.json) converted to engine skin parts; game.objects.sprites.notes.NoteSkins
+// V-Slice notestyles (data/notestyles/<id>.json) converted to engine skin parts; funkinIE.game.objects.sprites.notes.NoteSkins
 // asks for them when a skin is named "vslice-<id>", so they run through the engine's own skin code -JloorDev
 class VSliceNoteStyles {
 	public static inline final PREFIX:String = 'vslice-';
@@ -124,7 +124,7 @@ class VSliceNoteStyles {
 		if (splash?.data?.enabled == false)
 			return {enabled: false};
 		if (splash?.assetPath == null)
-			return game.objects.sprites.notes.NoteSkins.read('default', 'splashes');
+			return funkinIE.game.objects.sprites.notes.NoteSkins.read('default', 'splashes');
 		var path = stripLibrary(splash.assetPath);
 		var size = frameSize(path, null) ?? [260, 298];
 		var extra:Dynamic = splash.offsets;
@@ -165,7 +165,7 @@ class VSliceNoteStyles {
 		if (data?.enabled == false)
 			return {enabled: false};
 		if (data == null)
-			return game.objects.sprites.notes.NoteSkins.read('default', 'holdsplashes');
+			return funkinIE.game.objects.sprites.notes.NoteSkins.read('default', 'holdsplashes');
 		var extra:Dynamic = cover.offsets;
 		var anims:Array<AnimData> = [];
 		var firstPath:String = null;
@@ -198,7 +198,7 @@ class VSliceNoteStyles {
 			}
 		}
 		if (firstPath == null)
-			return game.objects.sprites.notes.NoteSkins.read('default', 'holdsplashes');
+			return funkinIE.game.objects.sprites.notes.NoteSkins.read('default', 'holdsplashes');
 		return {
 			props: {
 				name: 'HoldSplash',
@@ -272,7 +272,7 @@ class VSliceNoteStyles {
 		var lineX = 48 + (isPlayer ? flixel.FlxG.width / 2 : 0);
 		return [
 			lineX + 0.275 * 104 + 28 + num(strum.offsets, 0) - size[0] * shrink,
-			24 + 30 + num(strum.offsets, 1) - size[1] * shrink - game.PlayStateConfig.strumLineY
+			24 + 30 + num(strum.offsets, 1) - size[1] * shrink - funkinIE.game.PlayStateConfig.strumLineY
 		];
 	}
 
@@ -281,7 +281,7 @@ class VSliceNoteStyles {
 		if (xml == null)
 			return null;
 		var tag = ~/<SubTexture\b[^>]*>/;
-		var rest = Paths.readText(xml);
+		var rest = InfiniteUtil.readText(xml);
 		while (tag.match(rest)) {
 			var t = tag.matched(0);
 			rest = tag.matchedRight();

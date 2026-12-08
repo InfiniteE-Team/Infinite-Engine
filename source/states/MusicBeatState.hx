@@ -1,7 +1,7 @@
 package states;
 
-import core.json.JsonWatcher;
-import utils.InfoHelpDebug;
+import core.schema.data.JsonWatcher;
+import core.ui.InfoHelpDebug;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end
@@ -23,6 +23,11 @@ class MusicBeatState extends State {
 
 	override function create():Void {
 		super.create();
+
+		if (nextStickerPack != null) {
+			funkinIE.transitions.StickerTransition.instance().leave();
+			nextStickerPack = null;
+		}
 
 		#if HSCRIPT_ALLOWED
 		if (script == null)
@@ -49,7 +54,7 @@ class MusicBeatState extends State {
 			return;
 		}
 		if (!skipNextTransIn && !isGlobalSkip)
-			openSubState(new modding.custom.transitions.CustomTransition(true, 0.2));
+			openSubState(new funkinIE.transitions.Transition(true, 0.2));
 		skipNextTransIn = false;
 	}
 
@@ -78,7 +83,7 @@ class MusicBeatState extends State {
 				infoHelp.openUI();
 		}
 
-		if (!(Std.isOfType(FlxG.state, game.PlayState)) && FlxG.sound.music != null && FlxG.sound.music.playing)
+		if (!(Std.isOfType(FlxG.state, funkinIE.game.PlayState)) && FlxG.sound.music != null && FlxG.sound.music.playing)
 			core.rhythm.RhythmCore.songPosition = FlxG.sound.music.time;
 
 		rhythmTracker.check(stepHit, beatHit);
@@ -103,28 +108,27 @@ class MusicBeatState extends State {
 		var isGlobalSkip = core.ConfigMain.globalData != null && core.ConfigMain.globalData.skipTrans == true;
 		var skipOut = skipNextTransOut || isGlobalSkip;
 
+		if (packName != null && packName.length > 0) {
+			nextStickerPack = packName;
+			funkinIE.transitions.StickerTransition.instance().show(packName, function() {
+				FlxG.switchState(() -> built);
+			});
+			return;
+		}
+
 		if (skipOut) {
 			skipNextTransOut = false;
 			FlxG.switchState(() -> built);
 			return;
 		}
-		/*
-			nextStickerPack = packName;
 
-			if (packName != null && packName.length > 0) {
-				modding.custom.transitions.StickerOverlay.instance().show(packName, function() {
-					FlxG.switchState(state);
-				});
-		} else {*/
 		if (FlxG.state != null) {
-			FlxG.state.openSubState(new modding.custom.transitions.CustomTransition(false, 0.2, function() {
+			FlxG.state.openSubState(new funkinIE.transitions.Transition(false, 0.2, function() {
 				FlxG.switchState(() -> built);
 			}));
+		} else {
+			FlxG.switchState(state);
 		}
-		/*else {
-				FlxG.switchState(state);
-			}
-		}*/
 	}
 
 	public function stepHit(step:Int) {
@@ -137,7 +141,7 @@ class MusicBeatState extends State {
 		#end
 
 		if (core.ConfigMain.globalData != null && core.ConfigMain.globalData.developerMode)
-			infoHelp.text = 'Steps: $step';
+			infoHelp.text = 'Beats: ${Std.int(step / 4)} - Steps: $step';
 	}
 
 	public function beatHit(beat:Float):Void {

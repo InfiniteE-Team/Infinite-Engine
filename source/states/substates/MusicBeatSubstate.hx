@@ -1,11 +1,11 @@
 package states.substates;
 
-import core.json.JsonWatcher;
-import utils.InfoHelpDebug;
+import core.schema.data.JsonWatcher;
+import core.ui.InfoHelpDebug;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end
-import game.controllers.InputController;
+import funkinIE.game.controllers.InputController;
 
 class MusicBeatSubstate extends Substate {
 	var t:core.rhythm.RhythmTracker;

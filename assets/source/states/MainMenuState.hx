@@ -1,5 +1,5 @@
 import core.system.EngineData;
-import states.substates.menus.OptionsMenuSubstate;
+import funkinIE.menus.options.OptionsMenuSubstate;
 import flixel.text.FlxTextBorderStyle;
 
 class MainMenuState extends ScriptState {
@@ -91,7 +91,7 @@ class MainMenuState extends ScriptState {
 		#end
 
 		if (FlxG.keys.justPressed.TAB)
-			MusicBeatState.switchState(() -> new states.menus.ModsState());
+			MusicBeatState.switchState(() -> new funkinIE.menus.ModsState());
 
 		if (FlxG.keys.justPressed.SEVEN)
 			MusicBeatState.switchState(() -> new modding.editors.DebugMenu());
@@ -104,11 +104,11 @@ class MainMenuState extends ScriptState {
 			new FlxTimer().start(1, function() {
 				switch (menuOptions[curSelected]) {
 					case 'storymode':
-						MusicBeatState.switchState(() -> new states.menus.StoryMenuState());
+						MusicBeatState.switchState(() -> new funkinIE.menus.StoryMenuState());
 					case 'freeplay':
-						MusicBeatState.switchState(() -> new states.menus.FreeplayState());
+						MusicBeatState.switchState(() -> new funkinIE.menus.FreeplayState());
 					case 'credits':
-						MusicBeatState.switchState(() -> new states.menus.CreditsState());
+						MusicBeatState.switchState(() -> new funkinIE.menus.CreditsState());
 					case 'options':
 						openSubState(new OptionsMenuSubstate([FlxG.camera]));
 						acceptOption = false;

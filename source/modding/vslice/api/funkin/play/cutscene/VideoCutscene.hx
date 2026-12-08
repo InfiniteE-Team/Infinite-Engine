@@ -1,7 +1,7 @@
 package funkin.play.cutscene;
 
 // VideoCutscenes for Cutscenes V-Slice
-class VideoCutscene extends game.objects.cutscenes.Cutscene {
+class VideoCutscene extends funkinIE.game.objects.cutscenes.Cutscene {
 	public static function play(path:String, ?cutsceneType:CutsceneType = STARTING):Void {
 		var cutscene = new VideoCutscene();
 		cutscene.onComplete = () -> onCutsceneFinish(cutsceneType);
@@ -14,7 +14,7 @@ class VideoCutscene extends game.objects.cutscenes.Cutscene {
 		blackBg = new flixel.FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF000000);
 		blackBg.scrollFactor.set(0, 0);
 
-		video = new game.objects.cutscenes.SafeVideoSprite();
+		video = new funkinIE.game.objects.cutscenes.SafeVideoSprite();
 		video.scrollFactor.set(0, 0);
 
 		video.bitmap.onFormatSetup.add(() -> {
@@ -40,7 +40,7 @@ class VideoCutscene extends game.objects.cutscenes.Cutscene {
 		}
 
 		active = true;
-		var ps = game.PlayState.instance;
+		var ps = funkinIE.game.PlayState.instance;
 		ps.isInCutscene = true;
 
 		if (ps.cutscene != null && ps.cutscene.active)

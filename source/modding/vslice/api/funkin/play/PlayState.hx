@@ -74,8 +74,8 @@ class PlayState {
 	public function getGirlfriend():Dynamic
 		return currentStage?.getGirlfriend();
 
-	inline function engine():game.PlayState
-		return game.PlayState.instance;
+	inline function engine():funkinIE.game.PlayState
+		return funkinIE.game.PlayState.instance;
 
 	function get_camGame():FlxCamera
 		return engine()?.camGame;
@@ -232,11 +232,11 @@ class PlayState {
 
 	// what scripts read of the chart: its stage and characters -JloorDev
 	function get_currentChart():Dynamic {
-		var song = game.PlayState.SONG;
+		var song = funkinIE.game.PlayState.SONG;
 		if (song == null)
 			return null;
 		var byRole = (roles:Array<String>) -> Lambda.find(song.chars, c -> roles.contains(c.role))?.name;
-		var C = game.controllers.CharacterController;
+		var C = funkinIE.game.controllers.CharacterController;
 		return {
 			songName: currentSong?.id,
 			stage: song.stage,
@@ -246,7 +246,7 @@ class PlayState {
 	}
 
 	function get_songEvents():Array<Dynamic> {
-		var list:Array<core.json.song.SongData.EventsData> = game.PlayState.SONG?.songData?.gameplay?.events ?? [];
+		var list:Array<core.schema.data.song.SongData.EventsData> = funkinIE.game.PlayState.SONG?.songData?.gameplay?.events ?? [];
 		return [
 			for (e in list)
 				{
@@ -261,10 +261,10 @@ class PlayState {
 		currentStage?.refresh();
 
 	function get_songScore():Int
-		return game.PlayStateConfig.score ?? 0;
+		return funkinIE.game.PlayStateConfig.score ?? 0;
 
 	function set_songScore(v:Int):Int {
-		game.PlayStateConfig.score = v;
+		funkinIE.game.PlayStateConfig.score = v;
 		return v;
 	}
 
@@ -284,27 +284,27 @@ class PlayState {
 		return v;
 	}
 
-	function setVocals(char:game.objects.sprites.Character, v:Float):Void {
+	function setVocals(char:funkinIE.game.objects.sprites.Character, v:Float):Void {
 		if (char != null)
 			engine()?.gameAudio?.setVocalVolumeByName(char.id, v);
 	}
 
 	public function popUpScore(judgement:String, ?combo:Int):Void {
 		var cfg = engine()?.playStateConfig;
-		engine()?.controllerHUD?.combo?.onComboPopUp(judgement, combo ?? game.PlayStateConfig?.combo ?? 0);
+		engine()?.controllerHUD?.combo?.onComboPopUp(judgement, combo ?? funkinIE.game.PlayStateConfig?.combo ?? 0);
 	}
 
 	public function applyScore(score:Int, judgement:String, healthChange:Float, isComboBreak:Bool):Void {
 		var cfg = engine()?.playStateConfig;
 		if (cfg == null)
 			return;
-		game.PlayStateConfig.score += score;
+		funkinIE.game.PlayStateConfig.score += score;
 		cfg.health += healthChange;
 		cfg.rating = judgement;
 		if (isComboBreak)
-			game.PlayStateConfig.combo = 0;
+			funkinIE.game.PlayStateConfig.combo = 0;
 		else
-			game.PlayStateConfig.combo++;
+			funkinIE.game.PlayStateConfig.combo++;
 	}
 
 	public function remove(o:Dynamic):Dynamic {

@@ -1,7 +1,7 @@
 package modding.editors.gameplay;
 
-import core.json.song.SongData;
-import core.json.song.SongData.NoteDataUtil;
+import core.schema.data.song.SongData;
+import core.schema.data.song.SongData.NoteDataUtil;
 import core.assets.Library;
 import modding.mods.ModsRegistry;
 import sys.FileSystem;
@@ -157,9 +157,9 @@ class ChartDefaults {
 	}
 
 	static function guessRole(id:String, index:Int):String {
-		if (game.controllers.CharacterController.namesPlayer.contains(id)
-			|| game.controllers.CharacterController.namesOpponent.contains(id)
-			|| game.controllers.CharacterController.namesGf.contains(id))
+		if (funkinIE.game.controllers.CharacterController.namesPlayer.contains(id)
+			|| funkinIE.game.controllers.CharacterController.namesOpponent.contains(id)
+			|| funkinIE.game.controllers.CharacterController.namesGf.contains(id))
 			return id;
 		return index == 0 ? 'opponent' : (index == 1 ? 'player' : 'gf');
 	}

@@ -1,7 +1,7 @@
 package modding.mods;
 
-import core.json.menus.OptionData;
-import core.enums.OptionType;
+import core.schema.data.menus.OptionData;
+import core.schema.enums.OptionType;
 import flixel.input.keyboard.FlxKey;
 
 class ModOptionsLoader {

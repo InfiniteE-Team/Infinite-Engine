@@ -14,7 +14,7 @@ class CrashState extends MusicBeatState {
 
 	override function create():Void {
 		FlxG.sound.music?.stop();
-		core.assets.Paths.clearCache();
+		core.system.Memory.clearGlobalCache();
 
 		FlxG.camera.fade(0xFF000000, 0.4, true);
 		FlxG.camera.shake(0.012, 0.2);

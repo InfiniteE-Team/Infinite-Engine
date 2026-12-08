@@ -1,6 +1,6 @@
 package core.config;
 
-import core.json.engine.SaveDataFields;
+import core.schema.data.engine.SaveDataFields;
 
 class SaveData {
 	public static var data(get, never):SaveDataFields;

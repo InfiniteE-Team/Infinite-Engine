@@ -9,7 +9,7 @@ class Scoring {
 	public static var PBOT1_MISS_THRESHOLD:Float = 160;
 
 	static function rating(diff:Float):Dynamic
-		return game.PlayState.instance?.noteController?.getRatingForDiff(Math.abs(diff));
+		return funkinIE.game.PlayState.instance?.noteController?.getRatingForDiff(Math.abs(diff));
 
 	public static function scoreNote(msTiming:Float, ?scoringSystem:String):Int
 		return rating(msTiming)?.score ?? 0;
@@ -18,5 +18,5 @@ class Scoring {
 		return rating(msTiming)?.rating ?? 'miss';
 
 	public static function getMissScore(?scoringSystem:String):Int
-		return game.PlayState.instance?.noteController?.getMissScore() ?? -10;
+		return funkinIE.game.PlayState.instance?.noteController?.getMissScore() ?? -10;
 }

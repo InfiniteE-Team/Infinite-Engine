@@ -5,9 +5,9 @@ import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
 import openfl.filters.BitmapFilter;
 import openfl.filters.ShaderFilter;
-import core.render.shaders.hardcode.BlurShader;
+import core.graphics.shaders.hardcode.BlurShader;
 
-class BlurSubState extends MusicBeatSubstate {
+class BlurSubstate extends MusicBeatSubstate {
 	public var camSubStateBlur:FlxCamera;
 
 	var blurShader:BlurShader;

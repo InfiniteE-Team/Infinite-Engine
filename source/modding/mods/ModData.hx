@@ -3,7 +3,7 @@ package modding.mods;
 import sys.FileSystem;
 import lime.app.Application;
 import lime.graphics.Image;
-import states.menus.ModsState;
+import funkinIE.menus.ModsState;
 
 typedef ModData = {
 	var ?name:String;

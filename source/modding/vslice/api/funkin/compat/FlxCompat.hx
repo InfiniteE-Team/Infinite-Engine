@@ -39,7 +39,7 @@ class FlxCompat {
 	public static var music(get, never):flixel.sound.FlxSound;
 
 	static function get_music():flixel.sound.FlxSound
-		return game.PlayState.instance?.gameAudio?.inst ?? FlxG.sound.music;
+		return funkinIE.game.PlayState.instance?.gameAudio?.inst ?? FlxG.sound.music;
 
 	// every object has zIndex there, here only some do -JloorDev
 	public static function setZIndex(obj:Dynamic, v:Int):Void {

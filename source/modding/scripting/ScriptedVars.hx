@@ -1,6 +1,6 @@
 package modding.scripting;
 
-import game.PlayState;
+import funkinIE.game.PlayState;
 
 class ScriptedVars {
 	public function new() {}

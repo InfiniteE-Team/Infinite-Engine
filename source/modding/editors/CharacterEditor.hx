@@ -1,13 +1,13 @@
 package modding.editors;
 
 import flixel.math.FlxMath;
-import game.objects.Camera;
+import core.graphics.Camera;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
-import core.assets.FunkinSprite;
-import game.objects.sprites.Character;
+import core.graphics.sprites.FunkinSprite;
+import funkinIE.game.objects.sprites.Character;
 import modding.editors.ui.SelectionObj;
-import core.json.editors.EditorAction;
+import core.schema.data.editors.EditorAction;
 import flixel.addons.display.FlxGridOverlay;
 // ui
 import modding.editors.ui.*;
@@ -68,7 +68,7 @@ class CharacterEditor extends MusicBeatState {
 
 	var advertency:FlxText;
 
-	var previewIcon:game.objects.sprites.Icon = null;
+	var previewIcon:funkinIE.game.objects.sprites.Icon = null;
 	var previewBarBG:flixel.FlxSprite = null;
 	var previewBar:flixel.FlxSprite = null;
 	var previewBarContainer:flixel.group.FlxGroup = null;
@@ -535,7 +535,7 @@ class CharacterEditor extends MusicBeatState {
 		}
 
 		if (char != null && char.characterData != null) {
-			previewIcon = new game.objects.sprites.Icon(char.characterData.meta?.isPlayer == true, char.characterData, curCharacter);
+			previewIcon = new funkinIE.game.objects.sprites.Icon(char.characterData.meta?.isPlayer == true, char.characterData, curCharacter);
 			previewIcon.scrollFactor.set(0, 0);
 			previewIcon.cameras = [camHud];
 			previewBarContainer.add(previewIcon);
@@ -761,7 +761,7 @@ class CharacterEditor extends MusicBeatState {
 		refreshPreviewBar();
 	}
 
-	function selectedLayerData():Null<core.json.extensions.SpriteData.ObjectData>
+	function selectedLayerData():Null<core.schema.data.extensions.SpriteData.ObjectData>
 		return char?.characterData?.render?.layers?.find(l -> l.name == selectedLayerName);
 
 	// adds an empty anim to the selected layer, its prefix is set from ANIM.PROP -JloorDev
@@ -777,7 +777,7 @@ class CharacterEditor extends MusicBeatState {
 		while (layerData.anims.exists(a -> a.name == name))
 			name = 'newAnim${++n}';
 
-		final data:core.json.extensions.SpriteData.AnimData = {
+		final data:core.schema.data.extensions.SpriteData.AnimData = {
 			name: name,
 			prefix: '',
 			framerate: 24,
@@ -830,7 +830,7 @@ class CharacterEditor extends MusicBeatState {
 		markChanged();
 	}
 
-	function registerAnim(data:core.json.extensions.SpriteData.AnimData) {
+	function registerAnim(data:core.schema.data.extensions.SpriteData.AnimData) {
 		if (data.prefix == null || data.prefix == '')
 			return;
 		try {
@@ -969,7 +969,7 @@ class CharacterEditor extends MusicBeatState {
 		});
 	}
 
-	function animData(name:String):Null<core.json.extensions.SpriteData.AnimData> {
+	function animData(name:String):Null<core.schema.data.extensions.SpriteData.AnimData> {
 		var layerData = char.characterData.render.layers.find(l -> l.name == selectedLayerName);
 		return layerData?.anims?.find(a -> a.name == name);
 	}
@@ -1200,7 +1200,7 @@ class CharacterEditor extends MusicBeatState {
 			if (layerData == null || layerData.anims == null)
 				return;
 			var animIndex = -1;
-			var animDataObj:core.json.extensions.SpriteData.AnimData = null;
+			var animDataObj:core.schema.data.extensions.SpriteData.AnimData = null;
 			for (i in 0...layerData.anims.length) {
 				if (layerData.anims[i].name == name) {
 					animIndex = i;

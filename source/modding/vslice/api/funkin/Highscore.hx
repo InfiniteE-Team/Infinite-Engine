@@ -8,16 +8,16 @@ class Highscore {
 abstract Tallies(RawTallies) {
 	public function new() {
 		this = {
-			combo: game.PlayStateConfig.combo,
-			missed: game.PlayStateConfig.misses,
+			combo: funkinIE.game.PlayStateConfig.combo,
+			missed: funkinIE.game.PlayStateConfig.misses,
 			shit: 0,
 			bad: 0,
 			good: 0,
 			sick: 0,
-			totalNotes: game.PlayStateConfig.totalNotes,
-			totalNotesHit: game.PlayStateConfig.hitNotes,
+			totalNotes: funkinIE.game.PlayStateConfig.totalNotes,
+			totalNotesHit: funkinIE.game.PlayStateConfig.hitNotes,
 			maxCombo: 0,
-			score: game.PlayStateConfig.score,
+			score: funkinIE.game.PlayStateConfig.score,
 			isNewHighscore: false
 		}
 	}

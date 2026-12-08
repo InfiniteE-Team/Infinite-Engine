@@ -1,9 +1,9 @@
 package modding.vslice;
 
 import core.assets.Library;
-import core.json.game.objects.CharacterData;
-import core.json.extensions.SpriteData.ObjectData;
-import core.json.extensions.SpriteData.AnimData;
+import core.schema.data.game.objects.CharacterData;
+import core.schema.data.extensions.SpriteData.ObjectData;
+import core.schema.data.extensions.SpriteData.AnimData;
 import modding.vslice.VSlice.*;
 
 // V-Slice characters and health icons, converted to the engine format when they are read -JloorDev

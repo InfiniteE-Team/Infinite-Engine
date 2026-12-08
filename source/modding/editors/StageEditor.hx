@@ -1,9 +1,9 @@
 package modding.editors;
 
 class StageEditor extends MusicBeatState {
-	var stage:game.objects.sprites.Stage;
+	var stage:funkinIE.game.objects.sprites.Stage;
 
-	var pieces:Array<core.assets.FunkinSprite> = [];
+	var pieces:Array<core.graphics.sprites.FunkinSprite> = [];
 
 	public function new() {
         super();

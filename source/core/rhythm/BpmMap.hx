@@ -7,7 +7,7 @@ class BpmMap {
 	var steps:Array<Float> = [];
 	var stepMs:Array<Float> = [];
 
-	public function new(baseBpm:Float, ?events:Array<core.json.song.SongData.EventsData>) {
+	public function new(baseBpm:Float, ?events:Array<core.schema.data.song.SongData.EventsData>) {
 		add(0, baseBpm);
 		if (events == null)
 			return;
@@ -59,7 +59,7 @@ class BpmMap {
 		return stepMs[indexAt(times, ms)];
 
 	public static function selfCheck():Void {
-		var ev = (t:Float, bpm:Float) -> ({name: 'Change BPM', time: t, arguments: {bpm: bpm}} : core.json.song.SongData.EventsData);
+		var ev = (t:Float, bpm:Float) -> ({name: 'Change BPM', time: t, arguments: {bpm: bpm}} : core.schema.data.song.SongData.EventsData);
 		var map = new BpmMap(120, [ev(2000, 60)]);
 		// 120 bpm: a step is 125 ms, so 2000 ms is step 16; then 60 bpm, 250 ms a step
 		assertNear(map.stepAt(1000), 8);

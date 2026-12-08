@@ -1,7 +1,5 @@
 package states;
 
-import cpp.vm.Gc;
-
 class State extends flixel.FlxState {
 	public function new() {
 		super();
@@ -47,14 +45,7 @@ class State extends flixel.FlxState {
 			volumeTween.destroy();
 			volumeTween = null;
 		}
-		core.assets.Paths.clearCache();
 
 		super.destroy();
-		#if cpp
-		Gc.run(true);
-		Gc.compact();
-		#end
-
-		core.audio.Sound.clearGlobalCache();
 	}
 }

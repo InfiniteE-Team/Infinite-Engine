@@ -2,9 +2,9 @@ package modding.scripting;
 
 import hxscript.Config;
 import hxscript.setup.Boot;
-import game.modchart.modifiers.Modifiers;
+import funkinIE.game.modchart.modifiers.Modifiers;
 import modding.editors.DebugMenu;
-import states.menus.CreditsState;
+import funkinIE.menus.CreditsState;
 
 class ScriptGlobals {
 	static var initialized:Bool = false;
@@ -20,14 +20,14 @@ class ScriptGlobals {
 		'flixel.tweens.FlxEase',
 		'flixel.math.FlxMath',
 		// Engine
-		'core.json.engine.GlobalData.GlobalConfig',
-		'game.objects.Bar',
-		'game.PlayState',
-		'utils.Alphabet',
-		'game.objects.sprites.Character',
-		'game.objects.sprites.Stage',
+		'core.schema.data.engine.GlobalData.GlobalConfig',
+		'funkinIE.game.objects.Bar',
+		'funkinIE.game.PlayState',
+		'funkinIE.menus.objects.Alphabet',
+		'funkinIE.game.objects.sprites.Character',
+		'funkinIE.game.objects.sprites.Stage',
 		'core.assets.Paths',
-		'core.assets.FunkinSprite',
+		'core.graphics.sprites.FunkinSprite',
 		'core.rhythm.RhythmCore',
 		'modding.scripting.ScriptHandler',
 		// input
@@ -42,17 +42,17 @@ class ScriptGlobals {
 		'core.audio.MasterAudio',
 		'core.audio.GameAudio',
 		// Cutscenes
-		'states.cutscenes.VideoState',
-		'game.objects.cutscenes.VideoSprite',
+		'funkinIE.cutscenes.VideoState',
+		'funkinIE.game.objects.cutscenes.VideoSprite',
 		// Scripting
 		'modding.scripting.interfaces.ScriptState',
 		'modding.scripting.interfaces.ScriptSubstate',
 		'modding.scripting.types.ScriptClass',
-		'game.Song',
+		'funkinIE.game.Song',
 		// Shaders
-		'core.render.shaders.CustomShader',
+		'core.graphics.shaders.CustomShader',
 		// Modchart
-		'game.modchart.ModchartSystem',
+		'funkinIE.game.modchart.ModchartSystem',
 		// Foxlite
 		'foxlite.FoxBasic',
 		'foxlite.FoxCache',
@@ -120,14 +120,14 @@ class ScriptGlobals {
 		set("FlxEase", flixel.tweens.FlxEase);
 		set("FlxMath", flixel.math.FlxMath);
 		// Engine
-		set("Camera", game.objects.Camera);
-		set("Bar", game.objects.Bar);
-		set("PlayState", game.PlayState);
-		set("Alphabet", utils.Alphabet);
-		set("Character", game.objects.sprites.Character);
-		set("Stage", game.objects.sprites.Stage);
+		set("Camera", core.graphics.Camera);
+		set("Bar", funkinIE.game.objects.Bar);
+		set("PlayState", funkinIE.game.PlayState);
+		set("Alphabet", funkinIE.menus.objects.Alphabet);
+		set("Character", funkinIE.game.objects.sprites.Character);
+		set("Stage", funkinIE.game.objects.sprites.Stage);
 		set("Paths", core.assets.Paths);
-		set("FunkinSprite", core.assets.FunkinSprite);
+		set("FunkinSprite", core.graphics.sprites.FunkinSprite);
 		set("RhythmCore", core.rhythm.RhythmCore);
 		set("FPSCounter", core.ui.FPSCounter);
 		set("ScriptHandler", modding.scripting.ScriptHandler);
@@ -136,27 +136,27 @@ class ScriptGlobals {
 		set("TouchInput", TouchInput);
 		#end
 		set("MusicBeatState", states.MusicBeatState);
-		set("StoryMenuState", states.menus.StoryMenuState);
+		set("StoryMenuState", funkinIE.menus.StoryMenuState);
 		set("AudioAnalyzer", core.audio.AudioAnalyzer);
 		// Json
 		set("Json", haxe.Json);
 		set("FormatJson", FormatJson);
 		set("SaveScore", core.config.SaveScore);
 		set("SaveData", SaveData);
-		set("OptionType", core.enums.OptionType);
+		set("OptionType", core.schema.enums.OptionType);
 		// Audio
 		set("Sound", core.audio.Sound);
 		set("SoundFX", core.audio.SoundFX);
 		set("MasterAudio", core.audio.MasterAudio);
 		set("GameAudio", core.audio.GameAudio);
 		// Cutscenes
-		set("VideoState", states.cutscenes.VideoState);
-		set("VideoSprite", game.objects.cutscenes.VideoSprite);
+		set("VideoState", funkinIE.cutscenes.VideoState);
+		set("VideoSprite", funkinIE.game.objects.cutscenes.VideoSprite);
 		// Scripting
 		set("ScriptState", modding.scripting.interfaces.ScriptState);
 		set("ScriptSubstate", modding.scripting.interfaces.ScriptSubstate);
 		set("ScriptClass", modding.scripting.types.ScriptClass);
-		set("Song", game.Song);
+		set("Song", funkinIE.game.Song);
 		// Debug / System
 		set("Console", Console);
 		set("FileSystem", sys.FileSystem);
@@ -164,9 +164,9 @@ class ScriptGlobals {
 		// OpenFL
 		set("Capabilities", openfl.system.Capabilities);
 		// Render
-		set("CustomShader", core.render.shaders.CustomShader);
+		set("CustomShader", core.graphics.shaders.CustomShader);
 		// Modchart
-		set("ModchartSystem", game.modchart.ModchartSystem);
+		set("ModchartSystem", funkinIE.game.modchart.ModchartSystem);
 		// Config global
 		set("globalConfig", core.ConfigMain.globalData);
 		set("modData", modding.mods.ModData.ModConfig.modData);
@@ -181,6 +181,18 @@ class ScriptGlobals {
 		set("FoxScene", foxlite.FoxScene);
 		set("FoxShader", foxlite.FoxShader);
 		// Modifiers
+		set("XModifier", XModifier);
+		set("YDModifier", YDModifier);
+		set("InvertSineModifier", InvertSineModifier);
+		set("IncomingAngleModifier", IncomingAngleModifier);
+		set("StrumLineRotateModifier", StrumLineRotateModifier);
+		set("NoteAngleModifier", NoteAngleModifier);
+		set("WaveXModifier", WaveXModifier);
+		set("WaveYModifier", WaveYModifier);
+		set("SpiralModifier", SpiralModifier);
+		set("BounceModifier", BounceModifier);
+		set("ShrinkModifier", ShrinkModifier);
+		set("AlphaModifier", AlphaModifier);
 		set("DrunkModifier", DrunkModifier);
 		set("TornadoModifier", TornadoModifier);
 		set("TipsyModifier", TipsyModifier);

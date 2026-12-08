@@ -4,7 +4,7 @@ import flixel.FlxSprite;
 import flixel.text.FlxText;
 
 class ButtonPlus extends Button {
-	override public function new(x:Float, y:Float, text:String, ?onClick:Void->Void, ?cam:game.objects.Camera) {
+	override public function new(x:Float, y:Float, text:String, ?onClick:Void->Void, ?cam:core.graphics.Camera) {
 		super(x, y, text, onClick, cam);
 
 		remove(bg, true);

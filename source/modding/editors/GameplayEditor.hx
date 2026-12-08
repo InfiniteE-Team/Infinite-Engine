@@ -1,18 +1,18 @@
 package modding.editors;
 
-import game.objects.Camera;
+import core.graphics.Camera;
 import flixel.util.FlxColor;
 import core.rhythm.RhythmCore;
 import core.audio.GameAudio;
-import core.json.song.SongConfig;
-import core.json.song.SongData.NoteDataUtil;
+import core.schema.data.song.SongConfig;
+import core.schema.data.song.SongData.NoteDataUtil;
 import flixel.addons.display.FlxGridOverlay;
 import modding.editors.gameplay.ChartDefaults;
 import modding.editors.gameplay.EditorWidgets;
 import modding.editors.gameplay.PreviewEvents;
 
 typedef NoteEntry = {
-	var data:core.json.song.SongData.NoteData;
+	var data:core.schema.data.song.SongData.NoteData;
 	var head:flixel.FlxSprite;
 	var tail:flixel.FlxSprite;
 
@@ -25,14 +25,14 @@ typedef NoteEntry = {
 }
 
 typedef EventEntry = {
-	var data:core.json.song.SongData.EventsData;
+	var data:core.schema.data.song.SongData.EventsData;
 	var box:flixel.FlxSprite;
 	var label:flixel.text.FlxText;
 }
 
 typedef ChartSnapshot = {
-	var notes:Array<core.json.song.SongData.NoteData>;
-	var events:Array<core.json.song.SongData.EventsData>;
+	var notes:Array<core.schema.data.song.SongData.NoteData>;
+	var events:Array<core.schema.data.song.SongData.EventsData>;
 }
 
 class GameplayEditor extends MusicBeatState {
@@ -116,7 +116,7 @@ class GameplayEditor extends MusicBeatState {
 	}> = [];
 	var noteBitmaps:Array<openfl.display.BitmapData> = [];
 
-	var arrowTemplates:Map<String, Array<game.objects.sprites.notes.Note>> = new Map();
+	var arrowTemplates:Map<String, Array<funkinIE.game.objects.sprites.notes.Note>> = new Map();
 	var charSkins:Map<String, String> = new Map();
 
 	var camEditor:Camera;
@@ -149,8 +149,8 @@ class GameplayEditor extends MusicBeatState {
 	var dragEntry:NoteEntry = null;
 	var dragStartRow:Float = 0;
 
-	var sortedNotes:Array<core.json.song.SongData.NoteData> = [];
-	var sustainNotes:Array<core.json.song.SongData.NoteData> = [];
+	var sortedNotes:Array<core.schema.data.song.SongData.NoteData> = [];
+	var sustainNotes:Array<core.schema.data.song.SongData.NoteData> = [];
 	var noteIndex:Int = 0;
 
 	var previousLogInScreen:Null<Bool> = null;
@@ -197,7 +197,7 @@ class GameplayEditor extends MusicBeatState {
 	var hitsounds:Bool = false;
 	var toolText:flixel.text.FlxText;
 
-	var clipboard:Array<{col:Int, dt:Float, data:core.json.song.SongData.NoteData}> = [];
+	var clipboard:Array<{col:Int, dt:Float, data:core.schema.data.song.SongData.NoteData}> = [];
 
 	var eventGroup:flixel.group.FlxGroup;
 	var eventEntries:Array<EventEntry> = [];
@@ -216,8 +216,8 @@ class GameplayEditor extends MusicBeatState {
 
 	var lastPosition:Float = 0;
 
-	var stage:game.objects.sprites.Stage;
-	var chars:game.controllers.CharacterController;
+	var stage:funkinIE.game.objects.sprites.Stage;
+	var chars:funkinIE.game.controllers.CharacterController;
 
 	var infoHUD:InfoHUD;
 
@@ -254,7 +254,7 @@ class GameplayEditor extends MusicBeatState {
 		if (FlxG.sound.music != null)
 			FlxG.sound.music.stop();
 
-		songDir = folder != null && folder != '' ? folder : (game.PlayState.instance?.songFolder ?? 'untitled');
+		songDir = folder != null && folder != '' ? folder : (funkinIE.game.PlayState.instance?.songFolder ?? 'untitled');
 		#if sys
 		var resolvedDir = resolveSongDir(songDir);
 		if (resolvedDir != null)
@@ -264,12 +264,12 @@ class GameplayEditor extends MusicBeatState {
 		chartDiff = pickDiffName();
 		diff = null;
 
-		game.PlayState.instance = null;
+		funkinIE.game.PlayState.instance = null;
 
 		#if DISCORD_ALLOWED
 		core.api.DiscordAPI.instance.setPresence({
 			details: "Editing " + SongConfig.getSongName(songDir),
-			state: 'Difficulty: ' + core.rhythm.DiffsUtils.difficulties[states.menus.FreeplayState.curDiff].toUpperCase(),
+			state: 'Difficulty: ' + core.rhythm.DiffsUtils.difficulties[funkinIE.menus.FreeplayState.curDiff].toUpperCase(),
 			largeImageKey: "ge"
 		});
 		#end
@@ -775,13 +775,13 @@ class GameplayEditor extends MusicBeatState {
 				continue;
 
 			try {
-				var skinData:core.json.game.objects.NoteSkinData = game.objects.sprites.notes.NoteSkins.read(skin, 'strumnotes');
+				var skinData:core.schema.data.game.objects.NoteSkinData = funkinIE.game.objects.sprites.notes.NoteSkins.read(skin, 'strumnotes');
 				if (skinData == null)
 					continue;
 
-				var lanes:Array<game.objects.sprites.notes.Note> = [];
+				var lanes:Array<funkinIE.game.objects.sprites.notes.Note> = [];
 				for (lane in 0...(skinData.keys ?? 4))
-					lanes.push(new game.objects.sprites.notes.Note(0, skinData.keys ?? 4, 0, 0, skinData, skin, lane));
+					lanes.push(new funkinIE.game.objects.sprites.notes.Note(0, skinData.keys ?? 4, 0, 0, skinData, skin, lane));
 
 				arrowTemplates.set(skin, lanes);
 			} catch (e:Dynamic) {
@@ -790,7 +790,7 @@ class GameplayEditor extends MusicBeatState {
 		}
 	}
 
-	function makeArrow(n:core.json.song.SongData.NoteData, cellX:Float, cellY:Float):flixel.FlxSprite {
+	function makeArrow(n:core.schema.data.song.SongData.NoteData, cellX:Float, cellY:Float):flixel.FlxSprite {
 		var templates = arrowTemplates.get(charSkins.get(n.char));
 		if (templates == null || templates.length == 0)
 			return null;
@@ -817,7 +817,7 @@ class GameplayEditor extends MusicBeatState {
 		return arrow;
 	}
 
-	function addNoteSprites(n:core.json.song.SongData.NoteData):NoteEntry {
+	function addNoteSprites(n:core.schema.data.song.SongData.NoteData):NoteEntry {
 		if (n == null || n.char == null || !charColumnOffset.exists(n.char))
 			return null;
 		if (n.lane < 0 || n.lane >= columnLimit(n.char))
@@ -872,10 +872,10 @@ class GameplayEditor extends MusicBeatState {
 		refreshEventMarks();
 	}
 
-	inline function cellX(n:core.json.song.SongData.NoteData):Float
+	inline function cellX(n:core.schema.data.song.SongData.NoteData):Float
 		return GRID_X + (charColumnOffset.get(n.char) + n.lane) * GRID_SIZE;
 
-	inline function cellY(n:core.json.song.SongData.NoteData):Float
+	inline function cellY(n:core.schema.data.song.SongData.NoteData):Float
 		return timeRow(n.time) * GRID_SIZE;
 
 	function createSprites(entry:NoteEntry):Void {
@@ -970,7 +970,7 @@ class GameplayEditor extends MusicBeatState {
 		entry.tail.updateHitbox();
 	}
 
-	function copyEvent(e:core.json.song.SongData.EventsData):core.json.song.SongData.EventsData {
+	function copyEvent(e:core.schema.data.song.SongData.EventsData):core.schema.data.song.SongData.EventsData {
 		var a:Dynamic = e.arguments;
 		var args:Dynamic = null;
 		if (a != null)
@@ -1099,7 +1099,7 @@ class GameplayEditor extends MusicBeatState {
 		pushUndo();
 		var doomed = selected;
 		clearSelection();
-		var gone:Map<core.json.song.SongData.NoteData, Bool> = [for (e in doomed) e.data => true];
+		var gone:Map<core.schema.data.song.SongData.NoteData, Bool> = [for (e in doomed) e.data => true];
 		SONG.songData.notes = [for (n in SONG.songData.notes) if (!gone.exists(n)) n];
 		noteEntries = [for (e in noteEntries) if (!gone.exists(e.data)) e];
 		purgeSprites(doomed);
@@ -1431,7 +1431,7 @@ class GameplayEditor extends MusicBeatState {
 		clearSelection();
 
 		var owner = columnOwners[column];
-		var note:core.json.song.SongData.NoteData = {
+		var note:core.schema.data.song.SongData.NoteData = {
 			char: owner.char,
 			lane: owner.lane,
 			time: rowTime(row),
@@ -1522,13 +1522,13 @@ class GameplayEditor extends MusicBeatState {
 			if (stageName == null || !Paths.exists('game/stages/$stageName/$stageName.json'))
 				stageName = ChartDefaults.FALLBACK_STAGE;
 
-			stage = new game.objects.sprites.Stage(stageName);
+			stage = new funkinIE.game.objects.sprites.Stage(stageName);
 			add(stage);
 
 			if (!stage.members.contains(stage.charLayer))
 				stage.add(stage.charLayer);
 
-			chars = new game.controllers.CharacterController();
+			chars = new funkinIE.game.controllers.CharacterController();
 			stage.charLayer.add(chars);
 
 			for (data in SONG.chars) {
@@ -1543,11 +1543,11 @@ class GameplayEditor extends MusicBeatState {
 			var fit:Float = Math.min(viewW / FlxG.width, viewH / FlxG.height);
 			camGameplay.zoom = stage.defaultZoom * fit;
 
-			var gf:game.objects.sprites.Character = null;
+			var gf:funkinIE.game.objects.sprites.Character = null;
 			var gfId:String = null;
 			for (data in SONG.chars) {
-				if (game.controllers.CharacterController.namesGf.contains(data.role)) {
-					gf = cast(chars.get(data.id), game.objects.sprites.Character);
+				if (funkinIE.game.controllers.CharacterController.namesGf.contains(data.role)) {
+					gf = cast(chars.get(data.id), funkinIE.game.objects.sprites.Character);
 					gfId = data.id;
 					break;
 				}
@@ -1568,7 +1568,7 @@ class GameplayEditor extends MusicBeatState {
 				var sumY:Float = 0;
 				var count:Int = 0;
 				for (data in SONG.chars) {
-					var char = cast(chars.get(data.id), game.objects.sprites.Character);
+					var char = cast(chars.get(data.id), funkinIE.game.objects.sprites.Character);
 					if (char == null)
 						continue;
 					var mid = char.getMidpoint();
@@ -1631,15 +1631,15 @@ class GameplayEditor extends MusicBeatState {
 		resyncPreview();
 	}
 
-	function singNote(n:core.json.song.SongData.NoteData):Void {
+	function singNote(n:core.schema.data.song.SongData.NoteData):Void {
 		if (chars == null)
 			return;
 
-		var char = cast(chars.get(n.char), game.objects.sprites.Character);
+		var char = cast(chars.get(n.char), funkinIE.game.objects.sprites.Character);
 		if (char == null)
 			return;
 
-		var anim = game.objects.sprites.Character.getCharAnim(n.lane);
+		var anim = funkinIE.game.objects.sprites.Character.getCharAnim(n.lane);
 		if (!char.existsAnim(anim))
 			return;
 
@@ -1669,7 +1669,7 @@ class GameplayEditor extends MusicBeatState {
 			if (pos < n.time || pos > n.time + n.length)
 				continue;
 
-			var char = chars != null ? cast(chars.get(n.char), game.objects.sprites.Character) : null;
+			var char = chars != null ? cast(chars.get(n.char), funkinIE.game.objects.sprites.Character) : null;
 			if (char != null) {
 				char.singCountTime = 0;
 				char.isSing = true;
@@ -1693,7 +1693,7 @@ class GameplayEditor extends MusicBeatState {
 			FlxG.sound.play(Paths.getPath('menus/editors/ge/metronome' + FlxG.random.int(1, 2), 'sound'), 0.5);
 	}
 
-	function assignCamera(obj:flixel.FlxBasic, cam:game.objects.Camera):Void {
+	function assignCamera(obj:flixel.FlxBasic, cam:core.graphics.Camera):Void {
 		if (obj == null)
 			return;
 
@@ -1728,12 +1728,12 @@ class GameplayEditor extends MusicBeatState {
 				headerGroup.add(line);
 			}
 
-			var isPlayer:Bool = game.controllers.CharacterController.namesPlayer.contains(label.role);
+			var isPlayer:Bool = funkinIE.game.controllers.CharacterController.namesPlayer.contains(label.role);
 
-			var charObj = chars != null ? cast(chars.get(label.id), game.objects.sprites.Character) : null;
+			var charObj = chars != null ? cast(chars.get(label.id), funkinIE.game.objects.sprites.Character) : null;
 			if (charObj != null) {
 				try {
-					var icon = new game.objects.sprites.Icon(isPlayer, charObj.characterData, charObj.curCharacter);
+					var icon = new funkinIE.game.objects.sprites.Icon(isPlayer, charObj.characterData, charObj.curCharacter);
 					var fit:Float = ICON_SIZE / Math.max(1, icon.frameHeight);
 					icon.scale.set(fit, fit);
 					icon.updateHitbox();
@@ -1792,11 +1792,11 @@ class GameplayEditor extends MusicBeatState {
 	}
 
 	function roleName(role:String):String {
-		if (game.controllers.CharacterController.namesPlayer.contains(role))
+		if (funkinIE.game.controllers.CharacterController.namesPlayer.contains(role))
 			return 'PLAYER';
-		if (game.controllers.CharacterController.namesOpponent.contains(role))
+		if (funkinIE.game.controllers.CharacterController.namesOpponent.contains(role))
 			return 'OPPONENT';
-		if (game.controllers.CharacterController.namesGf.contains(role))
+		if (funkinIE.game.controllers.CharacterController.namesGf.contains(role))
 			return 'GIRLFRIEND';
 		return role.toUpperCase();
 	}
@@ -1820,7 +1820,7 @@ class GameplayEditor extends MusicBeatState {
 			return diff;
 
 		var list = core.rhythm.DiffsUtils.difficulties;
-		var index = states.menus.FreeplayState.curDiff;
+		var index = funkinIE.menus.FreeplayState.curDiff;
 		return (index >= 0 && index < list.length) ? list[index] : 'normal';
 	}
 
@@ -1953,7 +1953,7 @@ class GameplayEditor extends MusicBeatState {
 				core.rhythm.DiffsUtils.getDifficulty(songDir);
 				var index = core.rhythm.DiffsUtils.getDiffIndex(chartDiff);
 				if (index >= 0)
-					states.menus.FreeplayState.curDiff = index;
+					funkinIE.menus.FreeplayState.curDiff = index;
 				setStatus('Chart created: $path', 0xFF66DD66);
 			} else
 				setStatus('Saved: $path (meta.json and events.json)', 0xFF66DD66);
@@ -2183,7 +2183,7 @@ class GameplayEditor extends MusicBeatState {
 			var charIndex:Int = index;
 			if (pickSkin) {
 				var c = SONG.chars[charIndex];
-				openPicker('Note skin for ${roleName(label.role)}', game.objects.sprites.notes.NoteSkins.list(), c.strums?.noteSkin ?? SONG.noteSkin,
+				openPicker('Note skin for ${roleName(label.role)}', funkinIE.game.objects.sprites.notes.NoteSkins.list(), c.strums?.noteSkin ?? SONG.noteSkin,
 					function(skin:String) {
 						if (c.strums == null)
 							c.strums = {};
@@ -2283,6 +2283,8 @@ class GameplayEditor extends MusicBeatState {
 				items: () -> [
 					item(isPlaying ? 'Pause' : 'Play', 'Space', togglePlay),
 					line,
+					item('Audio Config: inst, voices', '', () -> openPanel('audio')),
+					line,
 					item('Metronome', 'M', toggleMetronome, () -> metronome),
 					item('Hit sounds', 'H', toggleHitsounds, () -> hitsounds),
 					line,
@@ -2296,6 +2298,7 @@ class GameplayEditor extends MusicBeatState {
 				items: () -> [
 					item('Setup: stage, characters, speed, BPM', 'Tab', () -> openPanel('setup')),
 					item('Add character...', null, openCharacterPicker),
+					item('Need Voices...', null, openCharacterPicker),
 					line,
 					item('Snap: 1/' + SNAPS[snapIndex]),
 					item('Finer snap', 'E', () -> changeSnap(1)),
@@ -2328,14 +2331,14 @@ class GameplayEditor extends MusicBeatState {
 		if (chartOnDisk()) {
 			var index = core.rhythm.DiffsUtils.getDiffIndex(chartDiff);
 			if (index < 0)
-				index = states.menus.FreeplayState.curDiff;
+				index = funkinIE.menus.FreeplayState.curDiff;
 
-			game.PlayState.startTime = findLastCheckpoint(RhythmCore.songPosition);
-			MusicBeatState.switchState(() -> states.menus.LoadingState.forSong(songDir, index));
+			funkinIE.game.PlayState.startTime = findLastCheckpoint(RhythmCore.songPosition);
+			MusicBeatState.switchState(() -> funkinIE.transitions.loading.LoadingState.forSong(songDir, index));
 		} else if (DebugMenu.inDebugMenu)
 			MusicBeatState.switchState(() -> new DebugMenu());
 		else
-			MusicBeatState.switchState(() -> new states.menus.FreeplayState());
+			MusicBeatState.switchState(() -> new funkinIE.menus.FreeplayState());
 	}
 
 	function findLastCheckpoint(pos:Float):Float {
@@ -2542,7 +2545,7 @@ class GameplayEditor extends MusicBeatState {
 				continue;
 
 			var owner = columnOwners[c.col];
-			var note:core.json.song.SongData.NoteData = {
+			var note:core.schema.data.song.SongData.NoteData = {
 				char: owner.char,
 				lane: owner.lane,
 				time: baseTime + c.dt,
@@ -2579,7 +2582,7 @@ class GameplayEditor extends MusicBeatState {
 			addEventSprite(ev);
 	}
 
-	function addEventSprite(data:core.json.song.SongData.EventsData):EventEntry {
+	function addEventSprite(data:core.schema.data.song.SongData.EventsData):EventEntry {
 		var box = new flixel.FlxSprite().makeGraphic(GRID_SIZE - 4, GRID_SIZE - 4, FlxColor.WHITE);
 		box.active = false;
 		eventGroup.add(box);
@@ -2636,11 +2639,11 @@ class GameplayEditor extends MusicBeatState {
 	}
 
 	function createEvent(row:Float):EventEntry {
-		var template = game.controllers.events.EventManager.findSchema(lastEventName) ?? game.controllers.events.EventManager.schemas[0];
-		var data:core.json.song.SongData.EventsData = {
+		var template = funkinIE.game.controllers.events.EventManager.findSchema(lastEventName) ?? funkinIE.game.controllers.events.EventManager.schemas[0];
+		var data:core.schema.data.song.SongData.EventsData = {
 			name: template.name,
 			time: rowTime(row),
-			arguments: game.controllers.events.EventManager.defaultArgs(template, charIds(), SONG.songData.meta.bpm)
+			arguments: funkinIE.game.controllers.events.EventManager.defaultArgs(template, charIds(), SONG.songData.meta.bpm)
 		};
 
 		SONG.songData.gameplay.events.push(data);
@@ -2656,12 +2659,12 @@ class GameplayEditor extends MusicBeatState {
 		destroyEventSprites(entry);
 	}
 
-	function ensureArgs(data:core.json.song.SongData.EventsData):Void {
+	function ensureArgs(data:core.schema.data.song.SongData.EventsData):Void {
 		if (data.arguments == null || Std.isOfType(data.arguments, Array))
 			data.arguments = {};
 	}
 
-	function argValue(data:core.json.song.SongData.EventsData, key:String):Dynamic {
+	function argValue(data:core.schema.data.song.SongData.EventsData, key:String):Dynamic {
 		if (data.arguments == null || Std.isOfType(data.arguments, Array))
 			return null;
 		return Reflect.field(data.arguments, key);
@@ -2734,16 +2737,18 @@ class GameplayEditor extends MusicBeatState {
 		pushUndo();
 	}
 
-	function eventFields():Array<game.controllers.events.EventManager.EventField> {
+	function eventFields():Array<funkinIE.game.controllers.events.EventManager.EventField> {
 		if (panelEvent == null)
 			return [];
-		var template = game.controllers.events.EventManager.findSchema(panelEvent.data.name);
+		var template = funkinIE.game.controllers.events.EventManager.findSchema(panelEvent.data.name);
 		return template != null ? template.fields : [];
 	}
 
 	function panelRowCount():Int {
 		if (panelMode == 'setup')
 			return SONG.chars.length + 4;
+		if (panelMode == 'audio')
+			return SONG.vocs.length + 4;
 		if (panelMode == 'event')
 			return 4 + eventFields().length;
 		return 1;
@@ -2855,8 +2860,8 @@ class GameplayEditor extends MusicBeatState {
 			return;
 		pushUndoOnce();
 		panelEvent.data.name = name;
-		panelEvent.data.arguments = game.controllers.events.EventManager.defaultArgs(game.controllers.events.EventManager.findSchema(name), charIds(),
-			SONG.songData.meta.bpm);
+		panelEvent.data.arguments = funkinIE.game.controllers.events.EventManager.defaultArgs(funkinIE.game.controllers.events.EventManager.findSchema(name),
+			charIds(), SONG.songData.meta.bpm);
 		lastEventName = name;
 		refreshEvent(panelEvent);
 		markDirty();
@@ -2896,68 +2901,103 @@ class GameplayEditor extends MusicBeatState {
 		var dir:Int = part == 1 ? -1 : (part == 2 ? 1 : 0);
 		panelRow = row;
 
-		if (panelMode == 'setup') {
-			var chars:Int = SONG.chars.length;
-			if (row == 0) {
-				if (dir != 0)
-					changeSetupRow(dir);
-				else
-					openPicker('Stage', ChartDefaults.listNames('stages'), SONG.songData.meta.stage ?? '', setStage);
-			} else if (row <= chars) {
-				var index:Int = row - 1;
-				if (part == 3)
-					cycleRole(index);
-				else if (part == 4)
-					askRemoveCharacter(index);
-				else if (dir != 0)
-					changeSetupRow(dir);
-				else
-					openPicker('Character file for "' + SONG.chars[index].id + '"', ChartDefaults.listNames('characters'), SONG.chars[index].name ?? '',
-						function(name:String) {
-							setCharacterFile(index, name);
-						});
-			} else if (row == chars + 1 || row == chars + 2) {
-				if (dir != 0)
-					changeSetupRow(dir);
-				else
-					typeRow();
-			} else if (row == chars + 3) {
-				openCharacterPicker();
-			}
-		} else if (panelMode == 'event' && panelEvent != null) {
-			var fields = eventFields();
-			if (row == 0) {
-				if (dir != 0)
-					changeEventRow(dir);
-			} else if (row == 1) {
-				if (dir != 0)
-					changeEventRow(dir);
-				else
-					openPicker('Event type', game.controllers.events.EventManager.schemaNames(), panelEvent.data.name, setEventType);
-			} else if (row < 2 + fields.length) {
-				var field = fields[row - 2];
-				var shown:Dynamic = argValue(panelEvent.data, field.key);
-				var shownText:String = shown == null ? '' : Std.string(shown);
+		switch (panelMode) {
+			case 'setup':
+				var chars:Int = SONG.chars.length;
+				if (row == 0) {
+					if (dir != 0)
+						changeSetupRow(dir);
+					else
+						openPicker('Stage', ChartDefaults.listNames('stages'), SONG.songData.meta.stage ?? '', setStage);
+				} else if (row <= chars) {
+					var index:Int = row - 1;
+					if (part == 3)
+						cycleRole(index);
+					else if (part == 4)
+						askRemoveCharacter(index);
+					else if (dir != 0)
+						changeSetupRow(dir);
+					else
+						openPicker('Character file for "' + SONG.chars[index].id + '"', ChartDefaults.listNames('characters'), SONG.chars[index].name ?? '',
+							function(name:String) {
+								setCharacterFile(index, name);
+							});
+				} else if (row == chars + 1 || row == chars + 2) {
+					if (dir != 0)
+						changeSetupRow(dir);
+					else
+						typeRow();
+				} else if (row == chars + 3) {
+					openCharacterPicker();
+				}
+			case 'event':
+				if (panelEvent != null) {
+					var fields = eventFields();
+					if (row == 0) {
+						if (dir != 0)
+							changeEventRow(dir);
+					} else if (row == 1) {
+						if (dir != 0)
+							changeEventRow(dir);
+						else
+							openPicker('Event type', funkinIE.game.controllers.events.EventManager.schemaNames(), panelEvent.data.name, setEventType);
+					} else if (row < 2 + fields.length) {
+						var field = fields[row - 2];
+						var shown:Dynamic = argValue(panelEvent.data, field.key);
+						var shownText:String = shown == null ? '' : Std.string(shown);
 
-				if (dir != 0)
-					changeEventRow(dir);
-				else if (field.kind == 'char')
-					openPicker(field.key, charIds(), shownText, function(name:String) {
-						setEventField(field, name);
-					});
-				else if (field.kind == 'charName')
-					openPicker(field.key, ChartDefaults.listNames('characters'), shownText, function(name:String) {
-						setEventField(field, name);
-					});
-				else if (field.kind == 'bool')
-					changeEventRow(1);
-				else
-					typeRow();
-			} else if (row == 2 + fields.length) {
-				deleteOpenEvent();
-			} else {
-				closePanel();
-			}
+						if (dir != 0)
+							changeEventRow(dir);
+						else if (field.kind == 'char')
+							openPicker(field.key, charIds(), shownText, function(name:String) {
+								setEventField(field, name);
+							});
+						else if (field.kind == 'charName')
+							openPicker(field.key, ChartDefaults.listNames('characters'), shownText, function(name:String) {
+								setEventField(field, name);
+							});
+						else if (field.kind == 'bool')
+							changeEventRow(1);
+						else
+							typeRow();
+					} else if (row == 2 + fields.length) {
+						deleteOpenEvent();
+					} else {
+						closePanel();
+					}
+				}
+			case 'audio':
+				var vocs:Int = SONG.vocs.length;
+				if (row == 0) {
+					setNeedVoices(!SONG.needVoices);
+				} else if (row == 1) {
+					if (dir != 0)
+						changeAudioRow(dir);
+					else
+						prompt.open('Inst prefix', SONG.instPrefix, function(text:String) {
+							setInstPrefix(text);
+						});
+				} else if (row == 2) {
+					if (dir != 0)
+						changeAudioRow(dir);
+					else
+						prompt.open('Voices prefix', SONG.vocPrefix, function(text:String) {
+							setVocPrefix(text);
+						});
+				} else if (row >= 3 && row <= vocs + 2) {
+					var index:Int = row - 3;
+					if (part == 3) {
+						removeVoc(index);
+						if (panelRow >= panelRowCount())
+							panelRow = panelRowCount() - 1;
+					} else if (dir == 0) {
+						prompt.open('Voice file ' + (index + 1), SONG.vocs[index], function(text:String) {
+							setVoc(index, text);
+						});
+					}
+				} else if (row == vocs + 3) {
+					addVoc();
+				}
 		}
 	}
 
@@ -3015,6 +3055,8 @@ class GameplayEditor extends MusicBeatState {
 		if (dir != 0) {
 			if (panelMode == 'setup')
 				changeSetupRow(dir);
+			else if (panelMode == 'audio')
+				changeAudioRow(dir);
 			else
 				changeEventRow(dir);
 		}
@@ -3047,6 +3089,59 @@ class GameplayEditor extends MusicBeatState {
 		}
 	}
 
+	function changeAudioRow(dir:Int):Void {
+		var vocs:Int = SONG.vocs.length;
+		if (panelRow == 0)
+			setNeedVoices(!SONG.needVoices);
+	}
+
+	function setNeedVoices(value:Bool):Void {
+		SONG.needVoices = value;
+		SONG.songData.meta.needVoices = value;
+		markDirty();
+	}
+
+	function setInstPrefix(value:String):Void {
+		SONG.instPrefix = value;
+		SONG.songData.meta.instPrefix = value;
+		markDirty();
+	}
+
+	function setVocPrefix(value:String):Void {
+		SONG.vocPrefix = value;
+		SONG.songData.meta.vocPrefix = value;
+		markDirty();
+	}
+
+	function setVoc(index:Int, value:String):Void {
+		if (index < 0 || index >= SONG.vocs.length)
+			return;
+		SONG.vocs[index] = value;
+		SONG.songData.meta.vocs = SONG.vocs;
+		markDirty();
+	}
+
+	function addVoc():Void {
+		if (SONG.vocs == null)
+			SONG.vocs = [];
+		SONG.vocs.push('');
+		SONG.songData.meta.vocs = SONG.vocs;
+		markDirty();
+		var index:Int = SONG.vocs.length - 1;
+		panelRow = index + 3;
+		prompt.open('Voice file ' + (index + 1), '', function(text:String) {
+			setVoc(index, text);
+		});
+	}
+
+	function removeVoc(index:Int):Void {
+		if (index < 0 || index >= SONG.vocs.length)
+			return;
+		SONG.vocs.splice(index, 1);
+		SONG.songData.meta.vocs = SONG.vocs;
+		markDirty();
+	}
+
 	function changeEventRow(dir:Int):Void {
 		if (panelEvent == null)
 			return;
@@ -3060,7 +3155,7 @@ class GameplayEditor extends MusicBeatState {
 			var row:Float = timeRow(data.time) + dir * snapRows() * (big ? 4 : 1);
 			data.time = rowTime(Math.max(0, Math.min(row, totalSteps - 1)));
 		} else if (panelRow == 1) {
-			setEventType(cycleName(game.controllers.events.EventManager.schemaNames(), data.name, dir));
+			setEventType(cycleName(funkinIE.game.controllers.events.EventManager.schemaNames(), data.name, dir));
 			return;
 		} else if (panelRow < 2 + fields.length) {
 			var field = fields[panelRow - 2];
@@ -3116,10 +3211,23 @@ class GameplayEditor extends MusicBeatState {
 			prompt.open(field.key, shown == null ? '' : Std.string(shown), function(text:String) {
 				setEventField(field, text);
 			});
+		} else if (panelMode == 'audio') {
+			if (panelRow == 1)
+				prompt.open('Inst prefix', SONG.instPrefix, function(text:String) {
+					setInstPrefix(text);
+				});
+			else if (panelRow == 2)
+				prompt.open('Voices prefix', SONG.vocPrefix, function(text:String) {
+					setVocPrefix(text);
+				});
+			else if (panelRow >= 3 && panelRow <= SONG.vocs.length + 2)
+				prompt.open('Voice file ' + panelRow, SONG.vocs[panelRow - 3], function(text:String) {
+					setVoc(panelRow - 3, text);
+				});
 		}
 	}
 
-	function setEventField(field:game.controllers.events.EventManager.EventField, text:String):Void {
+	function setEventField(field:funkinIE.game.controllers.events.EventManager.EventField, text:String):Void {
 		if (panelEvent == null)
 			return;
 
@@ -3200,12 +3308,30 @@ class GameplayEditor extends MusicBeatState {
 				dim: true
 			});
 
-			if (game.controllers.events.EventManager.findSchema(data.name) == null)
+			if (funkinIE.game.controllers.events.EventManager.findSchema(data.name) == null)
 				footer = 'A custom event: edit its arguments in the chart file. ' + haxe.Json.stringify(data.arguments);
 			if (prompt.active)
 				footer = prompt.label + ': ' + prompt.text + '_    (Enter: accept, Esc: cancel)';
 
 			panel.show('EVENT', 'Click a value to choose it from a list or type it. Use < > to change it.', rows, selected, footer);
+		} else if (panelMode == 'audio') {
+			rows.push({label: 'Need voices', value: SONG.needVoices ? 'on' : 'off', arrows: true});
+			rows.push({label: 'Inst prefix', value: SONG.instPrefix == '' ? '(none)' : SONG.instPrefix, arrows: false});
+			rows.push({label: 'Voices prefix', value: SONG.vocPrefix == '' ? '(none)' : SONG.vocPrefix, arrows: false});
+			for (i in 0...SONG.vocs.length)
+				rows.push({
+					label: 'Voice ' + (i + 1),
+					value: SONG.vocs[i] == '' ? '(empty)' : SONG.vocs[i],
+					arrows: false,
+					buttons: ['Remove']
+				});
+			rows.push({label: '+ Add voice file', value: '', wide: true});
+
+			footer = 'Click a value to type it. Inst/voices prefix is prepended to the file path when loading.';
+			if (prompt.active)
+				footer = prompt.label + ': ' + prompt.text + '_    (Enter: accept, Esc: cancel)';
+
+			panel.show('AUDIO', 'Configure audio files for this song.', rows, selected, footer);
 		} else if (panelMode == 'pick') {
 			rows.push({
 				label: '< Back',

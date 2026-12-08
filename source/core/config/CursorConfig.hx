@@ -1,8 +1,8 @@
 package core.config;
 
-import core.json.extensions.SpriteData.ObjectData;
-import core.json.extensions.SpriteData.AnimData;
-import core.assets.FunkinSprite;
+import core.schema.data.extensions.SpriteData.ObjectData;
+import core.schema.data.extensions.SpriteData.AnimData;
+import core.graphics.sprites.FunkinSprite;
 
 class CursorConfig extends FunkinSprite {
 	var cursorProps:ObjectData;

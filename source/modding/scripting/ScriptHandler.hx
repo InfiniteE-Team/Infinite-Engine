@@ -100,17 +100,17 @@ class ScriptHandler {
 			load(path);
 	}
 
-	public function findSongScript():Null<game.Song> {
+	public function findSongScript():Null<funkinIE.game.Song> {
 		for (script in scripts) {
 			var interp = Std.downcast(script.interp, GameInterp);
 			if (interp != null)
-				interp.setContext(game.PlayState.instance);
+				interp.setContext(funkinIE.game.PlayState.instance);
 			for (name => value in script.variables) {
 				if (!Reflect.isFunction(value))
 					continue;
 				try {
 					var instance = Type.createInstance(value, []);
-					if (Std.isOfType(instance, game.Song)) {
+					if (Std.isOfType(instance, funkinIE.game.Song)) {
 						script.variables.set("__songInstance", instance);
 						for (field in Type.getInstanceFields(Type.getClass(instance))) {
 							var fn = Reflect.field(instance, field);

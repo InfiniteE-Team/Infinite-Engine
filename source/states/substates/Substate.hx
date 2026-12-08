@@ -1,7 +1,5 @@
 package states.substates;
 
-import cpp.vm.Gc;
-
 class Substate extends flixel.FlxSubState {
 	var lastVolume:Float = 1.0;
 	var volumeTween:flixel.tweens.FlxTween;
@@ -30,11 +28,7 @@ class Substate extends flixel.FlxSubState {
 	}
 
 	override function destroy() {
-		#if cpp
-		Gc.run(true);
-		Gc.compact();
-		#end
-
+		core.system.Memory.clearGC();
 		super.destroy();
 	}
 }

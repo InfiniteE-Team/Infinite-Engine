@@ -1,6 +1,6 @@
 package funkin.play.notes;
 
-import game.objects.sprites.notes.StrumNote;
+import funkinIE.game.objects.sprites.notes.StrumNote;
 
 // V-Slice Strumline for scripts: one side's arrows, enough for cutscenes fading or hiding them
 // shortcut: only alpha/visible/x/y offsets; notes, hold covers and per-strumline speed aren't separate here -JloorDev
@@ -24,7 +24,7 @@ class Strumline {
 
 	// turning the player's line off makes it hit its notes on its own, like a CPU line -JloorDev
 	function set_isPlayer(v:Bool):Bool {
-		var cfg = game.PlayState.instance?.playStateConfig;
+		var cfg = funkinIE.game.PlayState.instance?.playStateConfig;
 		if (playerSide && cfg != null)
 			cfg.autoPlay = !v;
 		return v;
@@ -35,11 +35,11 @@ class Strumline {
 	public var visible(get, set):Bool;
 
 	function arrows():Array<StrumNote> {
-		var ps = game.PlayState.instance;
+		var ps = funkinIE.game.PlayState.instance;
 		if (ps?.chars == null || ps.noteController == null)
 			return [];
 		var result:Array<StrumNote> = [];
-		var side:Array<game.objects.sprites.Character> = playerSide ? @:privateAccess ps.chars.playerChars : @:privateAccess ps.chars.opponentChars;
+		var side:Array<funkinIE.game.objects.sprites.Character> = playerSide ? @:privateAccess ps.chars.playerChars : @:privateAccess ps.chars.opponentChars;
 		for (c in side)
 			result = result.concat(ps.noteController.getCharStrums(c.id));
 		return result;
@@ -84,8 +84,8 @@ class Strumline {
 	public var scrollSpeed(get, never):Float;
 
 	function get_scrollSpeed():Float {
-		var ps = game.PlayState.instance;
-		var side:Array<game.objects.sprites.Character> = [];
+		var ps = funkinIE.game.PlayState.instance;
+		var side:Array<funkinIE.game.objects.sprites.Character> = [];
 		if (ps?.chars != null)
 			side = playerSide ? @:privateAccess ps.chars.playerChars : @:privateAccess ps.chars.opponentChars;
 		var line = side.length > 0 ? ps.noteController?.getStrumline(side[0].id) : null;
@@ -175,8 +175,8 @@ class Strumline {
 		return v;
 	}
 
-	function getStrumlineBase():game.objects.sprites.notes.Strumline {
-		var ps = game.PlayState.instance;
+	function getStrumlineBase():funkinIE.game.objects.sprites.notes.Strumline {
+		var ps = funkinIE.game.PlayState.instance;
 		if (ps?.chars == null || ps.noteController == null)
 			return null;
 		var side = playerSide ? @:privateAccess ps.chars.playerChars : @:privateAccess ps.chars.opponentChars;
@@ -224,7 +224,7 @@ class StrumlineNotes {
 	public var visible(get, set):Bool;
 
 	function each(f:flixel.FlxSprite->Void):Void {
-		var nc = game.PlayState.instance?.noteController;
+		var nc = funkinIE.game.PlayState.instance?.noteController;
 		if (nc == null)
 			return;
 		var groups:Array<Array<Dynamic>> = [cast nc.notes.members, cast nc.sustains.members];

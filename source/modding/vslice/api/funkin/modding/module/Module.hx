@@ -18,7 +18,7 @@ class Module {
 	public function runsInGameplay():Bool {
 		if (params == null || !Reflect.hasField(params, 'state'))
 			return true;
-		return params.state == funkin.play.PlayState || params.state == game.PlayState;
+		return params.state == funkin.play.PlayState || params.state == funkinIE.game.PlayState;
 	}
 
 	public function onCreate(e:Dynamic):Void {}

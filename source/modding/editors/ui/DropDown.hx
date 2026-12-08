@@ -14,13 +14,13 @@ class DropDown extends flixel.group.FlxSpriteContainer {
 	var isOpen:Bool = false;
 	var selectedIndex:Int = 0;
 
-	var cam:game.objects.Camera;
+	var cam:core.graphics.Camera;
 	var onChangeCallback:String->Void;
 
 	static final SCALE:Float = 0.5;
 	static final ITEM_H:Float = 52 * SCALE;
 
-	public function new(x:Float, y:Float, optionInit:String, options:Array<String>, ?onChange:String->Void, ?cam:game.objects.Camera) {
+	public function new(x:Float, y:Float, optionInit:String, options:Array<String>, ?onChange:String->Void, ?cam:core.graphics.Camera) {
 		super(x, y);
 
 		this.options = options;

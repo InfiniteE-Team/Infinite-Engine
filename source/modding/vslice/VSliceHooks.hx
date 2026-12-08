@@ -99,7 +99,7 @@ class VSliceHooks {
 		return e;
 	}
 
-	public static function songEvent(e:core.json.song.SongData.EventsData):Void {
+	public static function songEvent(e:core.schema.data.song.SongData.EventsData):Void {
 		var args:Dynamic = e.arguments;
 		var kind:String = args?.vsKind ?? e.name;
 		var value:Dynamic = args?.vsValue ?? args;
@@ -111,7 +111,7 @@ class VSliceHooks {
 		dispatch('onSongEvent', event('SONG_EVENT', {eventData: {eventKind: kind, value: value, time: e.time}}));
 	}
 
-	public static function noteEvent(type:String, note:game.objects.sprites.notes.Note, ?judgement:String):Dynamic {
+	public static function noteEvent(type:String, note:funkinIE.game.objects.sprites.notes.Note, ?judgement:String):Dynamic {
 		var dir = note?.direction ?? 0;
 		var data:Dynamic = {
 			time: note?.strumTime ?? 0.0,

@@ -1,7 +1,7 @@
 package funkin.play.character;
 
 import flixel.math.FlxPoint;
-import game.objects.sprites.Character;
+import funkinIE.game.objects.sprites.Character;
 
 // V-Slice BaseCharacter for character scripts: wraps the engine Character, which keeps drawing and singing -JloorDev
 @:scriptable
@@ -121,7 +121,7 @@ class BaseCharacter {
 	function get_zIndex():Int {
 		if (host == null)
 			return 0;
-		return host.zIndex != 0 ? host.zIndex : game.PlayState.instance?.stage?.charLayerZ ?? 0;
+		return host.zIndex != 0 ? host.zIndex : funkinIE.game.PlayState.instance?.stage?.charLayerZ ?? 0;
 	}
 
 	function set_zIndex(v:Int):Int {
