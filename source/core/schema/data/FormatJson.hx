@@ -54,8 +54,8 @@ class FormatJson {
 				isPlayer: true
 			},
 			gameplay: {
-				position: [13, 4],
-				cameraOffset: [-300, -200],
+				position: [0, 0],
+				cameraOffset: [170, -140],
 				death: {
 					character: "bf-death",
 					sound: "default/fnf_loss_sfx",
@@ -68,7 +68,7 @@ class FormatJson {
 				layers: [
 					{
 						name: "Undefined Character",
-						path: "bf",
+						path: "infinite/Infinite",
 						position: [0, 0],
 						scale: [1, 1],
 						alpha: 1.0,
@@ -79,86 +79,37 @@ class FormatJson {
 						anims: [
 							{
 								name: "idle",
-								prefix: "BF idle dance",
-								offsets: [-13, -4],
+								prefix: "infinite_idle",
+								offsets: [0, 0],
 								framerate: 24,
 								looped: false
 							},
 							{
 								name: "singLEFT",
-								prefix: "BF NOTE LEFT",
-								offsets: [-10, -7],
-								framerate: 24,
-								looped: false
-							},
-							{
-								name: "singLEFTmiss",
-								prefix: "BF NOTE LEFT MISS",
-								offsets: [-13, -18],
-								framerate: 24,
+								prefix: "infinite_left",
+								offsets: [7, -3],
+								framerate: 12,
 								looped: false
 							},
 							{
 								name: "singRIGHT",
-								prefix: "BF NOTE RIGHT",
-								offsets: [32, -11],
-								framerate: 24,
-								looped: false
-							},
-							{
-								name: "singRIGHTmiss",
-								prefix: "BF NOTE RIGHT MISS",
-								offsets: [30, -24],
-								framerate: 24,
+								prefix: "infinite_right",
+								offsets: [-6, -2],
+								framerate: 12,
 								looped: false
 							},
 							{
 								name: "singUP",
-								prefix: "BF NOTE UP",
-								offsets: [1, -76],
-								framerate: 24,
-								looped: false
-							},
-							{
-								name: "singUPmiss",
-								prefix: "BF NOTE UP MISS",
-								offsets: [10, -70],
-								framerate: 24,
+								prefix: "infinite_up",
+								offsets: [0, 0],
+								framerate: 12,
 								looped: false
 							},
 							{
 								name: "singDOWN",
-								prefix: "BF NOTE DOWN",
-								offsets: [2, 34],
-								framerate: 24,
-								looped: false
-							},
-							{
-								name: "singDOWNmiss",
-								prefix: "BF NOTE DOWN MISS",
-								offsets: [0, 23],
-								framerate: 24,
-								looped: false
-							},
-							{
-								name: "hey",
-								prefix: "BF HEY!!",
-								offsets: [-12, -14],
-								framerate: 24,
-								looped: false
-							},
-							{
-								name: "cheer",
-								prefix: "Boyfriend YEAH cheer",
-								offsets: [30, -20],
-								framerate: 24,
-								looped: false
-							},
-							{
-								name: "scared",
-								prefix: "BF idle shaking",
-								offsets: [0, 0],
-								framerate: 24,
+								prefix: "infinite_down",
+								offsets: [-6, -1],
+								framerate: 12,
 								looped: false
 							}
 						]

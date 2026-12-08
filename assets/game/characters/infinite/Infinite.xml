@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Created with Heroic Packer v0.1.7 https://heroicpacker.heroeyad.dev/
+-->
+<TextureAtlas imagePath="Infinite.png" width="1877" height="2170" spritePadding="2" borderPadding="0">
+	<SubTexture name="infinite_down0000" x="0" y="765" width="659" height="659" frameX="-86" frameY="-167" frameWidth="900" frameHeight="900"/>
+	<SubTexture name="infinite_down0001" x="619" y="1476" width="645" height="677" frameX="-83" frameY="-149" frameWidth="900" frameHeight="900"/>
+	<SubTexture name="infinite_idle0000" x="1268" y="1453" width="608" height="717" frameX="-82" frameY="-109" frameWidth="900" frameHeight="900"/>
+	<SubTexture name="infinite_left0000" x="592" y="0" width="654" height="727" frameX="-16" frameY="-99" frameWidth="900" frameHeight="900"/>
+	<SubTexture name="infinite_left0001" x="1248" y="0" width="629" height="727" frameX="-33" frameY="-99" frameWidth="900" frameHeight="900"/>
+	<SubTexture name="infinite_right0000" x="0" y="1426" width="617" height="725" frameX="-113" frameY="-101" frameWidth="900" frameHeight="900"/>
+	<SubTexture name="infinite_right0001" x="1268" y="729" width="609" height="722" frameX="-108" frameY="-104" frameWidth="900" frameHeight="900"/>
+	<SubTexture name="infinite_up0000" x="0" y="0" width="590" height="763" frameX="-92" frameY="-63" frameWidth="900" frameHeight="900"/>
+	<SubTexture name="infinite_up0001" x="661" y="729" width="605" height="745" frameX="-87" frameY="-81" frameWidth="900" frameHeight="900"/>
+</TextureAtlas>

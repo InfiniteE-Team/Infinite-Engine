@@ -6,7 +6,7 @@ import core.schema.data.game.objects.CharacterData;
 class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 	public static var parent:Character;
 
-	public var curCharacter:String = 'bf';
+	public var curCharacter:String = 'infinite';
 
 	public var editorMode:Bool = false;
 
@@ -107,7 +107,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 			default:
 				var charPath:String = Paths.exists('game/characters/$curCharacter/$curCharacter.json') ? 'game/characters/$curCharacter/$curCharacter' : 'data/characters/$curCharacter';
 				if (!Paths.exists('$charPath.json')) {
-					var fallback = curCharacter.startsWith('gf') ? 'gf' : 'bf';
+					var fallback = curCharacter.startsWith('gf') ? 'gf' : 'infinite';
 					Console.log('[Character] WARNING: No character data found for "$curCharacter" and it will be replaced to $fallback.json');
 					charPath = 'game/characters/$fallback/$fallback';
 				}
@@ -115,8 +115,8 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 				characterData = modding.vslice.VSliceCharacters.readCharacter(Paths.getPath(charPath, JSON));
 
 				if (characterData != null && (characterData.render == null || characterData.gameplay == null)) {
-					Console.log('[Character] WARNING: "$curCharacter" is not a character format the engine reads, using bf', true);
-					charPath = 'game/characters/bf/bf';
+					Console.log('[Character] WARNING: "$curCharacter" is not a character format the engine reads, using infinite', true);
+					charPath = 'game/characters/infinite/infinite';
 					characterData = modding.vslice.VSliceCharacters.readCharacter(Paths.getPath(charPath, JSON));
 				}
 
