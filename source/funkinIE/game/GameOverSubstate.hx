@@ -132,7 +132,7 @@ class GameOverSubstate extends states.substates.MusicBeatSubstate {
 			new flixel.util.FlxTimer().start(0.7, function(_) {
 				FlxG.camera.fade(flixel.util.FlxColor.BLACK, 2, false, function() {
 					close();
-					var checkpoint = PlayState.instance.lastCheckpointBefore(core.rhythm.RhythmCore.songPosition);
+					var checkpoint = PlayState.instance.lastCheckpointBefore(RhythmCore.songPosition);
 					PlayState.startTime = checkpoint;
 					MusicBeatState.switchState(() -> funkinIE.transitions.loading.LoadingState.forSong(songFolder, curDifficulty));
 				});

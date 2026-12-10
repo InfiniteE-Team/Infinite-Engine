@@ -84,6 +84,9 @@ class ConfigMain extends flixel.FlxState {
 		cursor = new CursorConfig();
 		cursor.loadCursor();
 
+		FlxG.plugins.drawOnTop = true;
+		FlxG.plugins.addPlugin(new core.ui.InfoHelpDebug());
+
 		FlxG.plugins.addPlugin(new modding.HotReloadStates());
 
 		if (mainState != null) {

@@ -74,7 +74,7 @@ class Countdown extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<
 			sprite.screenCenter();
 			add(sprite);
 
-			activeTween = FlxTween.tween(sprite, {alpha: 0}, core.rhythm.RhythmCore.crochet / 1000, {
+			activeTween = FlxTween.tween(sprite, {alpha: 0}, RhythmCore.crochet / 1000, {
 				ease: flixel.tweens.FlxEase.cubeInOut,
 				onComplete: function(twn:FlxTween) {
 					activeTween = null;
@@ -87,7 +87,7 @@ class Countdown extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<
 			timer.cancel();
 			timer = null;
 		}
-		timer = new FlxTimer().start(core.rhythm.RhythmCore.crochet / 1000, function(_) onCountdown());
+		timer = new FlxTimer().start(RhythmCore.crochet / 1000, function(_) onCountdown());
 	}
 
 	public function pause() {

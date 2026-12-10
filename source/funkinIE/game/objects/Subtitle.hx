@@ -8,7 +8,7 @@ import flixel.util.FlxTimer;
 class Subtitle extends flixel.group.FlxSpriteGroup {
 	public var bg:FlxSprite;
 	public var subs:FlxText;
-    public var hideTimer:FlxTimer;
+	public var hideTimer:FlxTimer;
 
 	public function new() {
 		super();
@@ -27,9 +27,16 @@ class Subtitle extends flixel.group.FlxSpriteGroup {
 
 		subs.screenCenter(X);
 		add(subs);
+
+		visible = false;
 	}
 
 	public function say(text:String, time:Float) {
+		if (hideTimer != null) {
+			hideTimer.cancel();
+			hideTimer = null;
+		}
+
 		if (text == "") {
 			this.visible = false;
 			return;
@@ -38,17 +45,19 @@ class Subtitle extends flixel.group.FlxSpriteGroup {
 
 		subs.text = text;
 
+		subs.y = FlxG.height - subs.height - 100;
+
 		bg.setGraphicSize(Std.int(subs.width + 20), Std.int(subs.height + 10));
 		bg.updateHitbox();
 
 		bg.x = subs.x - 10;
 		bg.y = subs.y - 5;
 
-        if (time > 0) {
-            hideTimer = new FlxTimer().start(time, function(tmr:FlxTimer) {
-                this.visible = false;
-                subs.text = "";
-            });
-        }
+		if (time > 0) {
+			hideTimer = new FlxTimer().start(time, function(tmr:FlxTimer) {
+				this.visible = false;
+				subs.text = "";
+			});
+		}
 	}
 }

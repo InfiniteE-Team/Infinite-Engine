@@ -17,15 +17,11 @@ class RhythmCore {
 		stepInMs = crochet * 0.25;
 	}
 
-	public static function changeSignaturesBPM() {}
-
-	public static function getBeatTimeInMs(beat:Float):Float {
+	public static function getBeatTimeInMs(beat:Float):Float
 		return beat * RhythmCore.crochet;
-	}
 
-	public static function getStepTimeInMs(step:Float):Float {
+	public static function getStepTimeInMs(step:Float):Float
 		return step * RhythmCore.stepInMs;
-	}
 
 	public static function pause(gameAudio:core.audio.GameAudio):Void {
 		FlxG.sound.pause();

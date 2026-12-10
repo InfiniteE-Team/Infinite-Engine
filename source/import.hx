@@ -10,6 +10,8 @@ import core.schema.data.Point;
 import core.util.InfiniteUtil;
 import core.schema.data.FormatJson;
 import core.config.SaveData;
+// conductor
+import core.rhythm.RhythmCore;
 // input
 import core.input.Controls;
 #if FORCE_TOUCH

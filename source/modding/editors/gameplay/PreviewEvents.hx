@@ -27,6 +27,12 @@ class PreviewEvents {
 
 	public var lastError:String = '';
 
+	public var subtitle:funkinIE.game.objects.Subtitle = null;
+
+	var subText:String = '';
+	var subEnd:Float = 0;
+	var subShown:String = null;
+
 	public function new(onCharChanged:Character->Void) {
 		this.onCharChanged = onCharChanged;
 	}
@@ -103,6 +109,9 @@ class PreviewEvents {
 
 		lastEvent = '';
 		lastEventChar = '-';
+		subText = '';
+		subEnd = 0;
+		subShown = null;
 
 		if (camCtrl != null) {
 			var initChar = charOf(opponentId());
@@ -121,6 +130,18 @@ class PreviewEvents {
 				lastEvent = events[index].name;
 			index++;
 		}
+
+		refreshSubtitle(pos);
+	}
+
+	function refreshSubtitle(pos:Float):Void {
+		if (subtitle == null)
+			return;
+		var line:String = (subText != '' && (subEnd <= 0 || pos < subEnd)) ? subText : '';
+		if (line == subShown)
+			return;
+		subShown = line;
+		subtitle.say(line, 0);
 	}
 
 	public function advance(pos:Float):Void {
@@ -128,6 +149,7 @@ class PreviewEvents {
 			fire(events[index], false);
 			index++;
 		}
+		refreshSubtitle(pos);
 	}
 
 	function stepsToSeconds(steps:Float):Float {
@@ -218,6 +240,11 @@ class PreviewEvents {
 					if (!Math.isNaN(v) && v > 0)
 						bpm = v;
 
+				case 'Subtitle':
+					subText = arg(e, 'text') ?? '';
+					var secs:Float = Std.parseFloat(Std.string(arg(e, 'seconds') ?? 0));
+					subEnd = (!Math.isNaN(secs) && secs > 0) ? e.time + secs * 1000 : 0;
+
 				case 'Play Anim':
 					if (!silent) {
 						var id:String = arg(e, 'char');
@@ -277,6 +304,7 @@ class PreviewEvents {
 	public function destroy():Void {
 		camCtrl?.destroy();
 		camCtrl = null;
+		subtitle = null;
 		cam = null;
 		chars = null;
 		onCharChanged = null;

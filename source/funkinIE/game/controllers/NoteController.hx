@@ -752,7 +752,7 @@ class NoteController {
 			/*
 				if (_isTrail)
 					cast(sustain, NoteSustainTrail).rebuildMesh(sustain.x, sustain.y, scaledH, downscroll,
-						songTime, sm, funkinIE.game.PlayState.instance?.modchartSystem, lk, core.rhythm.RhythmCore.crochet); */
+						songTime, sm, funkinIE.game.PlayState.instance?.modchartSystem, lk, RhythmCore.crochet); */
 			#if HSCRIPT_ALLOWED
 			if (scriptNC.hasScripts)
 				scriptNC.call("onSustainMovement", [sustain, songTime]);

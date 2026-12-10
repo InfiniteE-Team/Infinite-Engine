@@ -1821,7 +1821,7 @@ class CharacterEditor extends MusicBeatState {
 		// fixed update for music time tracking in icon preview
 		var musicTime = FlxG.sound.music != null ? FlxG.sound.music.time : 0.0;
 		if (musicTime < lastMusicTime - 500)
-			rhythmTracker.reset();
+			tracker.reset();
 		lastMusicTime = musicTime;
 
 		infoOffsetsandFramerate();

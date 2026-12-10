@@ -9,7 +9,7 @@ class MasterAudio {
 			return;
 
 		currentTrackPath = path;
-		core.rhythm.RhythmCore.changeBPM(bpm);
+		RhythmCore.changeBPM(bpm);
 
 		if (FlxG.sound.music != null) {
 			FlxG.sound.music.stop();

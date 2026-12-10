@@ -2,7 +2,6 @@ package funkinIE.game.objects.sprites.notes;
 
 import core.schema.data.extensions.SpriteData.ObjectData;
 import core.graphics.sprites.FunkinSprite;
-import core.rhythm.RhythmCore;
 import funkinIE.game.controllers.NoteController;
 import core.graphics.shaders.hardcode.RGBShader;
 import core.schema.data.game.objects.NoteSkinData;

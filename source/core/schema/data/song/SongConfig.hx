@@ -1,7 +1,5 @@
 package core.schema.data.song;
 
-import core.rhythm.RhythmCore;
-
 class SongConfig {
 	public var songData:SongData;
 

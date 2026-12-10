@@ -2,7 +2,6 @@ package modding.editors;
 
 import core.graphics.Camera;
 import flixel.util.FlxColor;
-import core.rhythm.RhythmCore;
 import core.audio.GameAudio;
 import core.schema.data.song.SongConfig;
 import core.schema.data.song.SongData.NoteDataUtil;
@@ -122,6 +121,8 @@ class GameplayEditor extends MusicBeatState {
 	var camEditor:Camera;
 	var camHud:Camera;
 	var camGameplay:Camera;
+	var camSubtitles:Camera;
+	var previewSubtitle:funkinIE.game.objects.Subtitle;
 
 	var director:PreviewEvents = null;
 	var previewLabel:flixel.text.FlxText;
@@ -277,9 +278,6 @@ class GameplayEditor extends MusicBeatState {
 		previousLogInScreen = SaveData.data.logInScreen;
 		SaveData.data.logInScreen = false;
 		Console.updateVisibility();
-
-		if (infoHelp != null)
-			infoHelp.visible = false;
 
 		if (core.ui.FPSCounter.instance != null)
 			core.ui.FPSCounter.instance.visible = false;
@@ -444,12 +442,11 @@ class GameplayEditor extends MusicBeatState {
 				songLength = gameAudio.inst.length;
 				buildGrid(songLength);
 			};
-		} else {
+		} else
 			Console.log('Error loading the audio');
-		}
 
 		RhythmCore.reset(SONG.bpmSong);
-		rhythmTracker.reset();
+		tracker.reset();
 
 		songLength = songLengthMs();
 		syncBpmMap(true);
@@ -860,7 +857,7 @@ class GameplayEditor extends MusicBeatState {
 			return;
 		bpmMapKey = key;
 		bpmMap = new core.rhythm.BpmMap(bpm, events);
-		rhythmTracker.map = bpmMap;
+		tracker.map = bpmMap;
 
 		if (gridChunks == null)
 			return;
@@ -1476,6 +1473,12 @@ class GameplayEditor extends MusicBeatState {
 		camGameplay.bgColor = 0xFF000000;
 		FlxG.cameras.add(camGameplay, false);
 
+		camSubtitles = new Camera(viewX, viewY, viewW, viewH);
+		camSubtitles.bgColor.alpha = 0;
+		camSubtitles.zoom = Math.min(viewW / FlxG.width, viewH / FlxG.height);
+		camSubtitles.scroll.set(FlxG.width * 0.5 - viewW * 0.5, FlxG.height * 0.5 - viewH * 0.5);
+		FlxG.cameras.add(camSubtitles, false);
+
 		FlxG.cameras.remove(camHud, false);
 		FlxG.cameras.add(camHud, false);
 
@@ -1494,6 +1497,12 @@ class GameplayEditor extends MusicBeatState {
 
 			c.dance();
 		});
+
+		previewSubtitle = new funkinIE.game.objects.Subtitle();
+		previewSubtitle.scrollFactor.set(1, 1);
+		previewSubtitle.cameras = [camSubtitles];
+		add(previewSubtitle);
+		director.subtitle = previewSubtitle;
 
 		for (part in EditorWidgets.frame(viewX, viewY, viewW, viewH, 2, EditorWidgets.CARD_BORDER, camHud))
 			add(part);
@@ -1971,6 +1980,9 @@ class GameplayEditor extends MusicBeatState {
 		Console.updateVisibility();
 		if (core.ui.FPSCounter.instance != null)
 			core.ui.FPSCounter.instance.updateVisibility();
+
+		core.system.Memory.clearGlobalCache();
+
 		super.destroy();
 	}
 
@@ -1997,7 +2009,7 @@ class GameplayEditor extends MusicBeatState {
 		}
 
 		if (RhythmCore.songPosition < lastPosition - 1) {
-			rhythmTracker.reset();
+			tracker.reset();
 			seekNotes();
 		}
 		lastPosition = RhythmCore.songPosition;
@@ -2056,7 +2068,7 @@ class GameplayEditor extends MusicBeatState {
 
 			if (hasAudio)
 				gameAudio.setTime(RhythmCore.songPosition);
-			rhythmTracker.reset();
+			tracker.reset();
 		}
 
 		if (isPlaying && totalMs > 0 && RhythmCore.songPosition >= totalMs) {
@@ -2110,7 +2122,7 @@ class GameplayEditor extends MusicBeatState {
 		isPlaying = !isPlaying;
 		if (isPlaying) {
 			seekNotes();
-			rhythmTracker.reset();
+			tracker.reset();
 			if (hasAudio) {
 				gameAudio.setTime(RhythmCore.songPosition);
 				gameAudio.playAll();
@@ -2681,7 +2693,7 @@ class GameplayEditor extends MusicBeatState {
 		SONG.songData.meta.bpm = bpm;
 		SONG.bpmSong = bpm;
 		RhythmCore.changeBPM(bpm);
-		rhythmTracker.reset();
+		tracker.reset();
 
 		songLength = songLengthMs();
 		syncBpmMap(true);

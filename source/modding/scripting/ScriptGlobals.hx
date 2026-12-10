@@ -128,7 +128,7 @@ class ScriptGlobals {
 		set("Stage", funkinIE.game.objects.sprites.Stage);
 		set("Paths", core.assets.Paths);
 		set("FunkinSprite", core.graphics.sprites.FunkinSprite);
-		set("RhythmCore", core.rhythm.RhythmCore);
+		set("RhythmCore", RhythmCore);
 		set("FPSCounter", core.ui.FPSCounter);
 		set("ScriptHandler", modding.scripting.ScriptHandler);
 		set("Controls", Controls);

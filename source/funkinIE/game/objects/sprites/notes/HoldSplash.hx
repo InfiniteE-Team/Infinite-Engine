@@ -2,7 +2,6 @@ package funkinIE.game.objects.sprites.notes;
 
 import core.schema.data.game.objects.NoteSkinData;
 import core.graphics.sprites.FunkinSprite;
-import core.rhythm.RhythmCore;
 import core.graphics.shaders.hardcode.RGBShader;
 
 class HoldSplash extends FunkinSprite {

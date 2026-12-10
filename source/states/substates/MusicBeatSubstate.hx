@@ -1,20 +1,18 @@
 package states.substates;
 
 import core.schema.data.JsonWatcher;
-import core.ui.InfoHelpDebug;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end
 import funkinIE.game.controllers.InputController;
+import core.rhythm.RhythmTracker;
 
 class MusicBeatSubstate extends Substate {
-	var t:core.rhythm.RhythmTracker;
+	var tracker:core.rhythm.RhythmTracker;
 
 	#if HSCRIPT_ALLOWED
 	var script:ScriptHandler;
 	#end
-
-	var infoHelp:InfoHelpDebug;
 
 	override function create():Void {
 		#if HSCRIPT_ALLOWED
@@ -23,12 +21,7 @@ class MusicBeatSubstate extends Substate {
 		#end
 		super.create();
 
-		t = new core.rhythm.RhythmTracker();
-
-		if (core.ConfigMain.globalData.developerMode) {
-			infoHelp = new InfoHelpDebug(FlxG.width - 300, 0, 0);
-			add(infoHelp);
-		}
+		tracker = new core.rhythm.RhythmTracker();
 
 		#if HSCRIPT_ALLOWED
 		script.call("onCreate", []);
@@ -55,16 +48,10 @@ class MusicBeatSubstate extends Substate {
 
 		super.update(elapsed);
 
-		if (core.ConfigMain.globalData.developerMode) {
-			#if HSCRIPT_ALLOWED
-			script.hotReload();
-			#end
+		tracker.check(stepHit, beatHit);
 
-			if (FlxG.keys.justPressed.F4)
-				infoHelp.openUI();
-		}
-
-		t.check(stepHit, beatHit);
+		if (core.ui.InfoHelpDebug.instance != null)
+			core.ui.InfoHelpDebug.instance.tracker = tracker;
 
 		#if HSCRIPT_ALLOWED
 		script.call("onUpdate", [elapsed]);
@@ -90,9 +77,8 @@ class MusicBeatSubstate extends Substate {
 		script.destroy();
 		script = null;
 		#end
-		infoHelp = null;
 
-		t.reset();
+		tracker.reset();
 
 		super.destroy();
 	}

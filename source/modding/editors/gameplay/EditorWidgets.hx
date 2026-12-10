@@ -88,6 +88,7 @@ class TextPrompt {
 
 	public var text:String = '';
 	public var label:String = '';
+	public var maxLength:Int = 50;
 
 	var onDone:String->Void = null;
 	var onCancel:Void->Void = null;
@@ -98,9 +99,10 @@ class TextPrompt {
 
 	public function new() {}
 
-	public function open(label:String, initial:String, onDone:String->Void, ?onCancel:Void->Void):Void {
+	public function open(label:String, initial:String, onDone:String->Void, ?onCancel:Void->Void, ?maxLength:Int):Void {
 		close(false);
 
+		this.maxLength = maxLength ?? 40;
 		this.label = label;
 		this.text = initial ?? '';
 		this.onDone = onDone;
@@ -152,7 +154,7 @@ class TextPrompt {
 			default:
 				if (e.ctrlKey || e.commandKey)
 					return;
-				if (e.charCode >= 32 && e.charCode != 127 && text.length < 40)
+				if (e.charCode >= 32 && e.charCode != 127 && text.length < maxLength)
 					text += String.fromCharCode(e.charCode);
 		}
 	}

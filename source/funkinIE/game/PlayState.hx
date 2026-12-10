@@ -12,7 +12,6 @@ import funkinIE.game.controllers.HUDController;
 import funkinIE.game.objects.sprites.Stage;
 // songs
 import core.rhythm.DiffsUtils;
-import core.rhythm.RhythmCore;
 import core.audio.GameAudio;
 import core.schema.data.song.SongConfig;
 import funkinIE.game.controllers.events.EventManager;
@@ -183,7 +182,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		super.create();
 
 		RhythmCore.reset(SONG.bpmSong);
-		rhythmTracker.reset();
+		tracker.reset();
 
 		buildStrumsAndNotes();
 
@@ -362,7 +361,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 				events.updateEvents(0);
 			if (startTime > 0) {
 				events.applyEventsBefore(startTime);
-				rhythmTracker.setLastStep(Math.floor(startTime / RhythmCore.stepInMs) - 1);
+				tracker.setLastStep(Math.floor(startTime / RhythmCore.stepInMs) - 1);
 			}
 		}
 	}
@@ -430,7 +429,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 		var crochet:Float = (60 / SONG.bpmSong) * 1000;
 		RhythmCore.songPosition = startTime > 0 ? startTime : -crochet * 4;
-		rhythmTracker.syncTo();
+		tracker.syncTo();
 		if (modding.vslice.VSlice.isActive()) {
 			// same as above, the camera events need the characters in place -JloorDev
 			for (data in SONG.chars)
@@ -718,7 +717,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		}
 
 		RhythmCore.reset(SONG.bpmSong);
-		rhythmTracker.reset(); // reset steps and beats
+		tracker.reset(); // reset steps and beats
 
 		if (playStateConfig != null)
 			playStateConfig.reset();

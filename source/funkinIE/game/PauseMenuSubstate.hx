@@ -6,8 +6,9 @@ import flixel.util.FlxColor;
 import flixel.sound.FlxSound;
 import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
+import states.substates.BlurSubstate;
 
-class PauseMenuSubstate extends states.substates.BlurSubstate {
+class PauseMenuSubstate extends BlurSubstate {
 	var bg:FlxSprite;
 
 	var text:FlxText;
@@ -188,7 +189,7 @@ class PauseMenuSubstate extends states.substates.BlurSubstate {
 						close();
 					case "Restart Song":
 						resumeFunction();
-						var checkpoint = funkinIE.game.PlayState.instance.lastCheckpointBefore(core.rhythm.RhythmCore.songPosition);
+						var checkpoint = funkinIE.game.PlayState.instance.lastCheckpointBefore(RhythmCore.songPosition);
 						if (funkinIE.game.PlayState.instance != null) {
 							funkinIE.game.PlayState.startTime = checkpoint;
 							funkinIE.game.PlayState.instance.rewindSong();

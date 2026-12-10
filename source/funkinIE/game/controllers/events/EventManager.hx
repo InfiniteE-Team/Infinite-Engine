@@ -15,6 +15,7 @@ typedef EventField = {
 	var ?min:Float;
 	var ?max:Float;
 	var ?def:Dynamic;
+	var ?maxLen:Int;
 }
 
 typedef EventSchema = {
@@ -152,7 +153,26 @@ class EventManager {
 				}
 			]
 		},
-		{name: 'Checkpoint', fields: [{key: 'label', kind: 'text', def: 'Checkpoint'}]}
+		{name: 'Checkpoint', fields: [{key: 'label', kind: 'text', def: 'Checkpoint'}]},
+		{
+			name: 'Subtitle',
+			fields: [
+				{
+					key: 'text',
+					kind: 'text',
+					def: '',
+					maxLen: 200
+				},
+				{
+					key: 'seconds',
+					kind: 'float',
+					step: 0.5,
+					min: 0,
+					max: 60,
+					def: 3
+				}
+			]
+		}
 	];
 
 	public static function easeByName(name:String):Null<flixel.tweens.FlxEase.EaseFunction> {
@@ -315,7 +335,7 @@ class EventManager {
 				var steps:Float = event.arguments.duration ?? 4.0;
 				PlayState.instance.cameraController.existsCamEvents = true;
 				PlayState.instance.cameraController.focusOn(char, event.arguments.x ?? 0.0, event.arguments.y ?? 0.0,
-					steps * core.rhythm.RhythmCore.stepInMs / 1000, easeName == 'CLASSIC' ? null : easeByName(easeName), easeName == 'INSTANT');
+					steps * RhythmCore.stepInMs / 1000, easeName == 'CLASSIC' ? null : easeByName(easeName), easeName == 'INSTANT');
 			case 'Center Camera':
 				var charId1:String = event.arguments.char1;
 				var charId2:String = event.arguments.char2;
@@ -339,15 +359,15 @@ class EventManager {
 						PlayState.instance.noteController.targetScrollSpeed = newSpeed;
 					else {
 						var steps:Float = event.arguments.duration;
-						PlayState.instance.noteController.tweenScrollSpeed(newSpeed, steps * core.rhythm.RhythmCore.stepInMs / 1000,
+						PlayState.instance.noteController.tweenScrollSpeed(newSpeed, steps * RhythmCore.stepInMs / 1000,
 							easeByName(event.arguments.ease));
 					}
 				}
 			case 'Change BPM':
 				var newBPM:Float = event.arguments.bpm;
 				if (!Math.isNaN(newBPM) && newBPM > 0) {
-					PlayState.instance?.rhythmTracker?.onBpmChange();
-					core.rhythm.RhythmCore.changeBPM(newBPM);
+					PlayState.instance?.tracker?.onBpmChange();
+					RhythmCore.changeBPM(newBPM);
 				}
 			case 'Play Anim':
 				var charId = event.arguments.char;
@@ -368,7 +388,7 @@ class EventManager {
 				if (event.arguments.mode != 'direct')
 					zoom *= cam.stageZoom;
 				var steps:Float = event.arguments.duration ?? 4.0;
-				cam.zoomTo(zoom, steps * core.rhythm.RhythmCore.stepInMs / 1000, easeByName(event.arguments.ease));
+				cam.zoomTo(zoom, steps * RhythmCore.stepInMs / 1000, easeByName(event.arguments.ease));
 			case 'Change Note Skin':
 				var charId:String = event.arguments.char;
 				var skin:String = event.arguments.skin;
@@ -382,6 +402,10 @@ class EventManager {
 				var cam = PlayState.instance.cameraController;
 				cam.bopEvery = Std.int(event.arguments.rate ?? 4);
 				cam.bopIntensity = event.arguments.intensity ?? 1.0;
+			case 'Subtitle':
+				var line:String = event.arguments.text ?? '';
+				var secs:Float = event.arguments.seconds ?? 0.0;
+				PlayState.instance.subtitleManager?.say(line, secs);
 		}
 		modding.vslice.VSliceHooks.songEvent(event);
 		#if HSCRIPT_ALLOWED
@@ -402,8 +426,8 @@ class EventManager {
 				case 'Change BPM':
 					var newBPM:Float = event.arguments.bpm;
 					if (!Math.isNaN(newBPM) && newBPM > 0) {
-						PlayState.instance?.rhythmTracker?.onBpmChange();
-						core.rhythm.RhythmCore.changeBPM(newBPM);
+						PlayState.instance?.tracker?.onBpmChange();
+						RhythmCore.changeBPM(newBPM);
 					}
 				case 'Change Scroll Speed':
 					var newSpeed:Float = Std.parseFloat(Std.string(event.arguments.speed));

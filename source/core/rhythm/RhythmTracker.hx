@@ -15,8 +15,8 @@ class RhythmTracker {
 
 	inline function get_step():Int {
 		if (map != null)
-			return Math.floor(map.stepAt(core.rhythm.RhythmCore.songPosition) + 0.0001);
-		return stepOffset + Math.floor((core.rhythm.RhythmCore.songPosition - timeAtBpmChange) / core.rhythm.RhythmCore.stepInMs);
+			return Math.floor(map.stepAt(RhythmCore.songPosition) + 0.0001);
+		return stepOffset + Math.floor((RhythmCore.songPosition - timeAtBpmChange) / RhythmCore.stepInMs);
 	}
 
 	inline function get_beat():Int
@@ -26,7 +26,7 @@ class RhythmTracker {
 
 	public function onBpmChange():Void {
 		stepOffset = step;
-		timeAtBpmChange = core.rhythm.RhythmCore.songPosition;
+		timeAtBpmChange = RhythmCore.songPosition;
 	}
 
 	public function check(onStep:Int->Void, onBeat:Float->Void):Void {

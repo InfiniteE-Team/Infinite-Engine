@@ -6,7 +6,6 @@ import flixel.tweens.FlxEase;
 import funkinIE.game.controllers.NoteController;
 import funkinIE.game.objects.sprites.notes.StrumNote;
 import funkinIE.game.modchart.BaseModifier.ModResult;
-import core.rhythm.RhythmCore;
 
 typedef PreparedMod = {
 	tag:String,

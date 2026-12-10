@@ -161,7 +161,7 @@ class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funk
 			sprite.velocity.x = FlxG.random.float(-5, 5);
 		}
 
-		var delay = core.rhythm.RhythmCore.crochet * (isRating ? 0.001 : 0.002);
+		var delay = RhythmCore.crochet * (isRating ? 0.001 : 0.002);
 
 		FlxTween.tween(sprite, {alpha: 0}, 0.2, {
 			onComplete: function(tween:FlxTween) {

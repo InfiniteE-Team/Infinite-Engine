@@ -210,7 +210,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 
 		if ((isSing || isMiss) && !isSpecial) {
 			singCountTime += elapsed;
-			if (singCountTime >= singTime * (core.rhythm.RhythmCore.crochet / 1000.0)) {
+			if (singCountTime >= singTime * (RhythmCore.crochet / 1000.0)) {
 				isSing = false;
 				isMiss = false;
 				singCountTime = 0;

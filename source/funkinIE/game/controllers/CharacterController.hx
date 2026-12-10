@@ -241,7 +241,7 @@ class CharacterController extends FunkinSpriteRegistry {
 	function processBotplayLane(char:Character, strums:Array<funkinIE.game.objects.sprites.notes.StrumNote>, i:Int, nc:NoteController, cfg:PlayStateConfig):Void {
 		var note = nc.getHittableNote(char.id, i, true);
 		if (note != null) {
-			var diff = note.strumTime - core.rhythm.RhythmCore.songPosition;
+			var diff = note.strumTime - RhythmCore.songPosition;
 			if (diff <= 0) {
 				strums[i].startConfirm();
 				note.wasGoodHit = true;

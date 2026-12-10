@@ -32,7 +32,7 @@ class InputController {
 
 	public function beginFrame():Void {
 		frameStartMs = lime.system.System.getTimer();
-		frameStartSongPos = core.rhythm.RhythmCore.songPosition;
+		frameStartSongPos = RhythmCore.songPosition;
 	}
 
 	inline function songPosAt(eventMs:Float):Float {
@@ -106,7 +106,7 @@ class InputController {
 	}
 
 	function onHeld(i:Int, strum:StrumNote, nc:NoteController):InputType {
-		var songPos = core.rhythm.RhythmCore.songPosition;
+		var songPos = RhythmCore.songPosition;
 		var heldSustain:NoteSustain = null;
 		for (sustain in nc.sustains.members) {
 			if (!isSustainOnStrum(sustain, strum))

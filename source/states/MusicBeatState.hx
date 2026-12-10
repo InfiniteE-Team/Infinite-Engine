@@ -1,25 +1,23 @@
 package states;
 
 import core.schema.data.JsonWatcher;
-import core.ui.InfoHelpDebug;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end
+import core.rhythm.RhythmTracker;
 
 class MusicBeatState extends State {
 	public static var nextStickerPack:String = null;
 	public static var skipNextTransIn:Bool = false;
 	public static var skipNextTransOut:Bool = false;
 
-	public var rhythmTracker:core.rhythm.RhythmTracker;
+	public var tracker:RhythmTracker;
 
 	#if HSCRIPT_ALLOWED
 	public var scriptClassName:String = null;
 
 	var script:ScriptHandler;
 	#end
-
-	var infoHelp:InfoHelpDebug;
 
 	override function create():Void {
 		super.create();
@@ -34,13 +32,8 @@ class MusicBeatState extends State {
 			initScript();
 		#end
 
-		if (rhythmTracker == null)
-			rhythmTracker = new core.rhythm.RhythmTracker();
-
-		if (core.ConfigMain.globalData != null && core.ConfigMain.globalData.developerMode && infoHelp == null) {
-			infoHelp = new InfoHelpDebug(FlxG.width - 300, 0, 0);
-			add(infoHelp);
-		}
+		if (tracker == null)
+			tracker = new RhythmTracker();
 
 		var isGlobalSkip = core.ConfigMain.globalData != null && core.ConfigMain.globalData.skipTrans == true;
 		var skipIn = skipNextTransIn || isGlobalSkip;
@@ -78,15 +71,13 @@ class MusicBeatState extends State {
 
 		super.update(elapsed);
 
-		if (core.ConfigMain.globalData != null && core.ConfigMain.globalData.developerMode) {
-			if (FlxG.keys.justPressed.F4)
-				infoHelp.openUI();
-		}
-
 		if (!(Std.isOfType(FlxG.state, funkinIE.game.PlayState)) && FlxG.sound.music != null && FlxG.sound.music.playing)
-			core.rhythm.RhythmCore.songPosition = FlxG.sound.music.time;
+			RhythmCore.songPosition = FlxG.sound.music.time;
 
-		rhythmTracker.check(stepHit, beatHit);
+		tracker.check(stepHit, beatHit);
+
+		if (core.ui.InfoHelpDebug.instance != null)
+			core.ui.InfoHelpDebug.instance.tracker = tracker;
 
 		#if HSCRIPT_ALLOWED
 		if (script != null)
@@ -139,9 +130,6 @@ class MusicBeatState extends State {
 			script.call("onStepHit", [step]);
 		}
 		#end
-
-		if (core.ConfigMain.globalData != null && core.ConfigMain.globalData.developerMode)
-			infoHelp.text = 'Beats: ${Std.int(step / 4)} - Steps: $step';
 	}
 
 	public function beatHit(beat:Float):Void {
@@ -163,8 +151,7 @@ class MusicBeatState extends State {
 			script = null;
 		}
 		#end
-		infoHelp = null;
-		rhythmTracker.reset();
+		tracker.reset();
 		super.destroy();
 	}
 }
