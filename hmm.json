@@ -66,6 +66,7 @@
         {
             "name": "funkin.vis",
             "type": "git",
+            "ref": "b6717304eb154f7b1201ca56b789c01b6a43439f",
             "url": "https://github.com/FunkinCrew/funkVis"
         },
         {

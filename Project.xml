@@ -95,10 +95,11 @@
 
 	<haxedef name="no_dce" if="release" />
 
+	<haxedef name='no-deprecation-warnings'/>
+	<haxedef name="message.reporting" value="pretty"/>
+	
 	<!-- Compiler Flags -->
-	<haxeflag name="--macro" value="include('foxlite')" />
-	<haxeflag name="--macro" value="include('modding.scripting.interfaces')" />
-	<haxeflag name="--macro" value="include('funkin', true, ['funkin.vis'])" />
+	<haxeflag name="--macro" value="core.macro.ImportsMacro.init()" />
 	<!--<haxeflag
 	name="-macro" value="exclude('hxvlc')" if="release" /> -->
 
