@@ -9,9 +9,8 @@ class MainMenuState extends ScriptState {
 
 	var acceptOption:Bool = false;
 
-	public function new() {
+	public function new()
 		super();
-	}
 
 	override public function create() {
 		super.create();
@@ -138,7 +137,7 @@ class MainMenuState extends ScriptState {
 
 			item.animation.play(i == curSelected ? 'selected' : 'idle');
 
-			item.x = (FlxG.width - item.width) / 2; // center
+			item.x = (FlxG.width - item.width) / 2;
 
 			item.centerOffsets();
 		}

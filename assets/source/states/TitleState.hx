@@ -8,15 +8,15 @@ class TitleState extends ScriptState {
 	var titleText:FunkinSprite;
 	var acceptOption:Bool = false;
 
-	public function new() {
+	public function new()
 		super();
-	}
 
 	override public function create() {
 		super.create();
 
 		if (SaveData.data.flashingLights)
 			FlxG.camera.flash(FlxColor.WHITE, 2);
+		
 		MasterAudio.playMenu(Paths.getPath('menus/freakyMenu/freakyMenu', 'music'), 0.6, 102);
 		RhythmCore.changeBPM(102);
 
@@ -71,33 +71,12 @@ class TitleState extends ScriptState {
 	override public function beatHit(beat:Float) {
 		super.beatHit(beat);
 
-		if (logo != null && beat % 2 == 0) {
+		if (logo != null && beat % 2 == 0)
 			logo.animation.play('bumpin', true);
-		}
 
 		danceLeft = !danceLeft;
 
-		if (gfDance != null && beat % 2 == 0) {
+		if (gfDance != null && beat % 2 == 0)
 			gfDance.animation.play(danceLeft ? 'danceLeft' : 'danceRight', true);
-		}
-	}
-
-	override public function stepHit(step:Int) {
-		super.stepHit(step);
-	}
-
-	override public function destroy() {
-		if (logo != null)
-			logo.destroy();
-		if (gfDance != null)
-			gfDance.destroy();
-		if (titleText != null)
-			titleText.destroy();
-
-		logo = null;
-		gfDance = null;
-		titleText = null;
-
-		super.destroy();
 	}
 }

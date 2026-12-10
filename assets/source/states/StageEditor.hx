@@ -6,9 +6,8 @@ class StageEditor extends ScriptState {
 	var camEditor:Camera;
 	var camHud:Camera;
 
-	public function new() {
+	public function new()
 		super();
-	}
 
 	override public function create() {
 		super.create();
