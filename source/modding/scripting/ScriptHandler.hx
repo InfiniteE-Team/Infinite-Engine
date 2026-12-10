@@ -10,9 +10,6 @@ class ScriptHandler {
 	static var folderCache:Map<String, Array<String>> = new Map();
 
 	var scripts:Array<Script> = [];
-	#if LUA_ALLOWED
-	var luaScripts:Array<modding.scripting.lua.LuaScript> = [];
-	#end
 
 	var paths:Array<String> = [];
 	var modifiedTimes:Array<Float> = [];
@@ -40,7 +37,7 @@ class ScriptHandler {
 	];
 
 	inline function get_hasScripts():Bool
-		return scripts.length > 0 #if LUA_ALLOWED || luaScripts.length > 0 #end;
+		return scripts.length > 0;
 
 	public function new(superInstance:Dynamic) {
 		this.superInstance = superInstance;
@@ -50,54 +47,40 @@ class ScriptHandler {
 		extraVars.set(name, value);
 		for (script in scripts)
 			script.variables.set(name, value);
-		#if LUA_ALLOWED
-		for (script in luaScripts)
-			script.expose(name, value);
-		#end
-	}
-
-	public function load(path:String):Void {
-		if (path == null || !sys.FileSystem.exists(path))
-			return;
-
-		#if LUA_ALLOWED
-		if (haxe.io.Path.extension(path) == 'lua') {
-			var script = new modding.scripting.lua.LuaScript(path, superInstance);
-			luaScripts.push(script);
-			for (name => value in extraVars)
-				script.expose(name, value);
-			return;
-		}
-		#end
-		pendingPaths.push(path);
-		Console.log('[ScriptHandler] find: $path');
 	}
 
 	public function loadFolder(folder:String):Void {
-		var baseDir = '${core.assets.Library.baseFolder}/$folder';
-		var modDir:String = null;
-
-		if (modding.mods.ModsRegistry.onMod && modding.mods.ModsRegistry.currentMod != null && modding.mods.ModsRegistry.currentMod != '')
-			modDir = '${core.assets.Library.modsFolder}/${modding.mods.ModsRegistry.currentMod}/$folder';
+		var dir = core.assets.Library.findLib(folder);
+		if (dir == null)
+			return;
 
 		var files:Map<String, String> = new Map();
-
-		var basePaths = getOrScanFolder(baseDir);
-		for (path in basePaths) {
-			var file = haxe.io.Path.withoutDirectory(path);
-			files.set(file, path);
-		}
-
-		if (modDir != null) {
-			var modPaths = getOrScanFolder(modDir);
-			for (path in modPaths) {
-				var file = haxe.io.Path.withoutDirectory(path);
-				files.set(file, path);
-			}
-		}
+		for (path in getOrScanFolder(dir))
+			files.set(haxe.io.Path.withoutDirectory(path), path);
 
 		for (_ => path in files)
 			load(path);
+	}
+
+	static function getOrScanFolder(dir:String):Array<String> {
+		if (folderCache.exists(dir))
+			return folderCache.get(dir);
+
+		var result:Array<String> = [];
+		for (file in sys.FileSystem.readDirectory(dir)) {
+			var ext = haxe.io.Path.extension(file);
+			if (ext == 'hx' || ext == 'hxc')
+				result.push('$dir/$file');
+		}
+		folderCache.set(dir, result);
+		return result;
+	}
+
+	public function load(path:String) {
+		if (path == null)
+			return;
+		pendingPaths.push(path);
+		Console.log('[ScriptHandler] find: $path');
 	}
 
 	public function findSongScript():Null<funkinIE.game.Song> {
@@ -126,36 +109,9 @@ class ScriptHandler {
 		return null;
 	}
 
-	static function getOrScanFolder(dir:String):Array<String> {
-		if (folderCache.exists(dir))
-			return folderCache.get(dir);
-
-		var result:Array<String> = [];
-		if (sys.FileSystem.exists(dir) && sys.FileSystem.isDirectory(dir)) {
-			for (file in sys.FileSystem.readDirectory(dir)) {
-				var ext = haxe.io.Path.extension(file);
-				if (ext == 'hx' || #if LUA_ALLOWED ext == 'lua' || #end ext == 'hxc')
-					result.push('$dir/$file');
-			}
-		}
-		folderCache.set(dir, result);
-		return result;
-	}
-
 	public static function clearModuleRegistry():Void {
 		moduleRegistry.clear();
 		folderCache.clear();
-	}
-
-	public function loadTypedef(name:String):Void {
-		var td = modding.scripting.types.ScriptedTypeDef.loadTypedef(name);
-		if (td != null) {
-			for (script in scripts) {
-				td.init(null, script.interp);
-				var valueToSet = td.structural ? td : td.alias;
-				script.variables.set(name, valueToSet);
-			}
-		}
 	}
 
 	public static function loadModuleFile(filePath:String, ?knownPath:String):Null<Module> {
@@ -239,10 +195,6 @@ class ScriptHandler {
 			var fns = hookFns(alias);
 			for (fn in fns)
 				result = safeCall(fn.script, fn.fun, args);
-			#if LUA_ALLOWED
-			for (script in luaScripts)
-				result = script.call(alias, args);
-			#end
 		}
 
 		return result;
@@ -258,11 +210,6 @@ class ScriptHandler {
 			for (fn in hookFns(alias))
 				if (safeCall(fn.script, fn.fun, args) == true)
 					return true;
-			#if LUA_ALLOWED
-			for (script in luaScripts)
-				if (script.callCancellable(alias, args))
-					return true;
-			#end
 		}
 
 		return false;
@@ -290,16 +237,6 @@ class ScriptHandler {
 			if (filtered.length != fns.length)
 				callCache.set(key, filtered);
 		}
-	}
-
-	public function exposeStatics(cls:Class<Dynamic>):Void {
-		for (field in Type.getClassFields(cls))
-			setVar(field, Reflect.getProperty(cls, field));
-	}
-
-	function setVar(name:String, value:Dynamic):Void {
-		for (script in scripts)
-			script.variables.set(name, value);
 	}
 
 	public function hotReload():Void {
@@ -335,7 +272,6 @@ class ScriptHandler {
 			var line = d != null ? '${d.line}' : '?';
 			Console.log('[$scriptName:$line] Script error: ${e.message}');
 		};
-
 		setupScript(script);
 		script.start();
 		return script;
@@ -414,11 +350,6 @@ class ScriptHandler {
 		callCache = null;
 		extraVars = null;
 		superInstance = null;
-		#if LUA_ALLOWED
-		for (script in luaScripts)
-			script.destroy();
-		luaScripts = null;
-		#end
 		pendingPaths = null;
 	}
 }

@@ -35,7 +35,6 @@ class MusicBeatSubstate extends Substate {
 
 		script = new ScriptHandler(this);
 		script.load(Paths.getPath(className, 'substates'));
-		script.exposeStatics(theclass);
 		script.executeAll();
 	}
 	#end

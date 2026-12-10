@@ -50,7 +50,6 @@
 
 	<haxelib name="hxvlc" if="VIDEO_ALLOWED" />
 	<haxelib name="hxdiscord_rpc" if="DISCORD_ALLOWED" />
-	<haxelib name="hxluajit" if="LUA_ALLOWED" />
 	<haxelib name="sl-windows-api" if="windows" />
 
 	<haxelib name="funkin.vis" />

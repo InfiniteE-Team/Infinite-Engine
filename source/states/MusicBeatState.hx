@@ -53,12 +53,9 @@ class MusicBeatState extends State {
 
 	#if HSCRIPT_ALLOWED
 	function initScript() {
-		var theclass = Type.getClass(this);
-		var className = Type.getClassName(theclass).split('.').pop();
-
+		var className = Type.getClassName(Type.getClass(this)).split('.').pop();
 		script = new ScriptHandler(this);
 		script.load(Paths.getPath(className, 'states'));
-		script.exposeStatics(theclass);
 		script.executeAll();
 	}
 	#end

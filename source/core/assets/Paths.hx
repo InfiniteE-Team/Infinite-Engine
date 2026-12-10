@@ -55,12 +55,11 @@ class Paths {
 		}
 	}
 
-	public static function exists(fileName:String):Bool {
+	public static function exists(fileName:String):Bool
 		return FileSystem.exists(getPath(fileName, DEFAULT));
-	}
 
 	public static function resolveScript(fileName:String):String {
-		var extensions = ['.hx', #if LUA_ALLOWED '.lua', #end '.hxc'];
+		var extensions = ['.hx', '.hxc'];
 		var roots = [Library.baseFolder];
 		if (modding.mods.ModsRegistry.onMod && modding.mods.ModsRegistry.currentMod != null && modding.mods.ModsRegistry.currentMod != '')
 			roots.unshift('${Library.modsFolder}/${modding.mods.ModsRegistry.currentMod}');

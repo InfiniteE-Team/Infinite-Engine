@@ -2,12 +2,10 @@ package funkinIE.game.objects;
 
 import flixel.sound.FlxSound;
 import lime.utils.Int16Array;
-
 import core.audio.Analyzer;
 import core.schema.enums.VisualizerType;
 import core.schema.interfaces.VisualizerAudioInfo;
 import core.schema.enums.Orientation;
-
 import flixel.util.FlxColor;
 import flixel.math.FlxMath;
 import flixel.math.FlxPoint;
@@ -15,281 +13,257 @@ import flixel.FlxSprite;
 
 using flixel.util.FlxSpriteUtil;
 
-using Lambda;
+class SpectogramSprite extends flixel.group.FlxSpriteGroup {
+	var sampleRate:Int;
 
-class SpectogramSprite extends flixel.group.FlxSpriteGroup
-{
-  var sampleRate:Int;
+	var lengthOfShit:Int = 500;
 
-  var lengthOfShit:Int = 500;
+	public var visType:VisualizerType = UPDATED;
 
-  public var visType:VisualizerType = UPDATED;
+	public var col:Int = FlxColor.WHITE;
+	public var size:Float = FlxG.height;
 
-  public var col:Int = FlxColor.WHITE;
-  public var size:Float = FlxG.height;
+	public var orientation:Orientation;
 
-  public var orientation:Orientation;
+	public var vis:Analyzer;
 
-  public var vis:Analyzer;
+	public function new(daSound:FlxSound, ?size:Float, ?col:FlxColor = FlxColor.WHITE, ?orientation:Orientation, ?amnt:Int = 500) {
+		super();
 
-  public function new(daSound:FlxSound, ?size:Float, ?col:FlxColor = FlxColor.WHITE, ?orientation:Orientation, ?amnt:Int = 500)
-  {
-    super();
+		vis = new Analyzer(daSound);
+		this.col = col;
+		this.size = size ?? FlxG.width;
+		this.orientation = orientation ?? HORIZONTAL;
+		lengthOfShit = amnt;
 
-    vis = new Analyzer(daSound);
-    this.col = col;
-    this.size = size ?? FlxG.width;
-    this.orientation = orientation ?? HORIZONTAL;
-    lengthOfShit = amnt;
+		regenLineShit();
+	}
 
-    regenLineShit();
-  }
+	public function regenLineShit():Void {
+		for (i in 0...lengthOfShit) {
+			final position = {
+				x: i / lengthOfShit * size,
+				y: 100
+			}
 
-  public function regenLineShit():Void
-  {
-    for (i in 0...lengthOfShit)
-    {
-      final position = {
-        x: i / lengthOfShit * size,
-        y: 100
-      }
+			var lineShit:FlxSprite = new FlxSprite(orientation == HORIZONTAL ? position.x : position.y,
+				orientation == HORIZONTAL ? position.y : position.x).makeGraphic(1, 1, col);
+			lineShit.active = false;
+			lineShit.ID = i;
+			add(lineShit);
+		}
+	}
 
-      var lineShit:FlxSprite = new FlxSprite(orientation == HORIZONTAL ? position.x : position.y, orientation == HORIZONTAL ? position.y : position.x).makeGraphic(1, 1, col);
-      lineShit.active = false;
-      lineShit.ID = i;
-      add(lineShit);
-    }
-  }
+	var setBuffer:Bool = false;
 
-  var setBuffer:Bool = false;
+	public var audioData:Int16Array;
 
-  public var audioData:Int16Array;
+	var numSamples:Int = 0;
 
-  var numSamples:Int = 0;
+	public var wavOptimiz:Int = 10;
 
-  public var wavOptimiz:Int = 10;
+	override function update(elapsed:Float) {
+		switch (visType) {
+			case UPDATED:
+				updateVisulizer();
 
-  override function update(elapsed:Float)
-  {
-    switch (visType)
-    {
-      case UPDATED:
-        updateVisulizer();
+			case FREQUENCIES:
+				updateFFT();
+			default:
+		}
 
-      case FREQUENCIES:
-        updateFFT();
-      default:
-    }
+		forEach(spr -> {
+			spr.visible = spr.ID % wavOptimiz == 0;
+		});
 
-    forEach(spr ->
-    {
-      spr.visible = spr.ID % wavOptimiz == 0;
-    });
+		// if visType is static, call updateVisulizer() manually whenever you want to update it!
 
-    // if visType is static, call updateVisulizer() manually whenever you want to update it!
+		super.update(elapsed);
+	}
 
-    super.update(elapsed);
-  }
+	/**
+	 * @param start is the start in milliseconds?
+	 */
+	public function generateSection(start:Float = 0, seconds:Float = 1):Void {
+		checkAndSetBuffer();
 
-  /**
-   * @param start is the start in milliseconds?
-   */
-  public function generateSection(start:Float = 0, seconds:Float = 1):Void
-  {
-    checkAndSetBuffer();
-
-    if (setBuffer)
-    {
-      var samplesToGen:Int = Std.int(sampleRate * seconds);
-      var startingSample:Int = Std.int(FlxMath.remapToRange(start, 0, vis.snd.length, 0, numSamples));
+		if (setBuffer) {
+			var samplesToGen:Int = Std.int(sampleRate * seconds);
+			var startingSample:Int = Std.int(FlxMath.remapToRange(start, 0, vis.snd.length, 0, numSamples));
 
-      var prevLine:FlxPoint = new FlxPoint();
+			var prevLine:FlxPoint = new FlxPoint();
 
-      for (i in 0...group.members.length)
-      {
-        var sampleApprox:Int = Std.int(FlxMath.remapToRange(i, 0, group.members.length, startingSample, startingSample + samplesToGen));
-        var curAud:VisualizerAudioInfo = Analyzer.getCurAud(audioData, sampleApprox);
+			for (i in 0...group.members.length) {
+				var sampleApprox:Int = Std.int(FlxMath.remapToRange(i, 0, group.members.length, startingSample, startingSample + samplesToGen));
+				var curAud:VisualizerAudioInfo = Analyzer.getCurAud(audioData, sampleApprox);
 
-        var swagheight:Int = 200;
+				var swagheight:Int = 200;
 
-        group.members[i].x = prevLine.x;
-        group.members[i].y = prevLine.y;
+				group.members[i].x = prevLine.x;
+				group.members[i].y = prevLine.y;
 
-        final position = {
-          x: (i / group.members.length * size) + y,
-          y: (curAud.balanced * swagheight / 2 + swagheight / 2) + x
-        };
+				final position = {
+					x: (i / group.members.length * size) + y,
+					y: (curAud.balanced * swagheight / 2 + swagheight / 2) + x
+				};
 
-        prevLine.x = orientation == HORIZONTAL ? position.x : position.y;
-        prevLine.y = orientation == HORIZONTAL ? position.y : position.x;
+				prevLine.x = orientation == HORIZONTAL ? position.x : position.y;
+				prevLine.y = orientation == HORIZONTAL ? position.y : position.x;
 
-        var line = FlxPoint.get(prevLine.x - group.members[i].x, prevLine.y - group.members[i].y);
+				var line = FlxPoint.get(prevLine.x - group.members[i].x, prevLine.y - group.members[i].y);
 
-        group.members[i].setGraphicSize(Std.int(Math.max(line.length, 1)), Std.int(1));
-        group.members[i].angle = line.degrees;
-      }
+				group.members[i].setGraphicSize(Std.int(Math.max(line.length, 1)), Std.int(1));
+				group.members[i].angle = line.degrees;
+			}
 
-      wavOptimiz = 1;
-    }
-  }
+			wavOptimiz = 1;
+		}
+	}
 
-  public function checkAndSetBuffer()
-  {
-    vis.checkAndSetBuffer();
+	public function checkAndSetBuffer() {
+		vis.checkAndSetBuffer();
 
-    if (vis.setBuffer)
-    {
-      audioData = vis.audioData;
-      sampleRate = vis.sampleRate;
-      setBuffer = vis.setBuffer;
-      numSamples = Std.int(audioData.length / 2);
-    }
-  }
+		if (vis.setBuffer) {
+			audioData = vis.audioData;
+			sampleRate = vis.sampleRate;
+			setBuffer = vis.setBuffer;
+			numSamples = Std.int(audioData.length / 2);
+		}
+	}
 
-  var doAnim:Bool = false;
-  var frameCounter:Int = 0;
-
-  public function updateFFT()
-  {
-    if (vis.snd != null)
-    {
-      var remappedShit:Int = 0;
-
-      checkAndSetBuffer();
-
-      if (!doAnim)
-      {
-        frameCounter++;
+	var doAnim:Bool = false;
+	var frameCounter:Int = 0;
 
-        if (frameCounter >= 0)
-        {
-          frameCounter = 0;
-          doAnim = true;
-        }
-      }
+	public function updateFFT() {
+		if (vis.snd != null) {
+			var remappedShit:Int = 0;
 
-      if (setBuffer && doAnim)
-      {
-        doAnim = false;
+			checkAndSetBuffer();
 
-        if (vis.snd.playing) remappedShit = Std.int(FlxMath.remapToRange(vis.snd.time, 0, vis.snd.length, 0, numSamples));
-        else
-          remappedShit = Std.int(FlxMath.remapToRange(FlxG.sound.music.time, 0, vis.snd.length, 0, numSamples));
+			if (!doAnim) {
+				frameCounter++;
 
-        var fftSamples:Array<Float> = [];
-        var i = remappedShit;
+				if (frameCounter >= 0) {
+					frameCounter = 0;
+					doAnim = true;
+				}
+			}
 
-        for (sample in remappedShit...remappedShit + (Std.int((44100 * (1 / 144)))))
-        {
-          var curAud:VisualizerAudioInfo = Analyzer.getCurAud(audioData, i);
-          i += 2;
+			if (setBuffer && doAnim) {
+				doAnim = false;
 
-          fftSamples.push(curAud.balanced);
-        }
+				if (vis.snd.playing)
+					remappedShit = Std.int(FlxMath.remapToRange(vis.snd.time, 0, vis.snd.length, 0, numSamples));
+				else
+					remappedShit = Std.int(FlxMath.remapToRange(FlxG.sound.music.time, 0, vis.snd.length, 0, numSamples));
 
-        var freqShit = vis.funnyFFT(fftSamples);
-        var prevLine:FlxPoint = new FlxPoint();
-        var swagheight:Int = 200;
+				var fftSamples:Array<Float> = [];
+				var i = remappedShit;
 
-        for (i in 0...group.members.length)
-        {
-          // needs to be exponential growth / scaling
-          // still need to optimize the FFT to run better, gets only samples needed?
-          // not every frequency is built the same!
-          // 20hz to 40z is a LOT of subtle low ends, but somethin like 20,000hz to 20,020hz, the difference is NOT the same!
+				for (sample in remappedShit...remappedShit + (Std.int((44100 * (1 / 144))))) {
+					var curAud:VisualizerAudioInfo = Analyzer.getCurAud(audioData, i);
+					i += 2;
 
-          var powedShit:Float = FlxMath.remapToRange(i, 0, group.members.length, 0, 4);
+					fftSamples.push(curAud.balanced);
+				}
 
-          // a value between 10hz and 100Khz
-          var hzPicker:Float = Math.pow(10, powedShit);
+				var freqShit = vis.funnyFFT(fftSamples);
+				var prevLine:FlxPoint = new FlxPoint();
+				var swagheight:Int = 200;
 
-          var remappedFreq:Int = Std.int(FlxMath.remapToRange(hzPicker, 0, 10000, 0, freqShit[0].length - 1));
+				for (i in 0...group.members.length) {
+					// needs to be exponential growth / scaling
+					// still need to optimize the FFT to run better, gets only samples needed?
+					// not every frequency is built the same!
+					// 20hz to 40z is a LOT of subtle low ends, but somethin like 20,000hz to 20,020hz, the difference is NOT the same!
 
-          group.members[i].x = prevLine.x;
-          group.members[i].y = prevLine.y;
+					var powedShit:Float = FlxMath.remapToRange(i, 0, group.members.length, 0, 4);
 
-          var freqPower:Float = 0;
+					// a value between 10hz and 100Khz
+					var hzPicker:Float = Math.pow(10, powedShit);
 
-          for (pow in 0...freqShit.length)
-            freqPower += freqShit[pow][remappedFreq];
+					var remappedFreq:Int = Std.int(FlxMath.remapToRange(hzPicker, 0, 10000, 0, freqShit[0].length - 1));
 
-          freqPower /= freqShit.length;
-          var freqIDK:Float = FlxMath.remapToRange(freqPower, 0, 0.000005, 0, 50);
+					group.members[i].x = prevLine.x;
+					group.members[i].y = prevLine.y;
 
-          final position = {
-            x: (i / group.members.length * size) + y,
-            y: (freqIDK * swagheight / 2 + swagheight / 2) + x
-          }
+					var freqPower:Float = 0;
 
-          prevLine.x = orientation == HORIZONTAL ? position.x : position.y;
-          prevLine.y = orientation == HORIZONTAL ? position.y : position.x;
+					for (pow in 0...freqShit.length)
+						freqPower += freqShit[pow][remappedFreq];
 
-          var line = FlxPoint.get(prevLine.x - group.members[i].x, prevLine.y - group.members[i].y);
+					freqPower /= freqShit.length;
+					var freqIDK:Float = FlxMath.remapToRange(freqPower, 0, 0.000005, 0, 50);
 
-          // dont draw a line until i figure out a nicer way to view da spikes and shit idk lol!
-        }
-      }
-    }
-  }
+					final position = {
+						x: (i / group.members.length * size) + y,
+						y: (freqIDK * swagheight / 2 + swagheight / 2) + x
+					}
 
-  var curTime:Float = 0;
+					prevLine.x = orientation == HORIZONTAL ? position.x : position.y;
+					prevLine.y = orientation == HORIZONTAL ? position.y : position.x;
 
-  public function updateVisulizer():Void
-  {
-    if (vis.snd != null)
-    {
-      var remappedShit:Int = 0;
+					var line = FlxPoint.get(prevLine.x - group.members[i].x, prevLine.y - group.members[i].y);
 
-      checkAndSetBuffer();
+					// dont draw a line until i figure out a nicer way to view da spikes and shit idk lol!
+				}
+			}
+		}
+	}
 
-      if (setBuffer)
-      {
-        if (vis.snd.playing) remappedShit = Std.int(FlxMath.remapToRange(vis.snd.time, 0, vis.snd.length, 0, numSamples));
-        else
-        {
-          if (curTime == FlxG.sound.music.time)
-          {
-            wavOptimiz = 3;
-            return; // already did shit, so finishes function early
-          }
+	var curTime:Float = 0;
 
-          curTime = FlxG.sound.music.time;
+	public function updateVisulizer():Void {
+		if (vis.snd != null) {
+			var remappedShit:Int = 0;
 
-          remappedShit = Std.int(FlxMath.remapToRange(FlxG.sound.music.time, 0, vis.snd.length, 0, numSamples));
-        }
+			checkAndSetBuffer();
 
-        wavOptimiz = 8;
+			if (setBuffer) {
+				if (vis.snd.playing)
+					remappedShit = Std.int(FlxMath.remapToRange(vis.snd.time, 0, vis.snd.length, 0, numSamples));
+				else {
+					if (curTime == FlxG.sound.music.time) {
+						wavOptimiz = 3;
+						return; // already did shit, so finishes function early
+					}
 
-        var i = remappedShit;
-        var prevLine:FlxPoint = new FlxPoint();
+					curTime = FlxG.sound.music.time;
 
-        var swagheight:Int = 200;
+					remappedShit = Std.int(FlxMath.remapToRange(FlxG.sound.music.time, 0, vis.snd.length, 0, numSamples));
+				}
 
-        for (sample in remappedShit...remappedShit + lengthOfShit)
-        {
-          var curAud:VisualizerAudioInfo = Analyzer.getCurAud(audioData, i);
+				wavOptimiz = 8;
 
-          i += 2;
+				var i = remappedShit;
+				var prevLine:FlxPoint = new FlxPoint();
 
-          var remappedSample:Float = FlxMath.remapToRange(sample, remappedShit, remappedShit + lengthOfShit, 0, lengthOfShit - 1);
+				var swagheight:Int = 200;
 
-          group.members[Std.int(remappedSample)].x = prevLine.x;
-          group.members[Std.int(remappedSample)].y = prevLine.y;
+				for (sample in remappedShit...remappedShit + lengthOfShit) {
+					var curAud:VisualizerAudioInfo = Analyzer.getCurAud(audioData, i);
 
-          final position = {
-            x: (Std.int(remappedSample) / lengthOfShit * size) + y,
-            y: (curAud.balanced * swagheight / 2 + swagheight / 2) + x
-          };
+					i += 2;
 
-          prevLine.x = orientation == HORIZONTAL ? position.x : position.y;
-          prevLine.y = orientation == HORIZONTAL ? position.y : position.x;
+					var remappedSample:Float = FlxMath.remapToRange(sample, remappedShit, remappedShit + lengthOfShit, 0, lengthOfShit - 1);
 
-          var line = FlxPoint.get(prevLine.x - group.members[Std.int(remappedSample)].x, prevLine.y - group.members[Std.int(remappedSample)].y);
+					group.members[Std.int(remappedSample)].x = prevLine.x;
+					group.members[Std.int(remappedSample)].y = prevLine.y;
 
-          group.members[Std.int(remappedSample)].setGraphicSize(Std.int(Math.max(line.length, 1)), Std.int(1));
-          group.members[Std.int(remappedSample)].angle = line.degrees;
-        }
-      }
-    }
-  }
+					final position = {
+						x: (Std.int(remappedSample) / lengthOfShit * size) + y,
+						y: (curAud.balanced * swagheight / 2 + swagheight / 2) + x
+					};
+
+					prevLine.x = orientation == HORIZONTAL ? position.x : position.y;
+					prevLine.y = orientation == HORIZONTAL ? position.y : position.x;
+
+					var line = FlxPoint.get(prevLine.x - group.members[Std.int(remappedSample)].x, prevLine.y - group.members[Std.int(remappedSample)].y);
+
+					group.members[Std.int(remappedSample)].setGraphicSize(Std.int(Math.max(line.length, 1)), Std.int(1));
+					group.members[Std.int(remappedSample)].angle = line.degrees;
+				}
+			}
+		}
+	}
 }

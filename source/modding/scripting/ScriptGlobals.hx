@@ -91,24 +91,6 @@ class ScriptGlobals {
 		#end
 	}
 
-	#if LUA_ALLOWED
-	public static function initLua():Void {
-		if (modding.scripting.lua.LuaScript.globalClasses != null)
-			return;
-
-		var map:Map<String, Dynamic> = new Map<String, Dynamic>();
-		registerValues((k, v) -> map.set(k, v));
-
-		#if windows
-		map.set('WindowsAPI', winapi.WindowsAPI);
-		map.set('WindowsGDI', winapi.gdi.WindowsGDI);
-		map.set('WindowsGDIThread', winapi.gdi.WindowsGDIThread);
-		#end
-
-		modding.scripting.lua.LuaScript.globalClasses = map;
-	}
-	#end
-
 	static function registerValues(set:String->Dynamic->Void):Void {
 		// Flixel
 		set("FlxG", flixel.FlxG);
