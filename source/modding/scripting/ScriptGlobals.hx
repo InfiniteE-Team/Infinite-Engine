@@ -137,7 +137,6 @@ class ScriptGlobals {
 		#end
 		set("MusicBeatState", states.MusicBeatState);
 		set("StoryMenuState", funkinIE.menus.StoryMenuState);
-		set("AudioAnalyzer", core.audio.AudioAnalyzer);
 		// Json
 		set("Json", haxe.Json);
 		set("FormatJson", FormatJson);

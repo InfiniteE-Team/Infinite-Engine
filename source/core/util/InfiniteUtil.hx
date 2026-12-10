@@ -3,6 +3,9 @@ package core.util;
 import flixel.tweens.FlxEase;
 
 class InfiniteUtil {
+	public static function logBase(base:Float, value:Float):Float
+    	return Math.log(value) / Math.log(base);
+
 	// fix BOM, invisible caracter - JloorDev
 	public static function readText(path:String):String {
 		if (!sys.FileSystem.exists(path))
