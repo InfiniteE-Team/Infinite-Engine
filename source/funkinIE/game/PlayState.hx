@@ -805,8 +805,14 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 		if (!paused && !isInCutscene && !vsliceCountdownHeld) {
 			RhythmCore.songPosition += elapsed * 1000;
+
 			if (!isInCountdown && gameAudio != null && gameAudio.inst != null && gameAudio.inst.playing)
-				RhythmCore.songPosition = gameAudio.inst.time;
+			{
+        		final window:Float = 20;
+
+				if (Math.abs(gameAudio.inst.time - RhythmCore.songPosition) >= window)
+					RhythmCore.songPosition = gameAudio.inst.time;
+			}
 		}
 
 		if (gameAudio != null && chars != null && SONG != null)

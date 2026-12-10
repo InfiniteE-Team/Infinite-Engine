@@ -4,14 +4,6 @@ class Substate extends flixel.FlxSubState {
 	var lastVolume:Float = 1.0;
 	var volumeTween:flixel.tweens.FlxTween;
 
-	public function new() {
-		super();
-	}
-
-	override public function create() {
-		super.create();
-	}
-
 	override public function onFocusLost():Void {
 		super.onFocusLost();
 		if (volumeTween != null)
