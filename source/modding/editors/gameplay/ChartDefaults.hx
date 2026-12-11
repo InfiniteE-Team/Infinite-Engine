@@ -145,11 +145,11 @@ class ChartDefaults {
 			fixes.push('$orphans notes belong to a character that is not in the chart. They are hidden in the editor but kept.');
 
 		var stage:String = data.meta.stage ?? FALLBACK_STAGE;
-		if (!Paths.exists('game/stages/$stage/$stage.json'))
+		if (!Paths.exists(Library.findLib('game/stages/$stage/$stage.json')))
 			fixes.push('Stage "$stage" not found: the preview uses "$FALLBACK_STAGE". Press Tab to pick another one.');
 
 		for (c in chars) {
-			if (!Paths.exists('game/characters/${c.name}/${c.name}.json'))
+			if (!Paths.exists(Library.findLib('game/characters/${c.name}/${c.name}.json')))
 				fixes.push('Character "${c.name}" not found: the preview shows "$FALLBACK_CHAR" instead. Press Tab to pick another one.');
 		}
 
@@ -187,24 +187,14 @@ class ChartDefaults {
 		return names;
 	}
 
-	public static function newChartPath(songFolder:String, diff:String):String {
-		return '${songRoot()}/game/songs/$songFolder/charts/$diff.json';
-	}
+	public static function newChartPath(songFolder:String, diff:String):String
+		return Library.findLib('game/songs/$songFolder/charts/$diff.json');
 
-	public static function newMetaPath(songFolder:String):String {
-		return '${songRoot()}/game/songs/$songFolder/meta.json';
-	}
+	public static function newMetaPath(songFolder:String):String
+		return Library.findLib('game/songs/$songFolder/meta.json');
 
-	public static function newEventsPath(songFolder:String):String {
-		return '${songRoot()}/game/songs/$songFolder/events.json';
-	}
-
-	static function songRoot():String {
-		var root:String = Library.baseFolder;
-		if (ModsRegistry.onMod && ModsRegistry.currentMod != null && ModsRegistry.currentMod != '')
-			root = '${Library.modsFolder}/${ModsRegistry.currentMod}';
-		return root;
-	}
+	public static function newEventsPath(songFolder:String):String
+		return Library.findLib('game/songs/$songFolder/events.json');
 
 	public static function makeDirs(path:String):Void {
 		if (path == '' || Paths.exists(path))

@@ -1,5 +1,6 @@
 package modding.editors;
 
+import core.assets.Library;
 import core.graphics.Camera;
 import flixel.util.FlxColor;
 import core.audio.GameAudio;
@@ -620,7 +621,7 @@ class GameplayEditor extends MusicBeatState {
 
 	function chartOnDisk():Bool {
 		for (ext in ['json', 'osu']) {
-			var path = core.assets.Library.findLib('game/songs/$songDir/charts/$chartDiff.$ext');
+			var path = Library.findLib('game/songs/$songDir/charts/$chartDiff.$ext');
 			if (path != null && Paths.exists(path))
 				return true;
 		}
@@ -1528,7 +1529,7 @@ class GameplayEditor extends MusicBeatState {
 
 		try {
 			var stageName:String = SONG.stage;
-			if (stageName == null || !Paths.exists('game/stages/$stageName/$stageName.json'))
+			if (stageName == null || !Paths.exists(Library.findLib('game/stages/$stageName/$stageName.json')))
 				stageName = ChartDefaults.FALLBACK_STAGE;
 
 			stage = new funkinIE.game.objects.sprites.Stage(stageName);
@@ -1856,8 +1857,7 @@ class GameplayEditor extends MusicBeatState {
 				var onMod = modding.mods.ModsRegistry.onMod && modding.mods.ModsRegistry.currentMod != '';
 				var songDst = onMod ? 'mods/${modding.mods.ModsRegistry.currentMod}/game/songs/$folderName' : 'assets/game/songs/$folderName';
 
-				var existsInEngine = Paths.exists(songDst)
-					|| core.assets.Library.findLib('game/songs/$folderName/meta.json') != null;
+				var existsInEngine = Paths.exists(songDst) || Library.findLib('game/songs/$folderName/meta.json') != null;
 
 				if (!existsInEngine) {
 					var audioSrc = '$path/audio';
@@ -1907,15 +1907,15 @@ class GameplayEditor extends MusicBeatState {
 			return;
 		}
 
-		var folderPath:String = 'game/songs/$songDir/charts';
+		final folderPath:String = 'game/songs/$songDir/charts';
 
-		var osuPath = core.assets.Library.findLib('$folderPath/$chartDiff.osu');
+		final osuPath = Library.findLib('$folderPath/$chartDiff.osu');
 		if (osuPath != null && Paths.exists(osuPath)) {
 			setStatus('This chart is an .osu file. Saving to .osu is not supported yet.', 0xFFFF5555);
 			return;
 		}
 
-		var path = core.assets.Library.findLib('$folderPath/$chartDiff.json');
+		var path = Library.findLib('$folderPath/$chartDiff.json');
 		var created:Bool = path == null || !Paths.exists(path);
 		if (created)
 			path = ChartDefaults.newChartPath(songDir, chartDiff);
@@ -1933,13 +1933,13 @@ class GameplayEditor extends MusicBeatState {
 			Reflect.setField(chartCopy, 'gameplay', gameplayCopy);
 			Reflect.deleteField(chartCopy, 'meta');
 
-			var metaPath = core.assets.Library.findLib('game/songs/$songDir/meta.json');
+			var metaPath = Library.findLib('game/songs/$songDir/meta.json');
 			if (metaPath == null || !Paths.exists(metaPath)) {
 				metaPath = ChartDefaults.newMetaPath(songDir);
 				ChartDefaults.makeDirs(haxe.io.Path.directory(metaPath));
 			}
 
-			var eventsPath = core.assets.Library.findLib('game/songs/$songDir/events.json');
+			var eventsPath = Library.findLib('game/songs/$songDir/events.json');
 			if (eventsPath == null || !Paths.exists(eventsPath)) {
 				eventsPath = ChartDefaults.newEventsPath(songDir);
 				ChartDefaults.makeDirs(haxe.io.Path.directory(eventsPath));

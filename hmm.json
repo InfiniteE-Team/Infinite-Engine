@@ -28,6 +28,11 @@
             "url": "https://github.com/MaybeMaru/flixel-animate"
         },
         {
+            "name": "flxsoundfilters",
+            "type": "git",
+            "url": "https://github.com/TheZoroForce240/FlxSoundFilters"
+        },
+        {
             "name": "hxscript",
             "type": "haxelib",
             "version": "2.0.6"
@@ -40,7 +45,7 @@
         {
             "name": "libhxcpp",
             "type": "haxelib",
-			"version": "6.0.4"
+            "version": "6.0.4"
         },
         {
             "name": "hxvlc",

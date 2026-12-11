@@ -5,6 +5,11 @@
 	<app title="Friday Night Funkin': Infinite Engine" file="InfiniteEngine" main="core.Main"
 		version="0.1.0" company="infiniteTeam" package="com.infiniteTeam.infiniteEngine" />
 
+	<!-- Window Settings -->
+	<window width="1280" height="720" fps="1000" background="#000000" hardware="true" vsync="false" />
+	<window if="desktop" orientation="landscape" fullscreen="false" resizable="true" />
+	<window if="mobile" orientation="landscape" fullscreen="true" width="0" height="0" />
+
 	<!-- Defines -->
 
 	<set name="SWF_VERSION" value="11.8" />
@@ -24,17 +29,12 @@
 	<!-- Template Settings -->
 	<template path="assets/alsoft.ini" />
 
-	<!-- Window Settings -->
-
-	<window width="1280" height="720" fps="1000" background="#000000" hardware="true" vsync="false" />
-	<window if="desktop" orientation="landscape" fullscreen="false" resizable="true" />
-	<window if="mobile" orientation="landscape" fullscreen="true" width="0" height="0" />
-
 	<!-- Path Settings -->
 
 	<set name="BUILD_DIR" value="export" />
 	<source path="source" />
 	<source path="source/modding/vslice/api" />
+
 	<assets path="assets" />
 
 	<!-- Libraries -->
@@ -42,6 +42,8 @@
 	<haxelib name="flixel" />
 	<haxelib name="flixel-addons" />
 	<haxelib name="flixel-animate" />
+	<haxelib name="flxsoundfilters" />
+
 	<haxelib name="openfl" />
 
 	<haxelib name="hxscript" if="HSCRIPT_ALLOWED" />
@@ -94,15 +96,14 @@
 
 	<haxedef name="no_dce" if="release" />
 
-	<haxedef name='no-deprecation-warnings'/>
-	<haxedef name="message.reporting" value="pretty"/>
-	
+	<haxedef name='no-deprecation-warnings' />
+	<haxedef name="message.reporting" value="pretty" />
+
 	<!-- Compiler Flags -->
 	<haxeflag name="--macro" value="core.macro.ImportsMacro.init()" />
-	<!--<haxeflag
-	name="-macro" value="exclude('hxvlc')" if="release" /> -->
 
 	<!-- Android -->
+
 	<config:android>
 		<gradle-properties org.gradle.jvmargs="-Xmx2048m -XX:MaxMetaspaceSize=512m" />
 	</config:android>
@@ -117,7 +118,6 @@
 
 	<config:android permission="android.permission.INTERNET" />
 	<config:android permission="android.permission.ACCESS_NETWORK_STATE" />
-
 
 	<icon path="assets/icon.png" />
 </project>

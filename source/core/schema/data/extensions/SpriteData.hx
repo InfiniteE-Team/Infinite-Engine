@@ -11,8 +11,6 @@ typedef ObjectData = {
 	var ?keepHitboxOffset:Bool;
 	var ?position:Array<Float>;
 
-	var ?renderType:core.schema.enums.RenderType;
-
 	var ?scale:Array<Float>;
 	var ?alpha:Float;
 	var ?visible:Bool;
@@ -56,8 +54,6 @@ typedef AnimData = {
 	var name:String;
 
 	var ?filePath:EitherType<String, Array<String>>;
-
-	var ?renderType:core.schema.enums.RenderType;
 
 	var ?shaderColor:Array<{r:Array<String>, g:Array<String>, b:Array<String>}>;
 
