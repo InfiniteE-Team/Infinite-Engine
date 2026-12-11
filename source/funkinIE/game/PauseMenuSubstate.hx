@@ -150,11 +150,6 @@ class PauseMenuSubstate extends BlurSubstate {
 	}
 
 	override public function update(elapsed:Float) {
-		#if HSCRIPT_ALLOWED
-		if (script.hasScripts)
-			script.call("onUpdate", [elapsed]);
-		#end
-
 		if (Controls.BACK) {
 			if (modeDifficultyChanging) {
 				modeDifficultyChanging = false;

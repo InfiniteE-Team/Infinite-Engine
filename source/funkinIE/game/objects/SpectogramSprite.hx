@@ -2,7 +2,7 @@ package funkinIE.game.objects;
 
 import flixel.sound.FlxSound;
 import lime.utils.Int16Array;
-import core.audio.Analyzer;
+import core.audio.visualizer.Analyzer;
 import core.schema.enums.VisualizerType;
 import core.schema.interfaces.VisualizerAudioInfo;
 import core.schema.enums.Orientation;

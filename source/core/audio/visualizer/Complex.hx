@@ -1,4 +1,4 @@
-package core.audio;
+package core.audio.visualizer;
 
 /**
 	Complex number representation.

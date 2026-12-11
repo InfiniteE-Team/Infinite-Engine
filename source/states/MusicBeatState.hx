@@ -5,6 +5,8 @@ import core.schema.data.JsonWatcher;
 import modding.scripting.ScriptHandler;
 #end
 import core.rhythm.RhythmTracker;
+import funkinIE.transitions.Transition;
+import core.ui.InfoHelpDebug;
 
 class MusicBeatState extends State {
 	public static var nextStickerPack:String = null;
@@ -47,7 +49,7 @@ class MusicBeatState extends State {
 			return;
 		}
 		if (!skipNextTransIn && !isGlobalSkip)
-			openSubState(new funkinIE.transitions.Transition(true, 0.2));
+			openSubState(new Transition(true, 0.2));
 		skipNextTransIn = false;
 	}
 
@@ -73,8 +75,8 @@ class MusicBeatState extends State {
 
 		tracker.check(stepHit, beatHit);
 
-		if (core.ui.InfoHelpDebug.instance != null)
-			core.ui.InfoHelpDebug.instance.tracker = tracker;
+		if (InfoHelpDebug.instance != null)
+			InfoHelpDebug.instance.tracker = tracker;
 
 		#if HSCRIPT_ALLOWED
 		if (script != null)
@@ -110,13 +112,10 @@ class MusicBeatState extends State {
 			return;
 		}
 
-		if (FlxG.state != null) {
-			FlxG.state.openSubState(new funkinIE.transitions.Transition(false, 0.2, function() {
-				FlxG.switchState(() -> built);
-			}));
-		} else {
+		if (FlxG.state != null)
+			FlxG.state.openSubState(new Transition(false, 0.2, function() FlxG.switchState(() -> built)));
+		else
 			FlxG.switchState(state);
-		}
 	}
 
 	public function stepHit(step:Int) {

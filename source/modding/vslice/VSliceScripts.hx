@@ -2,7 +2,11 @@ package modding.vslice;
 
 import sys.FileSystem;
 
-typedef ScriptEntry = {path:String, className:String, base:String};
+typedef ScriptEntry = {
+	path:String,
+	className:String,
+	base:String
+};
 
 // finds and runs V-Slice .hxc classes (stages, songs, characters) on top of the funkin.* API shims -JloorDev
 class VSliceScripts {
@@ -39,7 +43,7 @@ class VSliceScripts {
 	}
 
 	static function scan(dir:String):Void {
-		if (!FileSystem.exists(dir))
+		if (!Paths.exists(dir))
 			return;
 		for (f in FileSystem.readDirectory(dir)) {
 			var path = '$dir/$f';

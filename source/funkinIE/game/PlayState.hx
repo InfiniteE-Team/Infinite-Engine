@@ -154,7 +154,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 	function finishPrebuilt() {
 		#if HSCRIPT_ALLOWED
 		startScript();
-		callHook("onCreate", []);
+		script.call("onCreate", []);
 		#end
 
 		addCameras();
@@ -197,7 +197,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 		#if HSCRIPT_ALLOWED
 		modding.scripting.ScriptedVars.gameplayVars(script, this);
-		callHook("postCreate", []);
+		script.call("postCreate", []);
 		#end
 	}
 
@@ -236,7 +236,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 	function buildStageAndChars():Void {
 		#if HSCRIPT_ALLOWED
-		callHook("buildStage", []);
+		script.call("buildStage", []);
 		#end
 
 		stage = new Stage(SONG.stage);
@@ -273,7 +273,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		loadVSliceSong();
 
 		#if HSCRIPT_ALLOWED
-		callHook("postBuildStage", []);
+		script.call("postBuildStage", []);
 		#end
 	}
 
@@ -423,7 +423,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		if (funkin.play.PlayState.instance != null)
 			funkin.play.PlayState.instance.isInCountdown = true;
 		#if HSCRIPT_ALLOWED
-		callHook("onCountdown", []);
+		script.call("onCountdown", []);
 		#end
 		isInCountdown = true;
 
@@ -474,7 +474,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		modding.vslice.VSliceHooks.dispatch('onCountdownEnd', modding.vslice.VSliceHooks.event('COUNTDOWN_END'));
 		modding.vslice.VSliceHooks.dispatch('onSongStart', modding.vslice.VSliceHooks.event('SONG_STARTED'));
 		#if HSCRIPT_ALLOWED
-		callHook("postSongStart", []);
+		script.call("postSongStart", []);
 		#end
 	}
 
@@ -491,7 +491,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		#end
 
 		#if HSCRIPT_ALLOWED
-		callHook('onEndSong', []);
+		script.call('onEndSong', []);
 		#end
 
 		modding.vslice.VSliceHooks.dispatch('onSongEnd', modding.vslice.VSliceHooks.event('SONG_END'));
@@ -537,7 +537,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		#end
 
 		#if HSCRIPT_ALLOWED
-		callHook('postEndSong', []);
+		script.call('postEndSong', []);
 		#end
 
 		PlayStateConfig.blueBalled = 0;
@@ -567,7 +567,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		gameAudio.pauseAll();
 		RhythmCore.pause(gameAudio);
 		#if HSCRIPT_ALLOWED
-		callHook('onPause', []);
+		script.call('onPause', []);
 		#end
 		modding.vslice.VSliceHooks.dispatch('onPause', modding.vslice.VSliceHooks.event('PAUSE'));
 		events?.videos.pause();
@@ -581,7 +581,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		openSubState(new PauseMenuSubstate());
 
 		#if HSCRIPT_ALLOWED
-		callHook('postPauseMenu', []);
+		script.call('postPauseMenu', []);
 		#end
 	}
 
@@ -616,7 +616,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		RhythmCore.resume(gameAudio);
 
 		#if HSCRIPT_ALLOWED
-		callHook('onResume', []);
+		script.call('onResume', []);
 		#end
 		modding.vslice.VSliceHooks.dispatch('onResume', modding.vslice.VSliceHooks.event('RESUME'));
 		events?.videos.resume();
@@ -631,18 +631,18 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 	override function onFocusLost():Void {
 		#if HSCRIPT_ALLOWED
-		callHook('onFocusLost', []);
+		script.call('onFocusLost', []);
 		#end
 		pauseMenu();
 	}
 
 	override function onFocus():Void {
 		#if HSCRIPT_ALLOWED
-		callHook('onFocus', []);
+		script.call('onFocus', []);
 		#end
 
 		#if HSCRIPT_ALLOWED
-		callHook('postFocus', []);
+		script.call('postFocus', []);
 		#end
 	}
 
@@ -655,18 +655,12 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 		songScript = script.findSongScript();
 	}
-
-	function callHook(name:String, ?args:Array<Dynamic>):Void {
-		if (args == null)
-			args = [];
-		script.call(name, args);
-	}
 	#end
 
 	public function rewindSong():Void {
 		#if HSCRIPT_ALLOWED
 		if (script != null) {
-			callHook("onDestroy", []);
+			script.call("onDestroy", []);
 			script.destroy();
 			script = null;
 		}
@@ -724,7 +718,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 		#if HSCRIPT_ALLOWED
 		startScript();
-		callHook("onCreate", []);
+		script.call("onCreate", []);
 		#end
 
 		if (controllerHUD != null) {
@@ -738,7 +732,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		}
 
 		#if HSCRIPT_ALLOWED
-		callHook('onRewind', []);
+		script.call('onRewind', []);
 		#end
 
 		if (countDown != null) {
@@ -757,24 +751,19 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 		#if HSCRIPT_ALLOWED
 		modding.scripting.ScriptedVars.gameplayVars(script, this);
-		callHook("postCreate", []);
+		script.call("postCreate", []);
 		#end
 
 		flixel.tweens.FlxTween.cancelTweensOf(cameraController);
 
 		#if HSCRIPT_ALLOWED
-		callHook('postRewind', []);
+		script.call('postRewind', []);
 		if (stage != null)
 			stage.postRewind();
 		#end
 	}
 
 	override public function update(elapsed:Float) {
-		#if HSCRIPT_ALLOWED
-		if (script != null && script.hasScripts)
-			callHook("onUpdate", [elapsed]);
-		#end
-
 		super.update(elapsed);
 
 		if (!paused)
@@ -805,9 +794,8 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		if (!paused && !isInCutscene && !vsliceCountdownHeld) {
 			RhythmCore.songPosition += elapsed * 1000;
 
-			if (!isInCountdown && gameAudio != null && gameAudio.inst != null && gameAudio.inst.playing)
-			{
-        		final window:Float = 20;
+			if (!isInCountdown && gameAudio != null && gameAudio.inst != null && gameAudio.inst.playing) {
+				final window:Float = 20;
 
 				if (Math.abs(gameAudio.inst.time - RhythmCore.songPosition) >= window)
 					RhythmCore.songPosition = gameAudio.inst.time;
@@ -855,7 +843,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 		#if HSCRIPT_ALLOWED
 		if (script != null && script.hasScripts)
-			callHook("postUpdate", [elapsed]);
+			script.call("postUpdate", [elapsed]);
 		#end
 	}
 
@@ -890,7 +878,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		funkin.Conductor.beatHit.dispatch();
 
 		#if HSCRIPT_ALLOWED
-		callHook('postBeatHit', [beat]);
+		script.call('postBeatHit', [beat]);
 		#end
 	}
 
@@ -934,9 +922,8 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		if (events != null)
 			events.destroy();
 
-		if (cameraController != null) {
+		if (cameraController != null)
 			flixel.tweens.FlxTween.cancelTweensOf(cameraController);
-		}
 
 		events = null;
 

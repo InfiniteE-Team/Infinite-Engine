@@ -11,7 +11,7 @@ class ModOptionsLoader {
 		var result:Map<String, Array<OptionData>> = [];
 
 		var path = Paths.getPath('menus/options/options', 'json');
-		if (path == null || !sys.FileSystem.exists(path))
+		if (path == null || !Paths.exists(path))
 			return result;
 
 		var file:ModOptionData.ModOptionsFile;

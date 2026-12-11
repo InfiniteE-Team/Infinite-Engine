@@ -393,7 +393,7 @@ class NoteController {
 		rawNoteIndex = 0;
 		unspawnNotes = [];
 		noteTypeManager = new NoteTypeController();
-		noteTypeManager.initFromNotes(daSong.songData.notes);
+		noteTypeManager.initNoteType(daSong.songData.notes);
 
 		charMap = new Map();
 		for (c in daSong.chars)

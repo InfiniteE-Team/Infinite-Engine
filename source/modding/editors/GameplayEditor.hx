@@ -311,7 +311,7 @@ class GameplayEditor extends MusicBeatState {
 	#if sys
 	static function resolveSongDir(name:String):String {
 		var basePath = 'assets/game/songs';
-		if (sys.FileSystem.exists(basePath)) {
+		if (Paths.exists(basePath)) {
 			for (entry in sys.FileSystem.readDirectory(basePath)) {
 				if (entry.toLowerCase() == name.toLowerCase())
 					return entry;
@@ -319,7 +319,7 @@ class GameplayEditor extends MusicBeatState {
 		}
 		if (modding.mods.ModsRegistry.onMod && modding.mods.ModsRegistry.currentMod != '') {
 			var modPath = 'mods/${modding.mods.ModsRegistry.currentMod}/game/songs';
-			if (sys.FileSystem.exists(modPath)) {
+			if (Paths.exists(modPath)) {
 				for (entry in sys.FileSystem.readDirectory(modPath)) {
 					if (entry.toLowerCase() == name.toLowerCase())
 						return entry;
@@ -621,7 +621,7 @@ class GameplayEditor extends MusicBeatState {
 	function chartOnDisk():Bool {
 		for (ext in ['json', 'osu']) {
 			var path = core.assets.Library.findLib('game/songs/$songDir/charts/$chartDiff.$ext');
-			if (path != null && sys.FileSystem.exists(path))
+			if (path != null && Paths.exists(path))
 				return true;
 		}
 		return false;
@@ -1856,12 +1856,12 @@ class GameplayEditor extends MusicBeatState {
 				var onMod = modding.mods.ModsRegistry.onMod && modding.mods.ModsRegistry.currentMod != '';
 				var songDst = onMod ? 'mods/${modding.mods.ModsRegistry.currentMod}/game/songs/$folderName' : 'assets/game/songs/$folderName';
 
-				var existsInEngine = sys.FileSystem.exists(songDst)
+				var existsInEngine = Paths.exists(songDst)
 					|| core.assets.Library.findLib('game/songs/$folderName/meta.json') != null;
 
 				if (!existsInEngine) {
 					var audioSrc = '$path/audio';
-					if (sys.FileSystem.exists(audioSrc)) {
+					if (Paths.exists(audioSrc)) {
 						ChartDefaults.makeDirs('$songDst/audio');
 						for (file in sys.FileSystem.readDirectory(audioSrc)) {
 							var src = '$audioSrc/$file';
@@ -1870,7 +1870,7 @@ class GameplayEditor extends MusicBeatState {
 						}
 					}
 					var chartsSrc = '$path/charts';
-					if (sys.FileSystem.exists(chartsSrc)) {
+					if (Paths.exists(chartsSrc)) {
 						ChartDefaults.makeDirs('$songDst/charts');
 						for (file in sys.FileSystem.readDirectory(chartsSrc)) {
 							var src = '$chartsSrc/$file';
@@ -1880,7 +1880,7 @@ class GameplayEditor extends MusicBeatState {
 					}
 					for (file in ['meta.json', 'events.json']) {
 						var src = '$path/$file';
-						if (sys.FileSystem.exists(src))
+						if (Paths.exists(src))
 							sys.io.File.copy(src, '$songDst/$file');
 					}
 					setStatus('Imported "$folderName" into engine.', 0xFF66DD66);
@@ -1910,13 +1910,13 @@ class GameplayEditor extends MusicBeatState {
 		var folderPath:String = 'game/songs/$songDir/charts';
 
 		var osuPath = core.assets.Library.findLib('$folderPath/$chartDiff.osu');
-		if (osuPath != null && sys.FileSystem.exists(osuPath)) {
+		if (osuPath != null && Paths.exists(osuPath)) {
 			setStatus('This chart is an .osu file. Saving to .osu is not supported yet.', 0xFFFF5555);
 			return;
 		}
 
 		var path = core.assets.Library.findLib('$folderPath/$chartDiff.json');
-		var created:Bool = path == null || !sys.FileSystem.exists(path);
+		var created:Bool = path == null || !Paths.exists(path);
 		if (created)
 			path = ChartDefaults.newChartPath(songDir, chartDiff);
 
@@ -1934,13 +1934,13 @@ class GameplayEditor extends MusicBeatState {
 			Reflect.deleteField(chartCopy, 'meta');
 
 			var metaPath = core.assets.Library.findLib('game/songs/$songDir/meta.json');
-			if (metaPath == null || !sys.FileSystem.exists(metaPath)) {
+			if (metaPath == null || !Paths.exists(metaPath)) {
 				metaPath = ChartDefaults.newMetaPath(songDir);
 				ChartDefaults.makeDirs(haxe.io.Path.directory(metaPath));
 			}
 
 			var eventsPath = core.assets.Library.findLib('game/songs/$songDir/events.json');
-			if (eventsPath == null || !sys.FileSystem.exists(eventsPath)) {
+			if (eventsPath == null || !Paths.exists(eventsPath)) {
 				eventsPath = ChartDefaults.newEventsPath(songDir);
 				ChartDefaults.makeDirs(haxe.io.Path.directory(eventsPath));
 			}

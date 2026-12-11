@@ -1,4 +1,4 @@
-package core.audio;
+package core.audio.visualizer;
 
 /**
 	A view into an Array with an indexing offset.

@@ -22,7 +22,7 @@ class ScriptClass {
 	public static function load(className:String, ?args:Array<Dynamic>):MusicBeatState {
 		var path = Paths.getPath(className, 'states');
 
-		if (path == null || !sys.FileSystem.exists(path)) {
+		if (path == null || !Paths.exists(path)) {
 			Console.log('ScriptClass: Not found source/states/$className.hx', true);
 			return loadStateFallback(className, args);
 		}
@@ -48,7 +48,7 @@ class ScriptClass {
 
 	static function loadStateFallback(className:String, ?args:Array<Dynamic>):MusicBeatState {
 		var basePath = '${core.assets.Library.baseFolder}/source/states/$className.hx';
-		if (sys.FileSystem.exists(basePath)) {
+		if (Paths.exists(basePath)) {
 			Console.log('ScriptClass: Fallback > base engine $className', true);
 			var content = sys.io.File.getContent(basePath);
 			if (checkIsClass(content)) {
@@ -71,7 +71,7 @@ class ScriptClass {
 	public static function loadSub(className:String, ?args:Array<Dynamic>):states.substates.MusicBeatSubstate {
 		var path = Paths.getPath(className, 'substates');
 
-		if (path == null || !sys.FileSystem.exists(path)) {
+		if (path == null || !Paths.exists(path)) {
 			Console.log('ScriptClass: Not found source/substates/$className.hx', true);
 			return loadSubFallback(className, args);
 		}
@@ -93,7 +93,7 @@ class ScriptClass {
 
 	static function loadSubFallback(className:String, ?args:Array<Dynamic>):states.substates.MusicBeatSubstate {
 		var basePath = '${core.assets.Library.baseFolder}/source/substates/$className.hx';
-		if (sys.FileSystem.exists(basePath)) {
+		if (Paths.exists(basePath)) {
 			Console.log('ScriptClass: Fallback > base engine substate $className', true);
 			var content = sys.io.File.getContent(basePath);
 			if (checkIsClass(content)) {

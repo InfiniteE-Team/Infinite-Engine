@@ -25,9 +25,9 @@ class Sound extends flixel.sound.FlxSound {
 		if (path == null)
 			return;
 
-		var absPath = sys.FileSystem.absolutePath(path);
+		var absPath = Paths.searchAbsolutePath(path);
 
-		if (!sys.FileSystem.exists(absPath)) {
+		if (!Paths.exists(absPath)) {
 			trace('Sound: not found: $absPath');
 			return;
 		}

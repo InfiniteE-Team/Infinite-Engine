@@ -1,6 +1,5 @@
 package modding.mods;
 
-import sys.FileSystem;
 import lime.app.Application;
 import lime.graphics.Image;
 import funkinIE.menus.ModsState;
@@ -33,7 +32,7 @@ class ModConfig {
 	public static function init() {
 		var jsonPath = core.assets.Library.findLib('meta.json') ?? core.assets.Library.findLib('_polymod_meta.json');
 
-		if (jsonPath == null || !FileSystem.exists(jsonPath)) {
+		if (jsonPath == null || !Paths.exists(jsonPath)) {
 			trace('No meta.json found, using the engine defaults.');
 			modData = null;
 		} else {
@@ -65,9 +64,8 @@ class ModConfig {
 	private static function get_appIconPath():String {
 		if (modData != null && modData.appIcon != null && modData.appIcon != "") {
 			var modIcon = Paths.getPath(modData.appIcon + '.png');
-			if (FileSystem.exists(modIcon)) {
+			if (Paths.exists(modIcon))
 				return modIcon;
-			}
 		}
 		return Paths.getPath(core.system.EngineData.DEFAULT_ICON + '.png');
 	}
@@ -75,9 +73,9 @@ class ModConfig {
 	public static function loadForMod(modName:String):ModData {
 		var modPath = '${core.assets.Library.modsFolder}/$modName/meta.json';
 		// V-Slice mods ship Polymod's meta instead -JloorDev
-		if (!sys.FileSystem.exists(modPath))
+		if (!Paths.exists(modPath))
 			modPath = '${core.assets.Library.modsFolder}/$modName/_polymod_meta.json';
-		if (!sys.FileSystem.exists(modPath))
+		if (!Paths.exists(modPath))
 			return null;
 		try {
 			return FormatJson.readJson(modPath);
@@ -93,7 +91,7 @@ class ModConfig {
 
 	public static function setAppIcon(iconPath:String):Void {
 		#if desktop
-		if (!FileSystem.exists(iconPath)) {
+		if (!Paths.exists(iconPath)) {
 			Console.log('The archive png not existed: $iconPath', true);
 			return;
 		}

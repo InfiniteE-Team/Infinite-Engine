@@ -36,10 +36,10 @@ class NoteSkins {
 			folders.push('${Library.modsFolder}/${ModsRegistry.currentMod}/game/noteskins');
 		var names:Array<String> = [];
 		for (folder in folders) {
-			if (!FileSystem.exists(folder) || !FileSystem.isDirectory(folder))
+			if (!Paths.exists(folder) || !FileSystem.isDirectory(folder))
 				continue;
 			for (name in FileSystem.readDirectory(folder))
-				if (!names.contains(name) && FileSystem.exists('$folder/$name/strumnotes.json'))
+				if (!names.contains(name) && Paths.exists('$folder/$name/strumnotes.json'))
 					names.push(name);
 		}
 		names.sort(Reflect.compare);

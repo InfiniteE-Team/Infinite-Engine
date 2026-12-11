@@ -226,7 +226,7 @@ class CharacterEditor extends MusicBeatState {
 
 		var path = Paths.getPath('game/characters');
 		var chars:Array<String> = [];
-		if (sys.FileSystem.exists(path) && sys.FileSystem.isDirectory(path)) {
+		if (Paths.exists(path) && sys.FileSystem.isDirectory(path)) {
 			chars = sys.FileSystem.readDirectory(path);
 			curCharacter = chars[0];
 		} else
@@ -1027,7 +1027,7 @@ class CharacterEditor extends MusicBeatState {
 		var baseName = haxe.io.Path.withoutExtension(haxe.io.Path.withoutDirectory(path));
 
 		var destDir = getCharAssetDir();
-		if (!sys.FileSystem.exists(destDir)) {
+		if (!Paths.exists(destDir)) {
 			try {
 				sys.FileSystem.createDirectory(destDir);
 			} catch (e:Dynamic) {
@@ -1050,7 +1050,7 @@ class CharacterEditor extends MusicBeatState {
 				// Auto-detect companion atlas next to the PNG
 				for (candidate in ['xml', 'json']) {
 					var p = baseNoExt + '.' + candidate;
-					if (sys.FileSystem.exists(p)) {
+					if (Paths.exists(p)) {
 						atlasSrc = p;
 						atlasExt = candidate;
 						break;
@@ -1061,7 +1061,7 @@ class CharacterEditor extends MusicBeatState {
 				atlasSrc = path;
 				atlasExt = ext;
 				pngSrc = baseNoExt + '.png';
-				if (!sys.FileSystem.exists(pngSrc)) {
+				if (!Paths.exists(pngSrc)) {
 					showImportError('PNG not found:\n$baseName.png\n(put it next to the .$ext)');
 					Console.log('[CharacterEditor] PNG not found: $pngSrc', true);
 					return;
@@ -1075,12 +1075,12 @@ class CharacterEditor extends MusicBeatState {
 
 		// Copy PNG to dest
 		var destPng = '$destDir/$baseName.png';
-		if (!sys.FileSystem.exists(destPng))
+		if (!Paths.exists(destPng))
 			sys.io.File.copy(pngSrc, destPng);
 
 		if (atlasSrc != null) {
 			var destAtlas = '$destDir/$baseName.$atlasExt';
-			if (!sys.FileSystem.exists(destAtlas))
+			if (!Paths.exists(destAtlas))
 				sys.io.File.copy(atlasSrc, destAtlas);
 
 			var frames:flixel.graphics.frames.FlxAtlasFrames = null;
@@ -1666,9 +1666,8 @@ class CharacterEditor extends MusicBeatState {
 		var path = Paths.getPath('game/characters/$curCharacter/$curCharacter', 'json');
 
 		var directory = haxe.io.Path.directory(path);
-		if (!sys.FileSystem.exists(directory)) {
+		if (!Paths.exists(directory))
 			sys.FileSystem.createDirectory(directory);
-		}
 
 		var json = haxe.Json.stringify(char.characterData, null, '\t');
 		sys.io.File.saveContent(path, json);

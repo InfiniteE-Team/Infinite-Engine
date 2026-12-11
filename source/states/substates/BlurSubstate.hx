@@ -17,9 +17,9 @@ class BlurSubstate extends MusicBeatSubstate {
 
 	var targetCameras:Array<FlxCamera>;
 
-	var _blurAll:Bool;
+	var blurAll:Bool;
 
-	var _prevFilters:Map<FlxCamera, Array<BitmapFilter>>;
+	var prevFilters:Map<FlxCamera, Array<BitmapFilter>>;
 
 	var blurInTween:FlxTween;
 
@@ -27,7 +27,7 @@ class BlurSubstate extends MusicBeatSubstate {
 		super();
 		this.blurAmount = blurAmount;
 		this.targetCameras = targetCams;
-		this._blurAll = (targetCams == null);
+		this.blurAll = (targetCams == null);
 		this._animateIn = animateIn;
 	}
 
@@ -37,9 +37,9 @@ class BlurSubstate extends MusicBeatSubstate {
 		var initialBlur = _animateIn ? 0.0 : blurAmount;
 		blurShader = new BlurShader(initialBlur);
 		blurFilter = new ShaderFilter(blurShader);
-		_prevFilters = new Map();
+		prevFilters = new Map();
 
-		if (_blurAll)
+		if (blurAll)
 			targetCameras = FlxG.cameras.list.copy();
 
 		_applyBlurToCameras(targetCameras);
@@ -61,9 +61,9 @@ class BlurSubstate extends MusicBeatSubstate {
 	override function update(elapsed:Float):Void {
 		super.update(elapsed);
 
-		if (_blurAll) {
+		if (blurAll) {
 			for (cam in FlxG.cameras.list) {
-				if (cam == camSubStateBlur || _prevFilters.exists(cam))
+				if (cam == camSubStateBlur || prevFilters.exists(cam))
 					continue;
 				_applyBlurToCameras([cam]);
 				targetCameras.push(cam);
@@ -77,11 +77,11 @@ class BlurSubstate extends MusicBeatSubstate {
 			blurInTween = null;
 		}
 
-		if (_prevFilters != null) {
-			for (cam => prev in _prevFilters)
+		if (prevFilters != null) {
+			for (cam => prev in prevFilters)
 				if (cam != null)
 					cam.filters = prev;
-			_prevFilters.clear();
+			prevFilters.clear();
 		}
 
 		FlxG.cameras.remove(camSubStateBlur, true);
@@ -93,7 +93,7 @@ class BlurSubstate extends MusicBeatSubstate {
 	function _applyBlurToCameras(cams:Array<FlxCamera>):Void {
 		for (cam in cams) {
 			var prev = (cam.filters != null) ? cam.filters.copy() : [];
-			_prevFilters.set(cam, prev);
+			prevFilters.set(cam, prev);
 			cam.filters = prev.concat([blurFilter]);
 		}
 	}

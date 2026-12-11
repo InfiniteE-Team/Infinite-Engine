@@ -31,7 +31,7 @@ class FunkinSound {
 		var p:String = path;
 		if (openfl.utils.Assets.exists(p))
 			return p;
-		var file = sys.FileSystem.exists(p) ? p : core.assets.Library.findLib(p);
+		var file = Paths.exists(p) ? p : core.assets.Library.findLib(p);
 		return file != null ? openfl.media.Sound.fromFile(file) : null;
 	}
 }

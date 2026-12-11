@@ -1,7 +1,6 @@
 package core.schema.data.song.ports;
 
 import sys.io.File;
-import sys.FileSystem;
 import core.schema.data.song.SongData;
 
 class OsuPorter implements FormatChartConverter {
@@ -20,7 +19,7 @@ class OsuPorter implements FormatChartConverter {
 	}
 
 	public static function readOsu(path:String):Null<SongData> {
-		if (path == null || !FileSystem.exists(path))
+		if (path == null || !Paths.exists(path))
 			return null;
 
 		var content:String = File.getContent(path);

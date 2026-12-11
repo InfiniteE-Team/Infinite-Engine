@@ -70,9 +70,9 @@ class ConfigMain extends flixel.FlxState {
 
 		#if HSCRIPT_ALLOWED
 		ScriptGlobals.init();
+
 		globalData.loadGlobalScripts();
-		GlobalConfig.globalScripts.executeAll();
-		GlobalConfig.globalScripts.call('onInit', []);
+
 		if (modding.scripting.GlobalScripts.instance != null)
 			FlxG.plugins.remove(modding.scripting.GlobalScripts.instance);
 		FlxG.plugins.addPlugin(new modding.scripting.GlobalScripts());

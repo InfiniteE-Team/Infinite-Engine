@@ -1,7 +1,6 @@
 package core.system;
 
 import cpp.vm.Gc;
-import sys.FileSystem;
 import core.audio.Sound;
 import core.assets.Library;
 import flixel.graphics.frames.FlxAtlasFrames;
@@ -165,7 +164,7 @@ class Memory {
 		var imagePath = Paths.getPath(fileName, 'image');
 		if (imagePath == null) {
 			var animFolder = Library.findLib('$fileName') ?? Library.findLib('images/$fileName');
-			if (animFolder != null && FileSystem.exists('$animFolder/Animation.json')) {
+			if (animFolder != null && Paths.exists('$animFolder/Animation.json')) {
 				if (cache.exists(animFolder)) {
 					if (onComplete != null)
 						onComplete(cache.get(animFolder));
@@ -203,7 +202,7 @@ class Memory {
 		// CPU / RAM
 		sys.thread.Thread.create(function() {
 			var animFolder = Library.findLib('$fileName') ?? Library.findLib('images/$fileName');
-			if (animFolder != null && FileSystem.exists('$animFolder/Animation.json')) {
+			if (animFolder != null && Paths.exists('$animFolder/Animation.json')) {
 				formatDetected = "animate";
 				folderPath = animFolder;
 			} else {

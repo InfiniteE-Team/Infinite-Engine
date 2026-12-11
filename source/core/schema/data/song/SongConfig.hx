@@ -31,13 +31,9 @@ class SongConfig {
 	public function configSong(songFolder:String, diff:String) {
 		var osuPath:String = null;
 		var baseFile = 'game/songs/$songFolder/charts/$diff';
-		for (lib in ['assets', 'mods']) {
-			var candidate = '$lib/$baseFile.osu';
-			if (sys.FileSystem.exists(candidate)) {
-				osuPath = candidate;
-				break;
-			}
-		}
+		var candidate = core.assets.Library.findLib('$baseFile.osu');
+		if (Paths.exists(candidate))
+			osuPath = candidate;
 
 		if (osuPath != null) {
 			songData = ChartPorter.tryConvertOsu(osuPath);
@@ -136,19 +132,18 @@ class SongConfig {
 		var chartPath = '$chartsPath/$diff.json';
 
 		var osuPath = '$chartsPath/$diff.osu';
-		if (sys.FileSystem.exists(osuPath)) {
+		if (Paths.exists(osuPath))
 			songData = ChartPorter.tryConvertOsu(osuPath);
-		}
 
 		if (songData == null) {
-			if (!sys.FileSystem.exists(chartPath))
+			if (!Paths.exists(chartPath))
 				return;
 			var raw:Dynamic = FormatJson.readJson(chartPath);
 			if (raw == null)
 				return;
 
 			var metaPath = '$folderPath/meta.json';
-			if (sys.FileSystem.exists(metaPath)) {
+			if (Paths.exists(metaPath)) {
 				var file:Dynamic = FormatJson.readJson(metaPath);
 				if (file != null) {
 					var base:Dynamic = raw.meta ?? {};
@@ -166,7 +161,7 @@ class SongConfig {
 			return;
 
 		var eventsPath = '$folderPath/events.json';
-		if (sys.FileSystem.exists(eventsPath)) {
+		if (Paths.exists(eventsPath)) {
 			var raw:Dynamic = FormatJson.readJson(eventsPath);
 			if (raw != null) {
 				var list:Dynamic = Std.isOfType(raw, Array) ? raw : Reflect.field(raw, 'events');
@@ -199,7 +194,7 @@ class SongConfig {
 
 	private function loadSeparateEvents(songFolder:String):Void {
 		var path = core.assets.Library.findLib('game/songs/$songFolder/events.json');
-		if (path == null || !sys.FileSystem.exists(path))
+		if (path == null || !Paths.exists(path))
 			return;
 
 		var raw:Dynamic = FormatJson.readJson(path);
@@ -230,7 +225,7 @@ class SongConfig {
 
 	private function loadSeparateMeta(raw:Dynamic, songFolder:String):Void {
 		var path = core.assets.Library.findLib('game/songs/$songFolder/meta.json');
-		if (path == null || !sys.FileSystem.exists(path))
+		if (path == null || !Paths.exists(path))
 			return;
 
 		var file:Dynamic = FormatJson.readJson(path);
@@ -247,7 +242,7 @@ class SongConfig {
 		var diffMeta:String = (diff != 'easy' && diff != 'normal' && diff != 'hard') ? '-$diff' : '';
 		var path = Paths.getPath('songs/$songFolder/$songFolder-metadata$diffMeta',
 			'json') ?? Paths.getPath('game/songs/$songFolder/$songFolder-metadata$diffMeta', 'json');
-		if (path != null && sys.FileSystem.exists(path)) {
+		if (path != null && Paths.exists(path)) {
 			var meta:Dynamic = FormatJson.readJson(path);
 			if (meta != null) {
 				Console.log('SongData: V-Slice metadata loaded from $path');

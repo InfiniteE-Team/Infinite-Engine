@@ -270,7 +270,7 @@ class StoryMenuState extends MusicBeatState {
 				weeks.push(week);
 		} else {
 			var resolved = Paths.getPath('menus/storymenu/weeks');
-			if (resolved == null || !FileSystem.exists(resolved))
+			if (resolved == null || !Paths.exists(resolved))
 				return;
 
 			for (file in FileSystem.readDirectory(resolved)) {
@@ -338,7 +338,7 @@ class StoryMenuState extends MusicBeatState {
 
 		if (data.weekGraphic != null && data.weekGraphic != "") {
 			var bannerPath = Paths.getPath('menus/storymenu/weeks/' + data.weekGraphic, 'image') ?? Paths.getPath(data.weekGraphic, 'image');
-			if (bannerPath != null && FileSystem.exists(bannerPath)) {
+			if (bannerPath != null && Paths.exists(bannerPath)) {
 				weekBanner.loadGraphic(bannerPath);
 			} else {
 				weekBanner.loadGraphic(Paths.getPath('menus/storymenu/weeks/week1', 'image'));
@@ -396,7 +396,7 @@ class StoryMenuState extends MusicBeatState {
 
 		var diffName = DiffsUtils.difficulties[curDiff].toLowerCase();
 		var diffPath = Paths.getPath('menus/storymenu/difficulties/$diffName', 'image');
-		if (diffPath != null && FileSystem.exists(diffPath))
+		if (diffPath != null && Paths.exists(diffPath))
 			diffSprite.loadGraphic(diffPath);
 		else
 			diffSprite.makeGraphic(100, 40, FlxColor.TRANSPARENT);
@@ -432,8 +432,6 @@ class StoryMenuState extends MusicBeatState {
 		super.update(elapsed);
 
 		#if HSCRIPT_ALLOWED
-		if (script.hasScripts)
-			script.call("onUpdate", [elapsed]);
 		if (script.callCancellable("onUpdateCancel", [elapsed]))
 			return;
 		#end

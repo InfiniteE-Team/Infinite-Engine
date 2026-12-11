@@ -129,7 +129,7 @@ class ModDropPlugin {
 			if (StringTools.endsWith(cleanPath, "/"))
 				cleanPath = cleanPath.substring(0, cleanPath.length - 1);
 
-			if (FileSystem.exists(cleanPath) && FileSystem.isDirectory(cleanPath)) {
+			if (Paths.exists(cleanPath) && FileSystem.isDirectory(cleanPath)) {
 				var folderName = cleanPath.split("/").pop();
 
 				if (folderName == null || folderName == "" || folderName == "." || folderName == "..") {
@@ -139,7 +139,7 @@ class ModDropPlugin {
 
 				var destPath = Path.join(["mods", folderName]);
 
-				if (FileSystem.exists(destPath)) {
+				if (Paths.exists(destPath)) {
 					rejectInstall(folderName);
 					return;
 				}
@@ -250,7 +250,7 @@ class ModDropPlugin {
 				return;
 			}
 			for (target in targets) {
-				if (FileSystem.exists(Path.join([destination, target]))) {
+				if (Paths.exists(Path.join([destination, target]))) {
 					rejectInstall(target);
 					setDone(false);
 					return;
@@ -295,11 +295,11 @@ class ModDropPlugin {
 				}
 
 				if (StringTools.endsWith(fileName, "/") || StringTools.endsWith(fileName, "\\")) {
-					if (!FileSystem.exists(fullPath))
+					if (!Paths.exists(fullPath))
 						FileSystem.createDirectory(fullPath);
 				} else {
 					var dir = Path.directory(fullPath);
-					if (!FileSystem.exists(dir))
+					if (!Paths.exists(dir))
 						FileSystem.createDirectory(dir);
 					var data = Reader.unzip(entry);
 					File.saveBytes(fullPath, data);
@@ -331,7 +331,7 @@ class ModDropPlugin {
 					return;
 				}
 				var dir = Path.directory(pair.dst);
-				if (!FileSystem.exists(dir))
+				if (!Paths.exists(dir))
 					FileSystem.createDirectory(dir);
 				File.copy(pair.src, pair.dst);
 				done++;
@@ -348,7 +348,7 @@ class ModDropPlugin {
 	function collectFiles(src:String, dst:String, out:Array<{src:String, dst:String}>, depth:Int):Void {
 		if (depth > MAX_COPY_DEPTH)
 			return;
-		if (!FileSystem.exists(dst))
+		if (!Paths.exists(dst))
 			FileSystem.createDirectory(dst);
 		for (file in FileSystem.readDirectory(src)) {
 			if (file == ".git" || file == ".DS_Store")
@@ -400,7 +400,7 @@ class ModDropPlugin {
 
 	function cleanup(destination:String, created:Array<String>):Void {
 		for (target in created) {
-			if (!FileSystem.exists(Path.join([destination, target])))
+			if (!Paths.exists(Path.join([destination, target])))
 				continue;
 			try {
 				deleteFolder(Path.join([destination, target]));

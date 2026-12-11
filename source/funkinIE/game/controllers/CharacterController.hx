@@ -129,7 +129,7 @@ class CharacterController extends FunkinSpriteRegistry {
 		#end
 
 		registry.set(id, chars);
-		chars.layerGroup = targetGroup;
+		chars.indexGroup = targetGroup;
 		for (layer in chars.layers)
 			targetGroup.add(layer);
 		targetGroup.add(chars);

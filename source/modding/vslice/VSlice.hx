@@ -14,7 +14,7 @@ class VSlice {
 			return false;
 		if (_checkedMod != ModsRegistry.currentMod) {
 			_checkedMod = ModsRegistry.currentMod;
-			_active = FileSystem.exists('${modRoot()}/_polymod_meta.json');
+			_active = Paths.exists('${modRoot()}/_polymod_meta.json');
 		}
 		return _active;
 	}
@@ -24,7 +24,7 @@ class VSlice {
 
 	public static function readMod(rel:String):Dynamic {
 		var path = '${modRoot()}/$rel';
-		return FileSystem.exists(path) ? FormatJson.readJson(path) : null;
+		return Paths.exists(path) ? FormatJson.readJson(path) : null;
 	}
 
 	// Polymod's _merge: JSON Patch ops a mod applies to a base game file -JloorDev
@@ -66,7 +66,7 @@ class VSlice {
 
 	public static function sortedJson(rel:String):Array<String> {
 		var dir = '${modRoot()}/$rel';
-		if (!FileSystem.exists(dir) || !FileSystem.isDirectory(dir))
+		if (!Paths.exists(dir) || !FileSystem.isDirectory(dir))
 			return [];
 		var files = [for (f in FileSystem.readDirectory(dir)) if (StringTools.endsWith(f, '.json')) f];
 		files.sort(Reflect.compare);

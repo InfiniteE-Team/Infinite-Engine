@@ -1,6 +1,11 @@
 package core.assets;
 
+import haxe.io.Path;
 import sys.FileSystem;
+import core.system.Memory;
+import openfl.utils.Assets;
+import core.util.SpriteUtil;
+import flixel.graphics.FlxGraphic;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.graphics.frames.FlxFramesCollection;
 
@@ -8,133 +13,157 @@ import flixel.graphics.frames.FlxFramesCollection;
 class Paths {
 	public static var currentSong:String = "";
 
-	public static function getPath(fileName:String, ?type:core.schema.enums.AssetType = DEFAULT):Dynamic {
+	public static function getPath(path:String, ?type:core.schema.enums.AssetType = DEFAULT):Dynamic {
 		try {
 			return switch (type) {
 				case DATA:
-					Library.findLib(fileName) ?? Library.findLib('data/' + fileName);
+					Library.findLib(path) ?? Library.findLib('data/' + path);
 				case JSON:
-					Library.findLib(fileName + '.json');
+					Library.findLib(path + '.json');
 				case FONT:
-					Library.findLib("general/fonts/" + fileName);
+					Library.findLib("general/fonts/" + path);
 				case IMAGE:
-					Library.findLib(fileName + '.png') ?? Library.findLib('images/' + fileName + '.png');
+					Library.findLib(path + '.png') ?? Library.findLib('images/' + path + '.png');
 				case SOUND, MUSIC:
-					Library.findLib(fileName + '.ogg');
+					Library.findLib(path + '.ogg');
 				case VIDEOS:
-					Library.findLib("general/videos/" + fileName + '.mp4');
+					Library.findLib("general/videos/" + path + '.mp4');
 				case SONG_AUDIO:
 					var songName = funkinIE.game.PlayState.instance?.songFolder ?? currentSong;
-					Library.findLib('game/songs/$songName/audio/$fileName.ogg') ?? Library.findLib('songs/$songName/$fileName.ogg');
+					Library.findLib('game/songs/$songName/audio/$path.ogg') ?? Library.findLib('songs/$songName/$path.ogg');
 				case ANIMATED:
-					getAnimated(fileName);
+					getAnimated(path);
 				case XML:
-					Library.findLib(fileName + '.xml');
-				case ASTC:
-					Library.findLib(fileName + '.astc');
+					Library.findLib(path + '.xml');
 				case SONG_SCRIPT:
 					var songName = funkinIE.game.PlayState.instance?.songFolder ?? currentSong;
-					Library.findLib('songs/$songName/scripts/$fileName.hx');
+					Library.findLib('songs/$songName/scripts/$path.hx');
 				case SHADERS:
-					Library.findLib('general/shaders/$fileName.frag') ?? Library.findLib('shaders/$fileName.frag');
+					Library.findLib('general/shaders/$path.frag') ?? Library.findLib('shaders/$path.frag');
 				// scripting
 				case STATES:
-					Library.findLib(resolveScript('source/states/$fileName'));
+					Library.findLib(resolveScript('source/states/$path'));
 				case SUBSTATES:
-					Library.findLib(resolveScript('source/substates/$fileName'));
+					Library.findLib(resolveScript('source/substates/$path'));
 				case TYPEDEFS:
-					Library.findLib(resolveScript('source/typedefs/$fileName'));
+					Library.findLib(resolveScript('source/typedefs/$path'));
 				case SCRIPT:
-					Library.findLib(resolveScript(fileName));
+					Library.findLib(resolveScript(path));
 				default:
-					Library.findLib(fileName);
+					Library.findLib(path);
 			}
 		} catch (e:Dynamic) {
-			Console.log('Paths: "$fileName" not found: $e', true);
+			Console.log('Paths: "$path" not found: $e', true);
 			return null;
 		}
 	}
 
-	public static function exists(fileName:String):Bool
-		return FileSystem.exists(getPath(fileName, DEFAULT));
-
-	public static function resolveScript(fileName:String):String {
-		var extensions = ['.hx', '.hxc'];
-		var roots = [Library.baseFolder];
-		if (modding.mods.ModsRegistry.onMod && modding.mods.ModsRegistry.currentMod != null && modding.mods.ModsRegistry.currentMod != '')
-			roots.unshift('${Library.modsFolder}/${modding.mods.ModsRegistry.currentMod}');
-		var skipHxc = modding.vslice.VSlice.isActive();
-		for (root in roots) {
-			for (ext in extensions) {
-				if (skipHxc && ext == '.hxc')
-					continue;
-				if (FileSystem.exists('$root/$fileName$ext'))
-					return fileName + ext;
-			}
-		}
-		return fileName + '.hx';
-	}
-
-	public static function getAnimated(fileName:String):Dynamic {
-		final assetPath:String = Paths.getPath(fileName, 'image') ?? Paths.getPath(fileName, 'astc');
-		final cacheKey = assetPath ?? fileName;
-		@:privateAccess
-		if (core.system.Memory.cache.exists(cacheKey))
-			return core.system.Memory.cache.get(cacheKey);
-
-		var result:Null<Dynamic> = null;
-
-		var graphic:Null<flixel.graphics.FlxGraphic> = null;
-		if (assetPath != null) {
-			graphic = FlxG.bitmap.get(cacheKey);
-			if (graphic == null) {
-				var bmp = openfl.display.BitmapData.fromFile(assetPath);
-				graphic = flixel.graphics.FlxGraphic.fromBitmapData(bmp, false, cacheKey);
-				graphic.persist = true;
-
-				@:privateAccess
-				graphic.bitmap.getTexture(FlxG.stage.context3D);
-				graphic.bitmap.disposeImage();
-			}
-		}
-
-		inline function tryLib(ext:String, build:flixel.graphics.FlxGraphic->String->Dynamic):Bool {
-			var path = Library.findLib('$fileName$ext') ?? Library.findLib('images/$fileName$ext');
-			if (path != null && graphic != null) {
-				result = build(graphic, path);
-				return result != null;
-			}
+	/**
+	 * This determines whether or not a file exists
+	 * @param path File path
+	 * @return Whether or not the file exists
+	 */
+	public static function exists(path:Null<String>):Bool {
+		if (path == null || StringTools.trim(path) == "")
+			return false;
+		try {
+			if (Assets.exists(path))
+				return true;
+			if (FileSystem.exists(Path.normalize(path)))
+				return true;
+		} catch (e:Dynamic) {
 			return false;
 		}
+		return false;
+	}
 
-		final folder = Library.findLib('$fileName') ?? Library.findLib('images/$fileName');
-		if (folder != null && FileSystem.exists('$folder/Animation.json')) {
-			result = animate.FlxAnimateFrames.fromAnimate(folder);
-		} else {
-			tryLib('.xml', (g, p) -> FlxAtlasFrames.fromSparrow(g, InfiniteUtil.readText(p)))
-			|| tryLib('.txt', (g, p) -> FlxAtlasFrames.fromLibGdx(g, InfiniteUtil.readText(p)))
-			|| tryLib('.json', (g, p) -> {
-				var content = InfiniteUtil.readText(p);
-				var parsed:Dynamic = try haxe.Json.parse(content) catch (_:Dynamic) null;
-				if (parsed == null || (Reflect.field(parsed, 'frames') == null && Reflect.field(parsed, 'textures') == null))
-					return null;
-				return FlxAtlasFrames.fromTexturePackerJson(g, content);
-			})
-			|| (result = graphic) != null;
+	public static function searchAbsolutePath(path:String):Null<String> {
+		if (path == null || StringTools.trim(path) == "")
+			return null;
+		try {
+			final resolvedPath = Assets.exists(path) ? Assets.getPath(path) : path;
+			if (resolvedPath != null && FileSystem.exists(resolvedPath))
+				return Path.normalize(FileSystem.absolutePath(path));
+		} catch (e:Dynamic) {
+			return null;
 		}
+		return null;
+	}
+
+	public static function resolveScript(path:Null<String>):String {
+		var extensions = ['.hx', '.hxc'];
+		var skipHxc = modding.vslice.VSlice.isActive();
+		for (ext in extensions) {
+			if (skipHxc && ext == '.hxc')
+				continue;
+			if (exists(Library.findLib('$path$ext')))
+				return path + ext;
+		}
+		return path + '.hx';
+	}
+
+	public static function getAnimated(path:Null<String>):Dynamic {
+		if (path == null || StringTools.trim(path) == "")
+			return null;
+
+		final source = SpriteUtil.resolveAnimatedSource(path);
+		if (source == null)
+			return null;
+
+		final cacheKey:String = switch (source) {
+			case Animate(folder):
+				folder;
+			case Sparrow(img, _) | LibGDX(img, _) | Texture_PACKER(img, _) | Static_IMAGE(img):
+				img;
+		};
+		@:privateAccess
+		if (Memory.cache.exists(cacheKey))
+			return Memory.cache.get(cacheKey);
+
+		// This prevents null-safety from throwing errors during compilation
+		switch (source) {
+			case Animate(folder):
+				final anim = animate.FlxAnimateFrames.fromAnimate(folder);
+				if (anim != null) {
+					if (anim.parent != null && anim.parent.bitmap != null && !anim.parent.persist) {
+						anim.parent.persist = true;
+						Memory.uploadToVRAM(anim.parent);
+					}
+					@:privateAccess Memory.cache.set(cacheKey, anim);
+				}
+				return anim;
+			default:
+		}
+
+		var graphic:Null<FlxGraphic> = FlxG.bitmap.get(cacheKey);
+		if (graphic == null) {
+			final bmp = openfl.display.BitmapData.fromFile(cacheKey);
+			if (bmp == null)
+				return null;
+
+			graphic = FlxGraphic.fromBitmapData(bmp, false, cacheKey);
+			if (graphic == null)
+				return null;
+
+			graphic.persist = true;
+			Memory.uploadToVRAM(graphic);
+		}
+
+		final result:Null<Dynamic> = switch (source) {
+			case Sparrow(_, xml):
+				FlxAtlasFrames.fromSparrow(graphic, InfiniteUtil.readText(xml));
+			case LibGDX(_, txt):
+				FlxAtlasFrames.fromLibGdx(graphic, InfiniteUtil.readText(txt));
+			case Texture_PACKER(_, json):
+				FlxAtlasFrames.fromTexturePackerJson(graphic, InfiniteUtil.readText(json));
+			case Static_IMAGE(_):
+				graphic;
+			case Animate(_):
+				null;
+		};
 
 		if (result != null)
-			@:privateAccess core.system.Memory.cache.set(cacheKey, result);
-
-		if ((result is FlxFramesCollection)) {
-			var fc:FlxFramesCollection = cast result;
-			if (fc.parent != null && fc.parent.bitmap != null) {
-				fc.parent.persist = true;
-				@:privateAccess
-				fc.parent.bitmap.getTexture(FlxG.stage.context3D);
-				fc.parent.bitmap.disposeImage();
-			}
-		}
+			@:privateAccess Memory.cache.set(cacheKey, result);
 
 		return result;
 	}

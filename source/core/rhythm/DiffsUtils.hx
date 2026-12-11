@@ -1,7 +1,5 @@
 package core.rhythm;
 
-import sys.FileSystem;
-
 class DiffsUtils {
 	public static var difficulties:Array<String> = [];
 
@@ -15,7 +13,7 @@ class DiffsUtils {
 		difficulties = [];
 		var diffsDir = core.assets.Library.findLib('game/songs/$songFolder/charts/');
 
-		if (diffsDir != null && FileSystem.exists(diffsDir)) {
+		if (diffsDir != null && Paths.exists(diffsDir)) {
 			for (file in sys.FileSystem.readDirectory(diffsDir)) {
 				var diffName = file.replace('.json', '').replace('.osu', '');
 				if (!difficulties.contains(diffName))
@@ -38,12 +36,10 @@ class DiffsUtils {
 			return iA - iB;
 		});
 
-		if (diffCurrent == '' || !difficulties.contains(diffCurrent)) {
+		if (diffCurrent == '' || !difficulties.contains(diffCurrent))
 			diffCurrent = difficulties[0];
-		}
 	}
 
-	public static function getDiffIndex(diff:String):Int {
+	public static function getDiffIndex(diff:String):Int
 		return difficulties.indexOf(diff);
-	}
 }

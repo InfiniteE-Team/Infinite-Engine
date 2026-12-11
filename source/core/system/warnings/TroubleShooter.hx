@@ -17,7 +17,7 @@ class TroubleShooter {
 
 		var folder = './crash/';
 		try {
-			if (!sys.FileSystem.exists(folder))
+			if (!Paths.exists(folder))
 				sys.FileSystem.createDirectory(folder);
 			var date = Date.now().toString().split(' ').join('_').split(':').join('-');
 			sys.io.File.saveContent('${folder}crash_${date}.txt', errorMessage + '\n\n> Crash Handler by InfiniteTeam');

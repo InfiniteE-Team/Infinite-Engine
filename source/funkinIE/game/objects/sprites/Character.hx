@@ -1,21 +1,20 @@
 package funkinIE.game.objects.sprites;
 
+import core.assets.Library;
 import core.graphics.sprites.FunkinSprite;
 import core.schema.data.game.objects.CharacterData;
+import flixel.group.FlxGroup.FlxTypedGroup;
 
 class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
-	public static var parent:Character;
-
 	public var curCharacter:String = 'infinite';
-
 	public var editorMode:Bool = false;
 
 	public var characterData:CharacterData;
 	public var layers:Array<FunkinSprite> = [];
 
-	public var layerMap:Map<String, FunkinSprite> = new Map();
+	public var indexGroup:FlxTypedGroup<flixel.FlxBasic> = null;
 
-	public var layerGroup:flixel.group.FlxGroup.FlxTypedGroup<flixel.FlxBasic> = null;
+	public var layerMap:Map<String, FunkinSprite> = new Map();
 
 	public var isPlayer:Bool = false;
 	public var isSing:Bool = false;
@@ -30,10 +29,13 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 
 	public var cameraOffset:Point = {x: 0, y: 0};
 
+	// V-Slice Support
 	public var zIndex:Int = 0;
 	public var danceEvery:Float = 1;
 	public var characterId(get, never):String;
 	public var cameraFocusPoint(get, never):flixel.math.FlxPoint;
+
+	//
 
 	function get_characterId():String
 		return curCharacter;
@@ -48,15 +50,15 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 
 	public var vslice:funkin.play.character.BaseCharacter = null;
 
-	var _vsliceAnim:String = '';
-	var _vsliceBroken:Map<String, Bool> = new Map();
+	var vsliceAnim:String = '';
+	var vsliceBroken:Map<String, Bool> = new Map();
 
 	function vsliceFailed(method:String, e:Dynamic):Void {
-		_vsliceBroken.set(method, true);
+		vsliceBroken.set(method, true);
 		Console.log('[V-Slice] $curCharacter.$method failed, using the engine one from now on: $e', true);
 	}
 
-	var _vsliceFinished:Bool = false;
+	var vsliceFinished:Bool = false;
 
 	function attachVSlice():Void {
 		detachVSlice();
@@ -82,13 +84,11 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 
 	static final CHAR_ANIMS:Array<String> = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'];
 
-	public static function getCharAnim(direction:Int):String {
+	public static function getCharAnim(direction:Int):String
 		return CHAR_ANIMS[direction % CHAR_ANIMS.length];
-	}
 
 	public function new(id:String, ?curCharacter:String = 'bf', ?x:Float = 0, ?y:Float = 0) {
 		super(id, x, y);
-		parent = this;
 		this.curCharacter = curCharacter;
 		#if HSCRIPT_ALLOWED
 		initScript('game/characters/$curCharacter/$curCharacter');
@@ -105,45 +105,30 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 		switch (curCharacter) {
 			// case 'bf':  hardcoder reference!1
 			default:
-				var charPath:String = Paths.exists('game/characters/$curCharacter/$curCharacter.json') ? 'game/characters/$curCharacter/$curCharacter' : 'data/characters/$curCharacter';
-				if (!Paths.exists('$charPath.json')) {
-					var fallback = curCharacter.startsWith('gf') ? 'gf' : 'infinite';
-					Console.log('[Character] WARNING: No character data found for "$curCharacter" and it will be replaced to $fallback.json');
-					charPath = 'game/characters/$fallback/$fallback';
-				}
+				var basePath = 'game/characters/$curCharacter/$curCharacter';
+				var path = Paths.exists(Library.findLib('$basePath.json')) ? basePath : 'data/characters/$curCharacter';
 
-				characterData = modding.vslice.VSliceCharacters.readCharacter(Paths.getPath(charPath, JSON));
+				characterData = modding.vslice.VSliceCharacters.readCharacter(Paths.getPath(path, JSON));
 
-				if (characterData != null && (characterData.render == null || characterData.gameplay == null)) {
-					Console.log('[Character] WARNING: "$curCharacter" is not a character format the engine reads, using infinite', true);
-					charPath = 'game/characters/infinite/infinite';
-					characterData = modding.vslice.VSliceCharacters.readCharacter(Paths.getPath(charPath, JSON));
-				}
-
-				if (characterData == null) {
-					Console.log('[Character] WARNING: Character data was null, creating Dummy character', true);
+				if (characterData == null)
 					characterData = FormatJson.getCharDataPlaceholder();
-				}
+				if (characterData != null && (characterData.render == null || characterData.gameplay == null))
+					characterData = modding.vslice.VSliceCharacters.readCharacter(Paths.getPath('game/characters/infinite/infinite', JSON));
 
-				idleAfterSing = characterData.gameplay.idleAfterSing ?? true;
-				singTime = characterData.gameplay.singTime ?? 2;
+				var gameplayPos = characterData.gameplay;
+				idleAfterSing = gameplayPos.idleAfterSing ?? true;
+				singTime = gameplayPos.singTime ?? 2;
 
-				var camOff = characterData.gameplay.cameraOffset;
-				cameraOffset = {
-					x: camOff != null ? (camOff[0] ?? 0) : 0,
-					y: camOff != null ? (camOff[1] ?? 0) : 0
-				};
-
-				var gameplayPos = characterData.gameplay.position;
-				if (gameplayPos != null)
-					setPosition(gameplayPos[0] ?? 0, gameplayPos[1] ?? 0);
+				var camOff = gameplayPos.cameraOffset;
+				cameraOffset = {x: camOff != null ? (camOff[0] ?? 0) : 0, y: camOff != null ? (camOff[1] ?? 0) : 0};
+				if (gameplayPos.position != null)
+					setPosition(gameplayPos.position[0] ?? 0, gameplayPos.position[1] ?? 0);
 
 				if (characterData.render.layers != null) {
 					for (layer in characterData.render.layers) {
 						var sprite = new FunkinSprite(0, 0);
 						sprite.loadProps(layer, 'game/characters');
 						layers.push(sprite);
-
 						if (layer.name != null)
 							layerMap.set(layer.name, sprite);
 					}
@@ -198,14 +183,14 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 
 		if (vslice != null && layers.length > 0) {
 			var cur = layers[0].currentAnim;
-			if (cur != _vsliceAnim) {
-				_vsliceAnim = cur;
-				_vsliceFinished = false;
+			if (cur != vsliceAnim) {
+				vsliceAnim = cur;
+				vsliceFinished = false;
 			}
 			var finished = cur != null && cur != '' && layers[0].isFinished(cur);
-			if (finished && !_vsliceFinished)
+			if (finished && !vsliceFinished)
 				modding.vslice.VSliceHooks.call(vslice, 'onAnimationFinished', cur);
-			_vsliceFinished = finished;
+			vsliceFinished = finished;
 		}
 
 		if ((isSing || isMiss) && !isSpecial) {
@@ -226,22 +211,23 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 		if (newCharacter == curCharacter)
 			return;
 
-		var layerCameras:Array<flixel.FlxCamera> = null;
+		var camIndex:Array<flixel.FlxCamera> = null;
 		for (layer in layers) {
 			if (layer != null) {
-				layerCameras = layer.cameras;
+				camIndex = layer.cameras;
 				break;
 			}
 		}
 
 		for (layer in layers) {
 			if (layer != null) {
-				if (layerGroup != null)
-					layerGroup.remove(layer, true);
+				if (indexGroup != null)
+					indexGroup.remove(layer, true);
 				layer.kill();
 				layer.destroy();
 			}
 		}
+
 		layers = [];
 		layerMap.clear();
 
@@ -263,16 +249,16 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 
 		loadSprite();
 
-		if (layerGroup != null) {
-			var at:Int = layerGroup.members.indexOf(this);
+		if (camIndex != null) {
+			var at:Int = indexGroup.members.indexOf(this);
 			for (layer in layers) {
-				if (layerCameras != null)
-					layer.cameras = layerCameras;
+				if (camIndex != null)
+					layer.cameras = camIndex;
 				if (at >= 0) {
-					layerGroup.insert(at, layer);
+					indexGroup.insert(at, layer);
 					at++;
 				} else
-					layerGroup.add(layer);
+					indexGroup.add(layer);
 			}
 		}
 	}
@@ -297,17 +283,16 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 			specialAnimName = null;
 		}
 
-		if (vslice != null && !_vsliceBroken.exists('playAnimation')) {
-			_vsliceAnim = '';
+		if (vslice != null && !vsliceBroken.exists('playAnimation')) {
+			vsliceAnim = '';
 			try {
 				vslice.playAnimation(name, force);
 			} catch (e:Dynamic) {
 				vsliceFailed('playAnimation', e);
 				playAnimRaw(name, force);
 			}
-		} else {
+		} else
 			playAnimRaw(name, force);
-		}
 
 		if (special) {
 			isSpecial = true;
@@ -380,7 +365,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 			return;
 		#end
 
-		if (vslice != null && !_vsliceBroken.exists('dance')) {
+		if (vslice != null && !vsliceBroken.exists('dance')) {
 			try {
 				vslice.dance(false);
 				return;
@@ -419,8 +404,6 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 		for (layer in layers)
 			layer.destroy();
 		layers = [];
-		if (parent == this)
-			parent = null;
 		layerMap = null;
 		super.destroy();
 	};

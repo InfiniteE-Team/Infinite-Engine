@@ -171,12 +171,12 @@ class ChartDefaults {
 
 		var names:Array<String> = [];
 		for (folder in folders) {
-			if (!FileSystem.exists(folder) || !FileSystem.isDirectory(folder))
+			if (!Paths.exists(folder) || !FileSystem.isDirectory(folder))
 				continue;
 			for (entry in FileSystem.readDirectory(folder)) {
 				if (!FileSystem.isDirectory('$folder/$entry'))
 					continue;
-				if (!FileSystem.exists('$folder/$entry/$entry.json'))
+				if (!Paths.exists('$folder/$entry/$entry.json'))
 					continue;
 				if (!names.contains(entry))
 					names.push(entry);
@@ -207,7 +207,7 @@ class ChartDefaults {
 	}
 
 	public static function makeDirs(path:String):Void {
-		if (path == '' || FileSystem.exists(path))
+		if (path == '' || Paths.exists(path))
 			return;
 		var parent = haxe.io.Path.directory(path);
 		if (parent != path)

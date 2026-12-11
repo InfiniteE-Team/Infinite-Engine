@@ -9,11 +9,7 @@ class RGBShader {
 	static function getSrc():String {
 		if (_src == null) {
 			var path = Paths.getPath('noteRGB', 'shaders');
-			if (sys.FileSystem.exists(path)) {
-				_src = sys.io.File.getContent(path);
-			} else {
-				Console.log('Shader not found: $path', true);
-			}
+			_src = sys.io.File.getContent(path);
 		}
 		return _src;
 	}

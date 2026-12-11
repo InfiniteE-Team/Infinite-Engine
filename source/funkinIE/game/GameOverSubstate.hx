@@ -105,11 +105,6 @@ class GameOverSubstate extends states.substates.MusicBeatSubstate {
 	override public function update(elapsed:Float) {
 		super.update(elapsed);
 
-		#if HSCRIPT_ALLOWED
-		if (script.hasScripts)
-			script.call("onUpdate", []);
-		#end
-
 		if (confirm)
 			return;
 

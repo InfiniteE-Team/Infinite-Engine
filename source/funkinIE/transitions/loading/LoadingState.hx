@@ -125,7 +125,7 @@ class LoadingState extends MusicBeatState {
 
 	function loadCharacterData():Void {
 		final folder = core.assets.Library.findLib('menus/loading/characters');
-		if (folder == null || !sys.FileSystem.exists(folder) || !sys.FileSystem.isDirectory(folder))
+		if (folder == null || !Paths.exists(folder) || !sys.FileSystem.isDirectory(folder))
 			return;
 
 		for (file in sys.FileSystem.readDirectory(folder)) {
@@ -177,7 +177,7 @@ class LoadingState extends MusicBeatState {
 	public function enqueueAudio(path:String) {
 		if (path == null)
 			return;
-		var abs = sys.FileSystem.absolutePath(path);
+		var abs = Paths.searchAbsolutePath(path);
 		if (core.audio.Sound.isStreamable(abs))
 			return;
 		if (!audioQueueSet.exists(abs) && !core.audio.Sound.streamedCache.exists(abs)) {
@@ -404,8 +404,6 @@ class LoadingState extends MusicBeatState {
 		loadNext();
 
 		#if HSCRIPT_ALLOWED
-		if (script.hasScripts)
-			script.call("onUpdate", [elapsed]);
 		if (script.callCancellable("onUpdateCancel", [elapsed]))
 			return;
 		#end

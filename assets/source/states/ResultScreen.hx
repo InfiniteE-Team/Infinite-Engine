@@ -2,6 +2,7 @@ import funkinIE.game.PlayStateConfig;
 import flixel.util.FlxGradient;
 import openfl.display.BitmapData;
 import openfl.geom.Matrix;
+import core.config.SaveScore;
 
 class ResultScreen extends ScriptState {
 	var results:FunkinSprite;

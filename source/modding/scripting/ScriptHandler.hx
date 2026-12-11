@@ -154,7 +154,7 @@ class ScriptHandler {
 		return reg.map(content, function(r) {
 			var importPath = r.matched(1);
 			var filePath = globalEnv.importPathToFile(importPath);
-			if (filePath != null && sys.FileSystem.exists(filePath)) {
+			if (filePath != null && Paths.exists(filePath)) {
 				if (!moduleRegistry.exists(filePath))
 					loadModuleFile(filePath, importPath);
 				return '';
@@ -243,7 +243,7 @@ class ScriptHandler {
 		if (paths == null)
 			return;
 		for (i in 0...paths.length) {
-			if (!sys.FileSystem.exists(paths[i]))
+			if (!Paths.exists(paths[i]))
 				continue;
 			var mtime = sys.FileSystem.stat(paths[i]).mtime.getTime();
 			if (mtime > modifiedTimes[i])
@@ -315,8 +315,8 @@ class ScriptHandler {
 		scripts[i].parse(content);
 		scripts[i].start();
 		setupScript(scripts[i]);
+
 		modifiedTimes[i] = sys.FileSystem.stat(paths[i]).mtime.getTime();
-		scripts[i].call('postCreate', []);
 		Console.log('[ScriptHandler] hot-reloaded: ${paths[i]}');
 	}
 

@@ -18,9 +18,9 @@ class Library {
 		baseFolder = haxe.io.Path.join([externalBase, 'assets']);
 
 		for (folder in [modsFolder, baseFolder]) {
-			if (!sys.FileSystem.exists(folder)) {
+			if (!Paths.exists(folder)) {
 				try {
-					sys.FileSystem.createDirectory(folder);
+					FileSystem.createDirectory(folder);
 				} catch (e:Dynamic) {
 					Console.log('could not create $folder: $e', true);
 				}
@@ -34,13 +34,13 @@ class Library {
 	public static function getAvailableMods():Array<String> {
 		var modNames:Array<String> = [];
 
-		if (!FileSystem.exists(modsFolder)) {
+		if (!Paths.exists(modsFolder)) {
 			try {
 				FileSystem.createDirectory(modsFolder);
 			} catch (e:Dynamic) {}
 		}
 
-		if (FileSystem.exists(modsFolder) && FileSystem.isDirectory(modsFolder)) {
+		if (Paths.exists(modsFolder) && FileSystem.isDirectory(modsFolder)) {
 			for (item in FileSystem.readDirectory(modsFolder)) {
 				if (item.startsWith('.') || item == '__MACOSX')
 					continue;
@@ -64,7 +64,7 @@ class Library {
 		var savedMod = SaveData.data.currentMod;
 		var savedOnMod = SaveData.data.onMod;
 
-		if (savedMod != null && savedMod != '' && ModsRegistry.mods.contains(savedMod)) {
+		if (savedMod != '' && ModsRegistry.mods.contains(savedMod)) {
 			ModsRegistry.currentMod = savedMod;
 			ModsRegistry.onMod = savedOnMod != null ? savedOnMod : true;
 		} else {
@@ -76,7 +76,7 @@ class Library {
 	public static function findLib(file:String):String {
 		if (ModsRegistry.onMod && ModsRegistry.currentMod != null && ModsRegistry.currentMod != '') {
 			var currentModPath = '$modsFolder/${ModsRegistry.currentMod}/$file';
-			if (FileSystem.exists(currentModPath)) {
+			if (Paths.exists(currentModPath)) {
 				@:privateAccess core.system.Memory.pathCache.set(file, currentModPath);
 				return currentModPath;
 			}
@@ -92,7 +92,7 @@ class Library {
 		if (ModsRegistry.onMod) {
 			if (ModsRegistry.currentMod != null && ModsRegistry.currentMod != '') {
 				var sharedPath = '$modsFolder/${ModsRegistry.currentMod}/shared/$file';
-				if (modding.vslice.VSlice.isActive() && FileSystem.exists(sharedPath)) {
+				if (modding.vslice.VSlice.isActive() && Paths.exists(sharedPath)) {
 					@:privateAccess
 					core.system.Memory.pathCache.set(file, sharedPath);
 					return sharedPath;
@@ -102,7 +102,7 @@ class Library {
 					var rest = file.substr('game/'.length);
 					// base game files the mod expects, its _merge patches are written against these -JloorDev
 					for (vslicePath in ['$modsFolder/${ModsRegistry.currentMod}/data/$rest', '$baseFolder/vslice/$rest'])
-						if (FileSystem.exists(vslicePath)) {
+						if (Paths.exists(vslicePath)) {
 							@:privateAccess
 							core.system.Memory.pathCache.set(file, vslicePath);
 							return vslicePath;
@@ -112,7 +112,7 @@ class Library {
 		}
 
 		var basePath = '$baseFolder/$file';
-		if (FileSystem.exists(basePath)) {
+		if (Paths.exists(basePath)) {
 			@:privateAccess
 			core.system.Memory.persistentPathCache.set(file, basePath);
 			return basePath;

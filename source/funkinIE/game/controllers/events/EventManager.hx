@@ -211,7 +211,7 @@ class EventManager {
 			if (mod != '')
 				dirs.push('${core.assets.Library.modsFolder}/$mod/game/events');
 			for (dir in dirs)
-				if (sys.FileSystem.exists(dir) && sys.FileSystem.isDirectory(dir))
+				if (Paths.exists(dir) && sys.FileSystem.isDirectory(dir))
 					for (file in sys.FileSystem.readDirectory(dir)) {
 						var name = haxe.io.Path.withoutExtension(file);
 						var ext = haxe.io.Path.extension(file);
@@ -270,7 +270,7 @@ class EventManager {
 			if (loadedScripts.contains(event.name))
 				continue;
 			var path = Paths.getPath('events/' + event.name, 'script');
-			if (path == null || !sys.FileSystem.exists(path)) {
+			if (path == null || !Paths.exists(path)) {
 				loadedScripts.push(event.name);
 				continue;
 			}

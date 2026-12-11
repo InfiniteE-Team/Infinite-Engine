@@ -6,9 +6,10 @@ import modding.scripting.ScriptHandler;
 #end
 import funkinIE.game.controllers.InputController;
 import core.rhythm.RhythmTracker;
+import core.ui.InfoHelpDebug;
 
 class MusicBeatSubstate extends Substate {
-	var tracker:core.rhythm.RhythmTracker;
+	var tracker:RhythmTracker;
 
 	#if HSCRIPT_ALLOWED
 	var script:ScriptHandler;
@@ -21,7 +22,7 @@ class MusicBeatSubstate extends Substate {
 		#end
 		super.create();
 
-		tracker = new core.rhythm.RhythmTracker();
+		tracker = new RhythmTracker();
 
 		#if HSCRIPT_ALLOWED
 		script.call("onCreate", []);
@@ -30,9 +31,7 @@ class MusicBeatSubstate extends Substate {
 
 	#if HSCRIPT_ALLOWED
 	function initScript() {
-		var theclass = Type.getClass(this);
-		var className = Type.getClassName(theclass).split('.').pop();
-
+		var className = Type.getClassName(Type.getClass(this)).split('.').pop();
 		script = new ScriptHandler(this);
 		script.load(Paths.getPath(className, 'substates'));
 		script.executeAll();
@@ -49,8 +48,8 @@ class MusicBeatSubstate extends Substate {
 
 		tracker.check(stepHit, beatHit);
 
-		if (core.ui.InfoHelpDebug.instance != null)
-			core.ui.InfoHelpDebug.instance.tracker = tracker;
+		if (InfoHelpDebug.instance != null)
+			InfoHelpDebug.instance.tracker = tracker;
 
 		#if HSCRIPT_ALLOWED
 		script.call("onUpdate", [elapsed]);

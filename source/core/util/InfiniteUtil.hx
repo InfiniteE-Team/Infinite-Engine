@@ -8,7 +8,7 @@ class InfiniteUtil {
 
 	// fix BOM, invisible caracter - JloorDev
 	public static function readText(path:String):String {
-		if (!sys.FileSystem.exists(path))
+		if (!Paths.exists(path))
 			return "";
 		var text = sys.io.File.getContent(path);
 		if (text.length > 0 && text.charCodeAt(0) == 0xFEFF)

@@ -2,9 +2,8 @@ package modding.scripting;
 
 import hxscript.Config;
 import hxscript.setup.Boot;
+import hxscript.setup.Shims;
 import funkinIE.game.modchart.modifiers.Modifiers;
-import modding.editors.DebugMenu;
-import funkinIE.menus.CreditsState;
 
 class ScriptGlobals {
 	static var initialized:Bool = false;
@@ -72,18 +71,13 @@ class ScriptGlobals {
 		initialized = true;
 
 		#if HSCRIPT_ALLOWED
-		hxscript.Config.interpClass = modding.scripting.GameInterp;
+		Config.interpClass = modding.scripting.GameInterp;
 		Boot.importGlobals(hxClassPaths);
 		registerValues((k, v) -> Config.globalVariables.set(k, v));
 
 		ScriptHandler.globalEnv.scriptFolders = [core.assets.Library.baseFolder];
 
-		#if windows
-		Config.globalVariables.set('WindowsAPI', winapi.WindowsAPI);
-		Config.globalVariables.set('WindowsGDI', winapi.gdi.WindowsGDI);
-		#end
-
-		hxscript.setup.Shims.register();
+		Shims.register();
 
 		#if hxscript_cppia
 		hxscript.compile.Compiler.ambient = hxClassPaths;
@@ -92,6 +86,12 @@ class ScriptGlobals {
 	}
 
 	static function registerValues(set:String->Dynamic->Void):Void {
+		// Config Windows
+		#if windows
+		set('WindowsAPI', winapi.WindowsAPI);
+		set('WindowsGDI', winapi.gdi.WindowsGDI);
+		#end
+
 		// Flixel
 		set("FlxG", flixel.FlxG);
 		set("FlxSprite", flixel.FlxSprite);
@@ -103,64 +103,25 @@ class ScriptGlobals {
 		set("FlxMath", flixel.math.FlxMath);
 		// Engine
 		set("Camera", core.graphics.Camera);
-		set("Bar", funkinIE.game.objects.Bar);
-		set("PlayState", funkinIE.game.PlayState);
-		set("Alphabet", funkinIE.menus.objects.Alphabet);
-		set("Character", funkinIE.game.objects.sprites.Character);
-		set("Stage", funkinIE.game.objects.sprites.Stage);
 		set("Paths", core.assets.Paths);
 		set("FunkinSprite", core.graphics.sprites.FunkinSprite);
-		set("RhythmCore", RhythmCore);
-		set("FPSCounter", core.ui.FPSCounter);
-		set("ScriptHandler", modding.scripting.ScriptHandler);
 		set("Controls", Controls);
-		#if FORCE_TOUCH
-		set("TouchInput", TouchInput);
-		#end
 		set("MusicBeatState", states.MusicBeatState);
 		set("StoryMenuState", funkinIE.menus.StoryMenuState);
-		// Json
-		set("Json", haxe.Json);
-		set("FormatJson", FormatJson);
-		set("SaveScore", core.config.SaveScore);
 		set("SaveData", SaveData);
-		set("OptionType", core.schema.enums.OptionType);
-		// Audio
-		set("Sound", core.audio.Sound);
-		set("SoundFX", core.audio.SoundFX);
 		set("MasterAudio", core.audio.MasterAudio);
-		set("GameAudio", core.audio.GameAudio);
-		// Cutscenes
-		set("VideoState", funkinIE.cutscenes.VideoState);
-		set("VideoSprite", funkinIE.game.objects.cutscenes.VideoSprite);
-		// Scripting
 		set("ScriptState", modding.scripting.interfaces.ScriptState);
 		set("ScriptSubstate", modding.scripting.interfaces.ScriptSubstate);
-		set("ScriptClass", modding.scripting.types.ScriptClass);
-		set("Song", funkinIE.game.Song);
-		// Debug / System
 		set("Console", Console);
-		set("FileSystem", sys.FileSystem);
-		set("File", sys.io.File);
-		// OpenFL
-		set("Capabilities", openfl.system.Capabilities);
+		set("Alphabet", funkinIE.menus.objects.Alphabet);
+		// Cutscenes
+		set("VideoState", funkinIE.cutscenes.VideoState);
 		// Render
 		set("CustomShader", core.graphics.shaders.CustomShader);
-		// Modchart
-		set("ModchartSystem", funkinIE.game.modchart.ModchartSystem);
 		// Config global
 		set("globalConfig", core.ConfigMain.globalData);
 		set("modData", modding.mods.ModData.ModConfig.modData);
-		// Foxlite
-		set("FoxBasic", foxlite.FoxBasic);
-		set("FoxCache", foxlite.FoxCache);
-		set("FoxCamera", foxlite.FoxCamera);
-		set("FoxInstancedModel", foxlite.FoxInstancedModel);
-		set("FoxModel", foxlite.FoxModel);
-		set("FoxObject", foxlite.FoxObject);
-		set("FoxOfflineScene", foxlite.FoxOfflineScene);
-		set("FoxScene", foxlite.FoxScene);
-		set("FoxShader", foxlite.FoxShader);
+
 		// Modifiers
 		set("XModifier", XModifier);
 		set("YDModifier", YDModifier);

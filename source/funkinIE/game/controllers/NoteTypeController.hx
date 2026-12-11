@@ -8,7 +8,7 @@ class NoteTypeController {
 
 	public function new() {}
 
-	public function initFromNotes(notes:Array<Dynamic>):Void {
+	public function initNoteType(notes:Array<Dynamic>):Void {
 		if (notes == null)
 			return;
 		for (data in notes) {
@@ -17,7 +17,7 @@ class NoteTypeController {
 				continue;
 
 			var path = Paths.getPath('notetypes/$type', 'script');
-			if (path == null || !sys.FileSystem.exists(path))
+			if (path == null || !Paths.exists(path))
 				continue;
 
 			var handler = new ScriptHandler(null);

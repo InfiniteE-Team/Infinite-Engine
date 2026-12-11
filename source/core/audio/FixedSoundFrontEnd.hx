@@ -8,9 +8,9 @@ class FixedSoundFrontEnd extends flixel.system.frontEnds.SoundFrontEnd {
 		if ((asset is String)) {
 			var path:String = cast asset;
 			if (path != null) {
-				if (sys.FileSystem.exists(path)) {
+				if (Paths.exists(path)) {
 					try {
-						return openfl.media.Sound.fromFile(sys.FileSystem.absolutePath(path));
+						return openfl.media.Sound.fromFile(Paths.searchAbsolutePath(path));
 					} catch (e:Dynamic) {
 						Console.log("Error loading sound", true);
 					}

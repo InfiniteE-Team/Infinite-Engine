@@ -1,4 +1,5 @@
 package core.schema.data;
+
 import sys.FileSystem;
 
 class JsonWatcher {
@@ -11,7 +12,7 @@ class JsonWatcher {
 	static final COOLDOWN_SECS:Float = 0.3;
 
 	public static function watch(path:String, ?callback:Void->Void):Void {
-		if (path == null || !FileSystem.exists(path))
+		if (path == null || !Paths.exists(path))
 			return;
 		if (paths.contains(path))
 			return;
@@ -26,12 +27,12 @@ class JsonWatcher {
 		return FormatJson.readJson(path);
 	}
 
-    public static function updateSwitch():Void {
+	public static function updateSwitch():Void {
 		if (paths.length == 0)
 			return;
 
 		for (i in 0...paths.length) {
-			if (!FileSystem.exists(paths[i]))
+			if (!Paths.exists(paths[i]))
 				continue;
 
 			var currentMtime = FileSystem.stat(paths[i]).mtime.getTime();
@@ -49,7 +50,7 @@ class JsonWatcher {
 		}
 
 		for (i in 0...paths.length) {
-			if (!FileSystem.exists(paths[i]))
+			if (!Paths.exists(paths[i]))
 				continue;
 
 			var currentMtime = FileSystem.stat(paths[i]).mtime.getTime();

@@ -12,7 +12,7 @@ class ScriptEnvironment extends Environment {
 			return found;
 
 		var filePath = importPathToFile(path);
-		if (filePath != null && sys.FileSystem.exists(filePath)) {
+		if (filePath != null && Paths.exists(filePath)) {
 			ScriptHandler.loadModuleFile(filePath, path);
 			return super.resolve(path);
 		}
@@ -26,13 +26,13 @@ class ScriptEnvironment extends Environment {
 		var mod = modding.mods.ModsRegistry.currentMod;
 		if (mod != null && mod != '') {
 			var path = '${core.assets.Library.modsFolder}/$mod/$reload';
-			if (sys.FileSystem.exists(path))
+			if (Paths.exists(path))
 				return path;
 		}
 
 		for (folder in scriptFolders) {
 			var path = '$folder/$reload';
-			if (sys.FileSystem.exists(path))
+			if (Paths.exists(path))
 				return path;
 		}
 

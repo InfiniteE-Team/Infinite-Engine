@@ -1,6 +1,5 @@
 package core.schema.data.song;
 
-import sys.FileSystem;
 import core.schema.data.song.ports.*;
 
 class ChartPorter {
@@ -31,7 +30,7 @@ class ChartPorter {
 	}
 
 	public static function tryConvertOsu(osuPath:String):Null<SongData> {
-		if (osuPath == null || !FileSystem.exists(osuPath))
+		if (osuPath == null || !Paths.exists(osuPath))
 			return null;
 
 		return OsuPorter.readOsu(osuPath);

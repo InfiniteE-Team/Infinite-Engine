@@ -1,7 +1,7 @@
 package funkinIE.game;
 
 @:scriptable
-class Song implements modding.scripting.PlayStateHooks {
+class Song {
 	var state:PlayState;
 
 	public function new(state:PlayState) {

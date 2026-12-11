@@ -222,7 +222,7 @@ class FunkinPreloader extends MusicBeatState {
 	 * @param rootDir The scan root — used to strip the prefix from each key.
 	 */
 	function scanForImages(dir:String, rootDir:String):Void {
-		if (!FileSystem.exists(dir) || !FileSystem.isDirectory(dir))
+		if (!Paths.exists(dir) || !FileSystem.isDirectory(dir))
 			return;
 
 		var cleanDir = dir.replace('\\', '/');
@@ -248,7 +248,7 @@ class FunkinPreloader extends MusicBeatState {
 	 * @param rootDir Unused structurally; kept symmetric with `scanForImages`.
 	 */
 	function scanForAudio(dir:String, rootDir:String):Void {
-		if (!FileSystem.exists(dir) || !FileSystem.isDirectory(dir))
+		if (!Paths.exists(dir) || !FileSystem.isDirectory(dir))
 			return;
 
 		for (item in FileSystem.readDirectory(dir)) {
@@ -257,7 +257,7 @@ class FunkinPreloader extends MusicBeatState {
 			if (FileSystem.isDirectory(fullPath)) {
 				scanForAudio(fullPath, rootDir);
 			} else if (item.endsWith('.ogg')) {
-				var absPath = FileSystem.absolutePath(fullPath);
+				var absPath = Paths.searchAbsolutePath(fullPath);
 				if (Sound.isStreamable(absPath))
 					continue;
 

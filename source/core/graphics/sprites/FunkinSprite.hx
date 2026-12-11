@@ -60,8 +60,8 @@ class FunkinSprite extends animate.FlxAnimate {
 			?key:String):flixel.FlxSprite {
 		if ((graphic is String)) {
 			var path:String = cast graphic;
-			if (path != null && sys.FileSystem.exists(path)) {
-				if (sys.FileSystem.exists('$path/Animation.json')) {
+			if (path != null && Paths.exists(path)) {
+				if (Paths.exists('$path/Animation.json')) {
 					frames = cast FlxAnimateFrames.fromAnimate(path);
 					assetLoaded = true;
 					return this;
@@ -76,21 +76,21 @@ class FunkinSprite extends animate.FlxAnimate {
 				core.system.Memory.uploadToVRAM(flxGraphic);
 
 				var xmlPath = path.substr(0, path.lastIndexOf('.')) + '.xml';
-				if (sys.FileSystem.exists(xmlPath)) {
+				if (Paths.exists(xmlPath)) {
 					frames = FlxAtlasFrames.fromSparrow(flxGraphic, InfiniteUtil.readText(xmlPath));
 					assetLoaded = true;
 					return this;
 				}
 
 				var jsonPath = path.substr(0, path.lastIndexOf('.')) + '.json';
-				if (sys.FileSystem.exists(jsonPath)) {
+				if (Paths.exists(jsonPath)) {
 					frames = FlxAtlasFrames.fromTexturePackerJson(flxGraphic, InfiniteUtil.readText(jsonPath));
 					assetLoaded = true;
 					return this;
 				}
 
 				var txtPath = path.substr(0, path.lastIndexOf('.')) + '.txt';
-				if (sys.FileSystem.exists(txtPath)) {
+				if (Paths.exists(txtPath)) {
 					frames = FlxAtlasFrames.fromLibGdx(flxGraphic, InfiniteUtil.readText(txtPath));
 					assetLoaded = true;
 					return this;

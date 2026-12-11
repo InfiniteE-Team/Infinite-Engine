@@ -65,7 +65,7 @@ class CrashState extends MusicBeatState {
 	function saveCrashLog():Void {
 		try {
 			var folder = './crash/';
-			if (!sys.FileSystem.exists(folder))
+			if (!Paths.exists(folder))
 				sys.FileSystem.createDirectory(folder);
 			var date = Date.now().toString().split(' ').join('_').split(':').join('-');
 			sys.io.File.saveContent('${folder}crash_${date}.txt', crashLog + '\n\n> Crash Handler by InfiniteTeam');

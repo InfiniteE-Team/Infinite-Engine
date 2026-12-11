@@ -20,7 +20,7 @@ class CursorConfig extends FunkinSprite {
 		var file = core.assets.Library.findLib('general/cursor/${cursorProps.path}.png');
 
 		var rawBitmap:openfl.display.BitmapData = null;
-		if (file != null && sys.FileSystem.exists(file))
+		if (file != null && Paths.exists(file))
 			rawBitmap = openfl.display.BitmapData.fromFile(file);
 
 		if (rawBitmap == null)

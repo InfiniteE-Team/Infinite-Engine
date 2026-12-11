@@ -108,7 +108,7 @@ class SaveData {
 				startMod = null;
 			} else {
 				var modsFolder = core.assets.Library.modsFolder;
-				if (sys.FileSystem.exists(modsFolder)) {
+				if (Paths.exists(modsFolder)) {
 					for (mod in sys.FileSystem.readDirectory(modsFolder)) {
 						var meta = modding.mods.ModData.ModConfig.loadForMod(mod);
 						if (meta != null && meta.startingMod == true) {

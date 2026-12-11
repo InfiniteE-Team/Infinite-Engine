@@ -280,11 +280,6 @@ class FreeplayState extends MusicBeatState {
 	override public function update(elapsed:Float) {
 		super.update(elapsed);
 
-		#if HSCRIPT_ALLOWED
-		if (script.hasScripts)
-			script.call("onUpdate", [elapsed]);
-		#end
-
 		if (songScore != intendedScore) {
 			var newScore = Math.floor(FlxMath.lerp(songScore, intendedScore, FlxMath.bound(elapsed * 16, 0, 1)));
 			if (newScore == songScore)
@@ -427,7 +422,7 @@ class FreeplayState extends MusicBeatState {
 					'music') ?? Paths.getPath('songs/$songSelected/Inst-$diffName.ogg');
 				var genericInstPath = Paths.getPath('game/songs/$songSelected/audio/Inst.ogg') ?? Paths.getPath('songs/$songSelected/Inst.ogg');
 
-				var instPath = (diffName != '' && sys.FileSystem.exists(diffInstPath)) ? diffInstPath : genericInstPath;
+				var instPath = (diffName != '' && Paths.exists(diffInstPath)) ? diffInstPath : genericInstPath;
 
 				core.audio.MasterAudio.playMenu(instPath, 0.6, bpm);
 			}

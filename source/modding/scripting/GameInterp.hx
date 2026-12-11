@@ -4,7 +4,6 @@ import hxscript.runtime.Interp;
 import hxscript.syntax.Expr;
 import hxscript.syntax.ExprTools;
 
-@:access(hxscript.runtime.Interp)
 class GameInterp extends Interp {
 	public var context:Dynamic = null;
 
@@ -15,7 +14,7 @@ class GameInterp extends Interp {
 
 	static var functionFieldCache:Map<String, Bool> = new Map();
 
-	var _resolving:Map<String, Bool> = new Map();
+	var resolving:Map<String, Bool> = new Map();
 
 	public function new(?env, ?parent) {
 		super(env, parent);
@@ -23,7 +22,7 @@ class GameInterp extends Interp {
 
 	public function setContext(value:Dynamic):Void {
 		context = value;
-		_resolving.clear();
+		resolving.clear();
 
 		if (value == null) {
 			instanceFields = new Map();
@@ -57,30 +56,29 @@ class GameInterp extends Interp {
 		fieldCache.set(sKey, staticFields);
 	}
 
-	override public function isResolvable(id:String):Bool {
+	override public function isResolvable(id:String):Bool
 		return super.isResolvable(id) || (context != null && (instanceFields.exists(id) || staticFields.exists(id)));
-	}
 
 	override public function resolve(id:String):Dynamic {
 		if (variables.exists(id))
 			return variables.get(id);
 		if (context != null) {
-			if (_resolving.exists(id))
+			if (resolving.exists(id))
 				return null;
 
 			if (staticFields.exists(id)) {
-				_resolving.set(id, true);
+				resolving.set(id, true);
 				var v = Reflect.getProperty(Type.getClass(context), id);
-				_resolving.remove(id);
+				resolving.remove(id);
 				if (Reflect.isFunction(v))
 					variables.set(id, v);
 				return v;
 			}
 
 			if (instanceFields.exists(id)) {
-				_resolving.set(id, true);
+				resolving.set(id, true);
 				var v = Reflect.getProperty(context, id);
-				_resolving.remove(id);
+				resolving.remove(id);
 				if (Reflect.isFunction(v))
 					variables.set(id, v);
 				return v;

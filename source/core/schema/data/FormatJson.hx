@@ -11,14 +11,14 @@ class FormatJson {
 		if (_configured)
 			return;
 		_configured = true;
-		Config.FILE_CHECKER = sys.FileSystem.exists;
+		Config.FILE_CHECKER = Paths.exists;
 		Config.FILE_READER = InfiniteUtil.readText;
 		Config.PATH = '';
 		Config.EXTENSION = '';
 	}
 
 	public static function readJson<T>(data:String, ?callback:Void->Void):Null<T> {
-		if (data == null || !sys.FileSystem.exists(data))
+		if (data == null || !Paths.exists(data))
 			return null;
 
 		#if HSCRIPT_ALLOWED

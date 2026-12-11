@@ -146,7 +146,7 @@ class GameAudio extends flixel.group.FlxGroup.FlxTypedGroup<FlxSound> {
 	}
 
 	function audioFromPath(path:String, onfinish:() -> Void):Sound {
-		if (!sys.FileSystem.exists(path))
+		if (!Paths.exists(path))
 			return null;
 		var sound = new Sound(MUSIC, path);
 		sound.volume = 1.0;
@@ -161,7 +161,7 @@ class GameAudio extends flixel.group.FlxGroup.FlxTypedGroup<FlxSound> {
 
 	function vocalsFromAbsPath(SONG:SongConfig):Void {
 		var audioDir = SONG.absolutePath + '/audio';
-		if (!sys.FileSystem.exists(audioDir))
+		if (!Paths.exists(audioDir))
 			return;
 		var stems:Array<{id:String, path:String}> = [];
 		for (char in SONG.chars) {
@@ -169,7 +169,7 @@ class GameAudio extends flixel.group.FlxGroup.FlxTypedGroup<FlxSound> {
 				if (candidate == null || candidate == '')
 					continue;
 				var p = '$audioDir/Voices-$candidate.ogg';
-				if (sys.FileSystem.exists(p) && !Lambda.exists(stems, s -> s.path == p)) {
+				if (Paths.exists(p) && !Lambda.exists(stems, s -> s.path == p)) {
 					stems.push({id: char.id, path: p});
 					break;
 				}
@@ -177,7 +177,7 @@ class GameAudio extends flixel.group.FlxGroup.FlxTypedGroup<FlxSound> {
 		}
 		if (stems.length == 0) {
 			var p = '$audioDir/Voices' + (SONG.vocPrefix ?? '') + '.ogg';
-			if (sys.FileSystem.exists(p))
+			if (Paths.exists(p))
 				stems.push({id: 'default', path: p});
 		}
 

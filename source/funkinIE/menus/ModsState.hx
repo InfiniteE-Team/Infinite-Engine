@@ -71,25 +71,21 @@ class ModsState extends MusicBeatState {
 	var sinceClick:Float = 99;
 	var lastClickIndex:Int = -1;
 
-	var mouseWasVisible:Bool = false;
-
 	public function new() {
 		super();
 	}
 
 	function reloadModMenu() {
-		Library.reloadMods();
-
 		if (ModsRegistry.mods.length > 0) {
 			for (i in 0...ModsRegistry.mods.length) {
 				var modName = ModsRegistry.mods[i];
 				var modsFolder = core.assets.Library.modsFolder;
 
 				var graphic:String = '$modsFolder/$modName/iconMod.png';
-				if (!sys.FileSystem.exists(graphic)) {
+				if (!Paths.exists(graphic)) {
 					graphic = '$modsFolder/$modName/_polymod_icon.png';
 				}
-				if (!sys.FileSystem.exists(graphic))
+				if (!Paths.exists(graphic))
 					graphic = Paths.getPath('menus/mods/fallback-icon', 'image');
 
 				var modMeta = modding.mods.ModData.ModConfig.loadForMod(modName);
@@ -126,7 +122,6 @@ class ModsState extends MusicBeatState {
 					shownTitle: ''
 				});
 			}
-
 			changeSelection(0);
 		} else
 			showNoModsText();
@@ -135,8 +130,8 @@ class ModsState extends MusicBeatState {
 	override public function create() {
 		super.create();
 
-		mouseWasVisible = FlxG.mouse.visible;
-		FlxG.mouse.visible = true;
+		if (!FlxG.mouse.visible)
+			FlxG.mouse.visible = true;
 
 		core.audio.MasterAudio.playMenu(Paths.getPath('menus/mods/mod-menu-ambience/mod-menu-ambience', 'music'), 0.8, 67);
 
@@ -291,6 +286,7 @@ class ModsState extends MusicBeatState {
 
 		pendingDelete = -1;
 		lastClickIndex = -1;
+		Library.reloadMods();
 		reloadModMenu();
 
 		updateScrollLimits();
@@ -659,7 +655,8 @@ class ModsState extends MusicBeatState {
 		if (camMods != null)
 			FlxG.cameras.remove(camMods, true);
 		camMods = null;
-		FlxG.mouse.visible = mouseWasVisible;
+		if (FlxG.mouse.visible)
+			FlxG.mouse.visible = false;
 		super.destroy();
 	}
 }

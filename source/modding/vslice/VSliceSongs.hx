@@ -66,7 +66,7 @@ class VSliceSongs {
 				priority: weeks.length,
 				weekGraphic: level.titleAsset != null ? stripLibrary(level.titleAsset) : null,
 				chars: [],
-				charProps: [for (i => p in (level.props ?? [] : Array<Dynamic>)) storyProp(p, i)].filter(p -> p != null),
+				charProps: [for (i => p in (level.props ?? []:Array<Dynamic>)) storyProp(p, i)].filter(p -> p != null),
 				color: level.background,
 				description: name,
 				songs: songs
@@ -115,8 +115,10 @@ class VSliceSongs {
 					ids.push(s.song);
 
 		var dir = '${modRoot()}/data/songs';
-		if (FileSystem.exists(dir)) {
-			var rest = [for (f in FileSystem.readDirectory(dir)) if (!ids.contains(f) && FileSystem.isDirectory('$dir/$f')) f];
+		if (Paths.exists(dir)) {
+			var rest = [
+				for (f in FileSystem.readDirectory(dir)) if (!ids.contains(f) && FileSystem.isDirectory('$dir/$f')) f
+			];
 			rest.sort(Reflect.compare);
 			ids = ids.concat(rest);
 		}

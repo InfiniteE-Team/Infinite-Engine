@@ -1,4 +1,4 @@
-package core.audio;
+package core.audio.visualizer;
 
 import flixel.math.FlxMath;
 import flixel.sound.FlxSound;
@@ -92,11 +92,18 @@ class Analyzer {
 
 	public function checkAndSetBuffer() {
 		if (snd != null && snd.playing) {
+			@:privateAccess
 			if (!setBuffer) {
 				// Math.pow3
-				@:privateAccess
-				var buf = snd._channel.__audioSource.buffer;
 
+				var buf:lime.media.AudioBuffer = null;
+				if (snd._channel != null && snd._channel.__audioSource != null && snd._channel.__audioSource.buffer != null)
+					buf = snd._channel.__audioSource.buffer;
+				else if (snd._sound != null && snd._sound.__buffer != null)
+					buf = snd._sound.__buffer;
+
+				if (buf == null || buf.data == null)
+					return;
 				// @:privateAccess
 				audioData = cast buf.data; // jank and hacky lol! kinda busted on HTML5 also!!
 				sampleRate = buf.sampleRate;
