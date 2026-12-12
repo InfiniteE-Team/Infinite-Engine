@@ -1,6 +1,5 @@
 package funkin.data.event;
 
-
 class SongEventSchema {
 	public var fields:Array<Dynamic>;
 

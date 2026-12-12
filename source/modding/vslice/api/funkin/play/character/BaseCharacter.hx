@@ -3,7 +3,6 @@ package funkin.play.character;
 import flixel.math.FlxPoint;
 import funkinIE.game.objects.sprites.Character;
 
-// V-Slice BaseCharacter for character scripts: wraps the engine Character, which keeps drawing and singing -JloorDev
 @:scriptable
 class BaseCharacter {
 	public var characterId:String;
@@ -69,6 +68,9 @@ class BaseCharacter {
 	function body()
 		return host?.layers[0];
 
+	function layers():Array<core.graphics.sprites.FunkinSprite>
+		return host?.layers ?? [];
+
 	function get_x():Float
 		return host?.x ?? 0;
 
@@ -91,9 +93,8 @@ class BaseCharacter {
 		return body()?.alpha ?? 1;
 
 	function set_alpha(v:Float):Float {
-		if (host != null)
-			for (l in host.layers)
-				l.alpha = v;
+		for (l in layers())
+			l.alpha = v;
 		return v;
 	}
 
@@ -101,9 +102,8 @@ class BaseCharacter {
 		return body()?.visible ?? false;
 
 	function set_visible(v:Bool):Bool {
-		if (host != null)
-			for (l in host.layers)
-				l.visible = v;
+		for (l in layers())
+			l.visible = v;
 		return v;
 	}
 
@@ -111,13 +111,11 @@ class BaseCharacter {
 		return body()?.flipX ?? false;
 
 	function set_flipX(v:Bool):Bool {
-		if (host != null)
-			for (l in host.layers)
-				l.flipX = v;
+		for (l in layers())
+			l.flipX = v;
 		return v;
 	}
 
-	// characters are drawn in the stage's character layer -JloorDev
 	function get_zIndex():Int {
 		if (host == null)
 			return 0;
@@ -134,9 +132,8 @@ class BaseCharacter {
 		return body()?.shader;
 
 	function set_shader(v:Dynamic):Dynamic {
-		if (host != null)
-			for (l in host.layers)
-				l.shader = v;
+		for (l in layers())
+			l.shader = v;
 		return v;
 	}
 
@@ -144,9 +141,8 @@ class BaseCharacter {
 		return body()?.color ?? 0xFFFFFFFF;
 
 	function set_color(v:Int):Int {
-		if (host != null)
-			for (l in host.layers)
-				l.color = v;
+		for (l in layers())
+			l.color = v;
 		return v;
 	}
 
@@ -169,38 +165,31 @@ class BaseCharacter {
 		return host?.cameras;
 
 	function set_cameras(v:Array<flixel.FlxCamera>):Array<flixel.FlxCamera> {
-		if (host != null) {
-			host.cameras = v;
-			for (l in host.layers)
-				l.cameras = v;
-		}
+		for (o in drawables())
+			o.cameras = v;
 		return v;
 	}
 
 	function get_scrollFactor():FlxPoint
 		return host?.scrollFactor;
 
-	public function kill():Void {
-		if (host != null)
-			for (o in drawables())
-				o.kill();
-	}
+	public function kill():Void
+		for (o in drawables())
+			o.kill();
 
-	public function revive():Void {
-		if (host != null)
-			for (o in drawables())
-				o.revive();
-	}
+	public function revive():Void
+		for (o in drawables())
+			o.revive();
 
 	function drawables():Array<flixel.FlxBasic> {
-		var list:Array<flixel.FlxBasic> = [for (l in host.layers) l];
-		list.push(host);
+		var list:Array<flixel.FlxBasic> = [for (l in layers()) l];
+		if (host != null)
+			list.push(host);
 		return list;
 	}
 
 	var _group:flixel.group.FlxGroup = null;
 
-	// what a script adds to a state: the layers draw, the character only places them -JloorDev
 	public function asGroup():flixel.group.FlxGroup {
 		if (_group == null && host != null) {
 			_group = new flixel.group.FlxGroup();
@@ -236,10 +225,9 @@ class BaseCharacter {
 
 	public function getFramesWithKeyword(keyword:String):Array<animate.internal.Frame> {
 		var result:Array<animate.internal.Frame> = [];
-		if (host != null)
-			for (l in host.layers)
-				if (l.isAnimate)
-					result = result.concat(funkin.graphics.FunkinSprite.framesWithKeyword(l.library, keyword));
+		for (l in layers())
+			if (l.isAnimate)
+				result = result.concat(funkin.graphics.FunkinSprite.framesWithKeyword(l.library, keyword));
 		return result;
 	}
 

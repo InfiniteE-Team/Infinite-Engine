@@ -1,13 +1,12 @@
 package funkin.play;
 
-// V-Slice PlayStatePlaylist for scripts, read from the engine's story flag -JloorDev
 class PlayStatePlaylist {
 	public static var isStoryMode(get, never):Bool;
 	public static var campaignId:String = null;
 	public static var campaignTitle:String = null;
 	public static var campaignScore:Int = 0;
 	public static var campaignDifficulty:String = 'normal';
-	// the engine's own list, so a script swapping the next song (lesson -> lesson-good) really changes it -JloorDev
+	// the engine list itself, so a script that swaps the next song really changes it - JloorDev
 	public static var playlistSongIds(get, never):Array<String>;
 
 	static function get_isStoryMode():Bool

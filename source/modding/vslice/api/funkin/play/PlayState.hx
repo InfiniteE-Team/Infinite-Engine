@@ -5,7 +5,6 @@ import flixel.FlxG;
 import flixel.FlxCamera;
 import flixel.FlxObject;
 
-// the slice of V-Slice's PlayState.instance that stage scripts read, backed by the engine PlayState -JloorDev
 class PlayState {
 	public static var instance:PlayState;
 
@@ -106,11 +105,10 @@ class PlayState {
 	function get_disableKeys():Bool
 		return engine()?.playStateConfig?.inputLocked == true;
 
-	// V-Slice also drops the volume keys here, so typing 0 doesn't mute the game -JloorDev
+	// V-Slice also turns off the volume keys here so typing 0 doesn't mute the game - JloorDev
 	function set_disableKeys(v:Bool):Bool {
 		if (engine()?.playStateConfig != null)
 			engine().playStateConfig.inputLocked = v;
-		// the keys are off while a minigame takes over, the mouse is how it gets played -JloorDev
 		FlxG.mouse.visible = v;
 		if (v && savedVolumeKeys == null) {
 			savedVolumeKeys = [FlxG.sound.muteKeys, FlxG.sound.volumeUpKeys, FlxG.sound.volumeDownKeys];
@@ -217,7 +215,6 @@ class PlayState {
 	public function endSong(?rightGoddamnNow:Bool, ?force:Bool):Void
 		engine()?.endSong();
 
-	// scripts also add the characters CharacterDataParser gives them -JloorDev
 	static function basicOf(obj:Dynamic):FlxBasic
 		return Std.isOfType(obj, funkin.play.character.BaseCharacter) ? cast(obj, funkin.play.character.BaseCharacter).asGroup() : obj;
 
@@ -230,7 +227,6 @@ class PlayState {
 		return o;
 	}
 
-	// what scripts read of the chart: its stage and characters -JloorDev
 	function get_currentChart():Dynamic {
 		var song = funkinIE.game.PlayState.SONG;
 		if (song == null)

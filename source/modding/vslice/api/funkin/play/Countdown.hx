@@ -1,6 +1,5 @@
 package funkin.play;
 
-// V-Slice Countdown statics for scripts; the engine runs its own countdown -JloorDev
 class Countdown {
 	public static var skipCountdown:Bool = false;
 

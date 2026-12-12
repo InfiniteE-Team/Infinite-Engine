@@ -5,8 +5,6 @@ import core.schema.data.game.objects.NoteSkinData;
 import core.schema.data.extensions.SpriteData.AnimData;
 import modding.vslice.VSlice.*;
 
-// V-Slice notestyles (data/notestyles/<id>.json) converted to engine skin parts; funkinIE.game.objects.sprites.notes.NoteSkins
-// asks for them when a skin is named "vslice-<id>", so they run through the engine's own skin code -JloorDev
 class VSliceNoteStyles {
 	public static inline final PREFIX:String = 'vslice-';
 
@@ -18,14 +16,8 @@ class VSliceNoteStyles {
 		return readMod('data/notestyles/$noteStyle.json') != null ? PREFIX + noteStyle : null;
 	}
 
-	public static function list():Array<String> {
-		var names:Array<String> = [];
-		if (!VSlice.isActive())
-			return names;
-		for (file in sortedJson('data/notestyles'))
-			names.push(PREFIX + file.substr(0, file.length - 5));
-		return names;
-	}
+	public static function list():Array<String>
+		return VSlice.isActive() ? [for (file in sortedJson('data/notestyles')) PREFIX + file.substr(0, file.length - 5)] : [];
 
 	public static function convert(styleId:String, part:String):Dynamic {
 		var style:Dynamic = readMod('data/notestyles/$styleId.json');
@@ -57,53 +49,26 @@ class VSliceNoteStyles {
 		var holdSize = holdPath != null ? pngSize(Library.findLib('images/$holdPath.png')) : null;
 		var holdFrame = holdSize != null ? [Std.int(holdSize[0] / 8), holdSize[1]] : null;
 
-
 		var anims:Array<AnimData> = [];
+		var add = (name:String, offsets:Array<Float>, ?prefix:String, ?file:String, ?frame:Int) -> anims.push({
+			name: name,
+			prefix: prefix,
+			filePath: file,
+			indices: frame != null ? [frame] : null,
+			frameScale: frame != null ? holdFrame : null,
+			framerate: 24,
+			offsets: offsets
+		});
 		for (i in 0...4) {
 			var dir = DIRS[i];
-			anims.push({
-				name: 'note$i-Scroll',
-				filePath: notePath,
-				prefix: prefixOf(note.data, dir) + "0",
-				framerate: 24,
-				offsets: [0, 5]
-			});
+			add('note$i-Scroll', [0, 5], prefixOf(note.data, dir) + '0', notePath);
 			if (holdFrame != null) {
-				anims.push({
-					name: 'note$i-Hold',
-					filePath: holdPath,
-					frameScale: holdFrame,
-					indices: [i * 2],
-					framerate: 24,
-					offsets: [0, 0]
-				});
-				anims.push({
-					name: 'note$i-HoldEnd',
-					filePath: holdPath,
-					frameScale: holdFrame,
-					indices: [i * 2 + 1],
-					framerate: 24,
-					offsets: [0, -2]
-				});
+				add('note$i-Hold', [0, 0], null, holdPath, i * 2);
+				add('note$i-HoldEnd', [0, -2], null, holdPath, i * 2 + 1);
 			}
-			anims.push({
-				name: 'static$i',
-				prefix: prefixOf(strum.data, '${dir}Static'),
-				framerate: 24,
-				offsets: [-28, -30]
-			});
-			anims.push({
-				name: 'press$i',
-				prefix: prefixOf(strum.data, '${dir}Press'),
-				framerate: 24,
-				offsets: [0, 0]
-			});
-			anims.push({
-				name: 'confirm$i',
-				prefix: prefixOf(strum.data, '${dir}Confirm'),
-				framerate: 24,
-				offsets: [-28, -30]
-			});
+			add('static$i', [-28, -30], prefixOf(strum.data, '${dir}Static'));
+			add('press$i', [0, 0], prefixOf(strum.data, '${dir}Press'));
+			add('confirm$i', [-28, -30], prefixOf(strum.data, '${dir}Confirm'));
 		}
 
 		return {
@@ -120,7 +85,7 @@ class VSliceNoteStyles {
 	}
 
 	static function splashes(splash:Dynamic):Dynamic {
-		// V-Slice draws none when a style turns them off; null would fall back to the default skin -JloorDev
+		// a style can turn them off and null would bring back the default skin - JloorDev
 		if (splash?.data?.enabled == false)
 			return {enabled: false};
 		if (splash?.assetPath == null)
@@ -175,24 +140,18 @@ class VSliceNoteStyles {
 				continue;
 			var path = stripLibrary(d.assetPath ?? cover.assetPath);
 			firstPath ??= path;
-			var stages:Array<Array<Dynamic>> = [
-				['start', 'startHold', false],
-				['hold', 'loopHold', true],
-				['end', 'endHold', false]
-			];
-			for (stage in stages) {
-				var key:String = stage[0];
-				var prefix:String = Reflect.field(d, key)?.prefix;
+			for (stage in [{key: 'start', anim: 'startHold', loop: false}, {key: 'hold', anim: 'loopHold', loop: true}, {key: 'end', anim: 'endHold', loop: false}]) {
+				var prefix:String = Reflect.field(d, stage.key)?.prefix;
 				if (prefix == null)
 					continue;
 				var size = frameSize(path, prefix) ?? [161, 125];
 				var off = [85.5 - size[0] / 2 + num(extra, 0), 72.5 - size[1] / 2 + num(extra, 1)];
 				anims.push({
-					name: 'note$i-${stage[1]}',
+					name: 'note$i-${stage.anim}',
 					filePath: path,
 					prefix: prefix,
 					framerate: 24,
-					looped: stage[2],
+					looped: stage.loop,
 					offsets: off
 				});
 			}
@@ -213,32 +172,30 @@ class VSliceNoteStyles {
 
 	static function popups(assets:Dynamic):Dynamic {
 		var entry = (a:Dynamic) -> a?.assetPath != null ? {path: stripLibrary(a.assetPath), scale: a.scale ?? 1.0, pixel: a.isPixel == true} : null;
-		var ratings:Dynamic = {};
-		for (r in ['sick', 'good', 'bad', 'shit']) {
-			var e = entry(Reflect.field(assets, 'judgement' + r.charAt(0).toUpperCase() + r.substr(1)));
-			if (e != null)
-				Reflect.setField(ratings, r, e);
-		}
-		var numbers:Dynamic = {};
-		for (n in 0...10) {
-			var e = entry(Reflect.field(assets, 'comboNumber$n'));
-			if (e != null)
-				Reflect.setField(numbers, Std.string(n), e);
-		}
-		return {folder: '', ratings: ratings, numbers: numbers};
+		var collect = (names:Array<String>, key:String->String) -> {
+			var found:Dynamic = {};
+			for (name in names) {
+				var e = entry(Reflect.field(assets, key(name)));
+				if (e != null)
+					Reflect.setField(found, name, e);
+			}
+			return found;
+		};
+		return {
+			folder: '',
+			ratings: collect(['sick', 'good', 'bad', 'shit'], r -> 'judgement' + r.charAt(0).toUpperCase() + r.substr(1)),
+			numbers: collect([for (n in 0...10) Std.string(n)], n -> 'comboNumber$n')
+		};
 	}
 
 	static function countdown(assets:Dynamic):Dynamic {
 		var engineSounds = ['intro3', 'intro2', 'intro1', 'introGo'];
-		var steps:Array<Dynamic> = [];
-		var modSounds = true;
 		var keys = ['countdownThree', 'countdownTwo', 'countdownOne', 'countdownGo'];
-		for (i in 0...4) {
-			var a:Dynamic = Reflect.field(assets, keys[i]);
-			var audio:String = a?.data?.audioPath != null ? stripLibrary(a.data.audioPath) : null;
-			if (audio == null || Paths.getPath(audio, 'sound') == null)
-				modSounds = false;
-		}
+		var modSounds = Lambda.foreach(keys, k -> {
+			var a:Dynamic = Reflect.field(assets, k);
+			return a?.data?.audioPath != null && Paths.getPath(stripLibrary(a.data.audioPath), 'sound') != null;
+		});
+		var steps:Array<Dynamic> = [];
 		for (i in 0...4) {
 			var a:Dynamic = Reflect.field(assets, keys[i]);
 			var step:Dynamic = {};
@@ -256,12 +213,10 @@ class VSliceNoteStyles {
 			}
 			steps.push(step);
 		}
-		return {countdown: steps, soundFolder: modSounds ? '' : 'game/countdown/default/'};
+		return {countdown: steps, soundFolder: modSounds ? '' : 'game/ui/countdown/default/'};
 	}
 
-	// where the engine has to put a side's first arrow so it lands where V-Slice draws it. V-Slice: the strumline starts at
-	// x 48 (the player's at half the screen + 48) and y 24, arrows go 0.275 of an arrow in, plus the style's offset, and
-	// the static frame is scaled from its center. The engine draws static anims at (-28, -30) from the strum's x/y -JloorDev
+	// V-Slice puts the strumline at x 48 and y 24 (the player at half the screen plus 48), this lands our arrows there - JloorDev
 	public static function strumPosition(styleId:String, isPlayer:Bool):Null<Array<Float>> {
 		var strum:Dynamic = readMod('data/notestyles/$styleId.json')?.assets?.noteStrumline;
 		if (strum?.assetPath == null)
@@ -298,20 +253,5 @@ class VSliceNoteStyles {
 	static function attr(tag:String, key:String):Null<Float> {
 		var r = new EReg('\\b$key="([-\\d.]+)"', '');
 		return r.match(tag) ? Std.parseFloat(r.matched(1)) : null;
-	}
-
-	static function pngSize(path:String):Null<Array<Int>> {
-		if (path == null)
-			return null;
-		try {
-			var input = sys.io.File.read(path);
-			var head = input.read(24);
-			input.close();
-			var w = (head.get(16) << 24) | (head.get(17) << 16) | (head.get(18) << 8) | head.get(19);
-			var h = (head.get(20) << 24) | (head.get(21) << 16) | (head.get(22) << 8) | head.get(23);
-			return [w, h];
-		} catch (e:Dynamic) {
-			return null;
-		}
 	}
 }

@@ -1,6 +1,5 @@
 package funkin.data.song;
 
-
 class SongNoteData {
 	public var time:Float;
 	public var data:Int;

@@ -6,7 +6,6 @@ import core.schema.data.menus.storymenu.WeekData;
 import core.schema.data.extensions.SpriteData.ObjectData;
 import modding.vslice.VSlice.*;
 
-// V-Slice songs as the menus want them: freeplay list, story weeks, charts, difficulties and albums -JloorDev
 class VSliceSongs {
 	public static function metadata(song:String):Dynamic
 		return readMod('data/songs/$song/$song-metadata.json');
@@ -51,24 +50,19 @@ class VSliceSongs {
 			if (level == null || level.visible == false || level.songs == null)
 				continue;
 
-			var songs:Array<SongData> = [];
-			for (id in (level.songs : Array<Dynamic>)) {
-				var entry = songEntry(Std.string(id));
-				if (entry != null)
-					songs.push(entry);
-			}
+			var songs = [for (id in (level.songs : Array<Dynamic>)) songEntry(Std.string(id))].filter(s -> s != null);
 			if (songs.length == 0)
 				continue;
 
-			var name:String = level.name ?? file.substr(0, file.length - 5);
+			var week = file.substr(0, file.length - 5);
 			weeks.push({
-				week: file.substr(0, file.length - 5),
+				week: week,
 				priority: weeks.length,
 				weekGraphic: level.titleAsset != null ? stripLibrary(level.titleAsset) : null,
 				chars: [],
 				charProps: [for (i => p in (level.props ?? []:Array<Dynamic>)) storyProp(p, i)].filter(p -> p != null),
 				color: level.background,
-				description: name,
+				description: level.name ?? week,
 				songs: songs
 			});
 		}
@@ -77,16 +71,14 @@ class VSliceSongs {
 
 	static function storyProp(prop:Dynamic, index:Int):Null<ObjectData> {
 		var path = stripLibrary(prop.assetPath);
-		// V-Slice's layout; its band starts at y 56, ours at 70 -JloorDev
+		// the V-Slice menu band starts at y 56 and ours at 70 - JloorDev
 		var position = [num(prop.offsets, 0) + FlxG.width * 0.25 * index, num(prop.offsets, 1) + 14];
 		if (core.assets.Library.findLib('images/$path.png') == null) {
-			// base game props aren't in the mod, use ours with the same name -JloorDev
 			var engineProp:ObjectData = FormatJson.readJson(Paths.getPath('menus/storymenu/chars/${haxe.io.Path.withoutDirectory(path)}', 'json'));
 			if (engineProp != null)
 				engineProp.position = position;
 			return engineProp;
 		}
-		var anims:Array<Dynamic> = prop.animations ?? [];
 		var scale:Float = prop.scale ?? 1.0;
 		return {
 			name: haxe.io.Path.withoutDirectory(path),
@@ -95,7 +87,7 @@ class VSliceSongs {
 			folder: '',
 			scale: [scale, scale],
 			anims: [
-				for (a in anims)
+				for (a in (prop.animations ?? [] : Array<Dynamic>))
 					{
 						name: a.name,
 						prefix: a.prefix,
@@ -123,12 +115,6 @@ class VSliceSongs {
 			ids = ids.concat(rest);
 		}
 
-		var songData:Array<SongData> = [];
-		for (id in ids) {
-			var entry = songEntry(id);
-			if (entry != null)
-				songData.push(entry);
-		}
-		return {songData: songData};
+		return {songData: [for (id in ids) songEntry(id)].filter(s -> s != null)};
 	}
 }

@@ -1,7 +1,5 @@
 package funkin.play.character;
 
-// V-Slice CharacterType values, plain strings so scripts can compare them -JloorDev
-
 class CharacterType {
 	public static var BF:String = 'bf';
 	public static var DAD:String = 'dad';

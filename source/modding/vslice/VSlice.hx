@@ -4,13 +4,12 @@ import sys.FileSystem;
 import core.assets.Library;
 import modding.mods.ModsRegistry;
 
-// shared bits of the V-Slice (Polymod) port: detection and json helpers, the rest lives next to this file -JloorDev
 class VSlice {
 	static var _checkedMod:String = null;
 	static var _active:Bool = false;
 
 	public static function isActive():Bool {
-		if (!ModsRegistry.onMod || ModsRegistry.currentMod == null || ModsRegistry.currentMod == '')
+		if (!ModsRegistry.onMod || (ModsRegistry.currentMod ?? '') == '')
 			return false;
 		if (_checkedMod != ModsRegistry.currentMod) {
 			_checkedMod = ModsRegistry.currentMod;
@@ -27,7 +26,7 @@ class VSlice {
 		return Paths.exists(path) ? FormatJson.readJson(path) : null;
 	}
 
-	// Polymod's _merge: JSON Patch ops a mod applies to a base game file -JloorDev
+	// applies the JSON Patch ops a mod puts in _merge over a base game file - JloorDev
 	public static function applyMerge(rel:String, data:Dynamic):Dynamic {
 		var ops:Array<Dynamic> = isActive() ? readMod('_merge/$rel') : null;
 		if (ops == null || data == null)
@@ -42,24 +41,23 @@ class VSlice {
 			if (parent == null)
 				continue;
 			var key = parts[parts.length - 1];
-			if (Std.isOfType(parent, Array)) {
-				var list:Array<Dynamic> = parent;
-				var at = key == '-' ? list.length : Std.parseInt(key);
-				switch (op.op) {
-					case 'add':
-						list.insert(at, op.value);
-					case 'replace':
-						list[at] = op.value;
-					case 'remove':
-						list.splice(at, 1);
-				}
-			} else
-				switch (op.op) {
-					case 'add' | 'replace':
-						Reflect.setField(parent, key, op.value);
-					case 'remove':
-						Reflect.deleteField(parent, key);
-				}
+			if (!Std.isOfType(parent, Array)) {
+				if (op.op == 'remove')
+					Reflect.deleteField(parent, key);
+				else if (op.op == 'add' || op.op == 'replace')
+					Reflect.setField(parent, key, op.value);
+				continue;
+			}
+			var list:Array<Dynamic> = parent;
+			var at = key == '-' ? list.length : Std.parseInt(key);
+			switch (op.op) {
+				case 'add':
+					list.insert(at, op.value);
+				case 'replace':
+					list[at] = op.value;
+				case 'remove':
+					list.splice(at, 1);
+			}
 		}
 		return data;
 	}
@@ -81,6 +79,20 @@ class VSlice {
 	public static function num(arr:Dynamic, i:Int):Float {
 		var v:Dynamic = arr != null ? arr[i] : null;
 		return v != null ? v : 0.0;
+	}
+
+	public static function pngSize(path:String):Null<Array<Int>> {
+		if (path == null)
+			return null;
+		try {
+			var input = sys.io.File.read(path);
+			var head = input.read(24);
+			input.close();
+			var int = (at:Int) -> (head.get(at) << 24) | (head.get(at + 1) << 16) | (head.get(at + 2) << 8) | head.get(at + 3);
+			return [int(16), int(20)];
+		} catch (e:Dynamic) {
+			return null;
+		}
 	}
 
 	public static function pair(v:Dynamic, fallback:Float):Array<Float> {

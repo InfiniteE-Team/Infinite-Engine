@@ -1,6 +1,5 @@
 package funkin.modding.module;
 
-
 class ModuleHandler {
 	public static var modules:Array<Module> = [];
 

@@ -1,6 +1,5 @@
 package funkin;
 
-// V-Slice Preferences for scripts, from the engine's save where it has the same option -JloorDev
 class Preferences {
 	public static var downscroll(get, never):Bool;
 	public static var flashingLights(get, never):Bool;

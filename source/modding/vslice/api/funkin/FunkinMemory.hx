@@ -1,6 +1,5 @@
 package funkin;
 
-// V-Slice FunkinMemory for scripts: preloading hints, the engine loads on use -JloorDev
 class FunkinMemory {
 	public static function cacheTexture(key:String):Void {}
 

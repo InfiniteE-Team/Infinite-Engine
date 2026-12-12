@@ -2,11 +2,7 @@ package funkin.play.notes;
 
 import funkinIE.game.objects.sprites.notes.StrumNote;
 
-// V-Slice Strumline for scripts: one side's arrows, enough for cutscenes fading or hiding them
-// shortcut: only alpha/visible/x/y offsets; notes, hold covers and per-strumline speed aren't separate here -JloorDev
-
 class Strumline {
-	// which side's arrows this is, isPlayer can change but the side doesn't -JloorDev
 	final playerSide:Bool;
 
 	public var isPlayer(get, set):Bool;
@@ -18,11 +14,10 @@ class Strumline {
 		notes = new StrumlineNotes(isPlayer);
 	}
 
-	// stays true while auto playing, or scripts (Thinkpad) would try to hit the notes themselves -JloorDev
+	// stays true while auto playing or scripts like Thinkpad would hit the notes themselves - JloorDev
 	function get_isPlayer():Bool
 		return playerSide;
 
-	// turning the player's line off makes it hit its notes on its own, like a CPU line -JloorDev
 	function set_isPlayer(v:Bool):Bool {
 		var cfg = funkinIE.game.PlayState.instance?.playStateConfig;
 		if (playerSide && cfg != null)
@@ -60,7 +55,6 @@ class Strumline {
 		return {members: arrows()};
 	}
 
-	// V-Slice's x is the group's, it stays put when single arrows move -JloorDev
 	var _groupX:Null<Float> = null;
 
 	function groupX():Float {
@@ -68,7 +62,7 @@ class Strumline {
 			var a = arrows();
 			if (a.length == 0)
 				return 0;
-			// arrows sit 0.275 of an arrow inside the group; +4 matched V-Slice on screen -JloorDev
+			// arrows sit 0.275 of an arrow inside the group, the extra 4 matches V-Slice on screen - JloorDev
 			_groupX = a[0].x - 0.275 * STRUMLINE_SIZE + 4;
 		}
 		return _groupX;
@@ -103,7 +97,6 @@ class Strumline {
 	public var holdNotes:Array<Dynamic> = [];
 	public var noteSplashes:{members:Array<Dynamic>} = {members: []};
 
-	// the engine already handled the hit -JloorDev
 	public function hitNote(note:Dynamic, ?removeNote:Bool):Void {}
 
 	public function playNoteSplash(direction:Int):Void {}
@@ -208,8 +201,6 @@ class Strumline {
 		return v;
 	}
 }
-
-// shortcut: alpha/visible reach the notes on screen now, notes spawned later keep their own until set again -JloorDev
 
 class StrumlineNotes {
 	var isPlayer:Bool;

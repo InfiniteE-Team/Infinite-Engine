@@ -1,6 +1,5 @@
 package funkin;
 
-// Assets Text for Shaders in V-Slice
 class Assets {
     public static function getText(id:String):String {
         if (Paths.exists(id))

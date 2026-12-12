@@ -5,8 +5,6 @@ import animate.FlxAnimateFrames;
 import animate.internal.Frame;
 import flixel.util.FlxColor;
 
-// V-Slice's FunkinSprite on flixel-animate like V-Slice's own, so scripts can load texture atlases too
-// .hxc scripts also get it in place of FlxSprite, since they set zIndex on it -JloorDev
 @:scriptable
 class FunkinSprite extends FlxAnimate {
 	public var zIndex:Int = 0;
@@ -16,7 +14,7 @@ class FunkinSprite extends FlxAnimate {
 		addFrameLabelAnims();
 	}
 
-	// V-Slice plays frame labels by name, flixel-animate needs them registered -JloorDev
+	// V-Slice plays frame labels by name and flixel-animate needs them registered first - JloorDev
 	function addFrameLabelAnims():Void {
 		var timeline = isAnimate ? library?.timeline : null;
 		if (timeline == null)

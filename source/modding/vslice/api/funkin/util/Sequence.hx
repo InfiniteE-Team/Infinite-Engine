@@ -2,7 +2,6 @@ package funkin.util;
 
 import flixel.util.FlxTimer;
 
-// V-Slice Sequence: callbacks at set times (seconds), the backbone of scripted cutscenes -JloorDev
 class Sequence {
 	public var running(get, never):Bool;
 	public var finished(default, null):Bool = false;
@@ -29,10 +28,9 @@ class Sequence {
 		}
 		for (e in events) {
 			var callback:Void->Void = e.callback;
-			// with `?? 0` haxe typed it Int and 0.24 secs fired at once -JloorDev
+			// with ?? 0 Haxe types this as Int and 0.24 seconds fires right away - JloorDev
 			var time:Float = e.time ?? 0.0;
 			timers.push(new FlxTimer().start(Math.max(0, time * mult), _ -> {
-				// runs from a timer, a script error here would crash the game -JloorDev
 				if (callback != null)
 					try {
 						callback();

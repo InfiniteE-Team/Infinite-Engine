@@ -1,6 +1,5 @@
 package modding.vslice;
 
-// V-Slice sends every script event to the stage, the characters and the song; this does the same for the scripted ones -JloorDev
 class VSliceHooks {
 	static var receivers:Array<Dynamic> = [];
 	static var broken:haxe.ds.ObjectMap<Dynamic, Array<String>> = new haxe.ds.ObjectMap();
@@ -34,12 +33,9 @@ class VSliceHooks {
 	static function get_active():Bool
 		return receivers.length > 0;
 
-	public static function dispatch(hook:String, event:Dynamic):Void {
-		if (receivers.length == 0)
-			return;
+	public static function dispatch(hook:String, event:Dynamic):Void
 		for (r in receivers.copy())
 			call(r, hook, event);
-	}
 
 	public static function call(receiver:Dynamic, hook:String, event:Dynamic):Void {
 		if (broken.get(receiver)?.contains(hook) == true)
@@ -61,31 +57,33 @@ class VSliceHooks {
 			Reflect.callMethod(receiver, fn, [event]);
 		} catch (err:Dynamic) {
 			failures++;
-			if (!PER_FRAME.contains(hook) && hook != 'onDestroy' && ps != null) {
-				try {
-					if (hud != null && hud.exists) {
-						hud.visible = hudVisible;
-						hud.alpha = hudAlpha;
-					}
-					ps.isInCutscene = inCutscene;
-					if (event != null && Reflect.hasField(event, 'eventCanceled'))
-						event.eventCanceled = false;
-				} catch (_:Dynamic) {}
-			}
 			if (PER_FRAME.contains(hook)) {
 				if (!broken.exists(receiver))
 					broken.set(receiver, []);
 				broken.get(receiver).push(hook);
 				Console.log('[V-Slice] ${nameOf(receiver)}.$hook failed, skipping it from now on: $err', true);
-			} else
-				Console.log('[V-Slice] ${nameOf(receiver)}.$hook failed: $err', true);
+				return;
+			}
+			Console.log('[V-Slice] ${nameOf(receiver)}.$hook failed: $err', true);
+			if (hook == 'onDestroy' || ps == null)
+				return;
+			try {
+				if (hud != null && hud.exists) {
+					hud.visible = hudVisible;
+					hud.alpha = hudAlpha;
+				}
+				ps.isInCutscene = inCutscene;
+				if (event != null && Reflect.hasField(event, 'eventCanceled'))
+					event.eventCanceled = false;
+			} catch (_:Dynamic) {}
 		}
 	}
 
 	static function nameOf(receiver:Dynamic):String {
-		var id:String = Reflect.getProperty(receiver,
-			'stageId') ?? Reflect.getProperty(receiver, 'characterId') ?? Reflect.getProperty(receiver, 'moduleId') ?? Reflect.getProperty(receiver, 'id');
-		return id ?? Type.getClassName(Type.getClass(receiver));
+		for (key in ['stageId', 'characterId', 'moduleId', 'id'])
+			if (Reflect.getProperty(receiver, key) != null)
+				return Reflect.getProperty(receiver, key);
+		return Type.getClassName(Type.getClass(receiver));
 	}
 
 	public static function event(type:String, ?fields:Dynamic):Dynamic {
@@ -93,8 +91,7 @@ class VSliceHooks {
 		e.type = type;
 		e.eventCanceled = false;
 		e.cancelable = false;
-		e.cancel = () -> e.eventCanceled = true;
-		e.cancelEvent = () -> e.eventCanceled = true;
+		e.cancel = e.cancelEvent = () -> e.eventCanceled = true;
 		e.stopPropagation = () -> {};
 		return e;
 	}
@@ -106,8 +103,6 @@ class VSliceHooks {
 		var own = modEvents.get(kind);
 		if (own != null)
 			call(own, 'handleEvent', new funkin.data.song.SongEventData(e.time, kind, value));
-		if (receivers.length == 0)
-			return;
 		dispatch('onSongEvent', event('SONG_EVENT', {eventData: {eventKind: kind, value: value, time: e.time}}));
 	}
 
@@ -122,7 +117,7 @@ class VSliceHooks {
 			getMustHitNote: () -> note?.mustPress == true
 		};
 		return event(type, {
-			// the engine already scored it, scripts that redo the hit must not score it again -JloorDev
+			// the engine already scored this hit, a script that redoes it must not score it twice - JloorDev
 			note: {
 				kind: note?.noteType,
 				noteData: data,

@@ -1,6 +1,5 @@
 package funkin;
 
-// V-Slice's Conductor.instance, read from the engine's RhythmCore -JloorDev
 class Conductor {
 	public static var instance(default, null):Conductor = new Conductor();
 

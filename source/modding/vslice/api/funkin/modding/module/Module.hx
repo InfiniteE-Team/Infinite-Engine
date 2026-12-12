@@ -1,6 +1,5 @@
 package funkin.modding.module;
 
-// V-Slice Module: a script that gets every gameplay event -JloorDev
 @:scriptable
 class Module {
 	public var moduleId:String;
@@ -14,7 +13,7 @@ class Module {
 		this.params = params;
 	}
 
-	// `{state: X}` keeps a module to one state; hxscript turns a bare PlayState into the engine's class -JloorDev
+	// hxscript turns a bare PlayState in {state: PlayState} into the engine class - JloorDev
 	public function runsInGameplay():Bool {
 		if (params == null || !Reflect.hasField(params, 'state'))
 			return true;

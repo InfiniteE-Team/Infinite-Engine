@@ -6,7 +6,6 @@ import core.schema.data.extensions.SpriteData.ObjectData;
 import core.schema.data.extensions.SpriteData.AnimData;
 import modding.vslice.VSlice.*;
 
-// V-Slice characters and health icons, converted to the engine format when they are read -JloorDev
 class VSliceCharacters {
 	public static function readCharacter(path:String):Null<CharacterData> {
 		var raw:Dynamic = FormatJson.readJson(path);
@@ -17,7 +16,7 @@ class VSliceCharacters {
 		id = dataDir.match(id) ? dataDir.matchedRight() : haxe.io.Path.withoutDirectory(id);
 		raw = applyMerge('data/characters/$id.json', raw) ?? applyMerge('game/characters/$id/$id.json', raw);
 		var main = stripLibrary(raw.assetPath);
-		// the base game characters live in images/game/ here -JloorDev
+		// base game characters are in images/game here - JloorDev
 		if (!hasAtlas(main) && hasAtlas('game/$main'))
 			raw.assetPath = main = 'game/$main';
 		if (!hasAtlas(main)) {
@@ -55,7 +54,7 @@ class VSliceCharacters {
 			if (a.assetPath != null)
 				anim.filePath = stripLibrary(a.assetPath);
 			else if (others.length > 0 && !atlasHas(atlases, main, a.prefix)) {
-				// V-Slice pools the labels of every atlas the character loads -JloorDev
+				// V-Slice looks for an animation in every atlas the character loads - JloorDev
 				var owner = Lambda.find(others, o -> atlasHas(atlases, o, a.prefix));
 				if (owner != null)
 					anim.filePath = owner;
@@ -93,53 +92,19 @@ class VSliceCharacters {
 
 	static function convertIcon(health:Dynamic, charId:String):Null<IconData> {
 		var id:String = health?.id ?? charId;
-		var flip:Bool = health?.flipX == true;
 		var pixel:Bool = health?.isPixel == true;
-
-		var path = 'icons/icon-$id';
-		var png = Paths.getPath(path, 'image');
-		if (png == null) {
-			path = 'game/icons/$id';
-			png = Paths.getPath(path, 'image');
-		}
-		if (png == null) {
-			path = 'game/characters/$id/$id';
-			png = Paths.getPath(path, 'image');
-		}
-		if (png == null)
+		var path = Lambda.find(['icons/icon-$id', 'game/characters/$id/$id'], p -> Paths.getPath(p, 'image') != null);
+		if (path == null)
 			return null;
 
-		if (Paths.getPath('images/$path', 'xml') != null) {
-			return {
-				size: pixel ? null : 150,
-				props: {
-					name: 'icon',
-					path: path,
-					folder: '',
-					firstAnim: 'normal',
-					flipX: flip,
-					antialiasing: !pixel,
-					anims: [
-						{
-							name: 'normal',
-							prefix: 'idle',
-							looped: true,
-							framerate: 24
-						},
-						{
-							name: 'losing',
-							prefix: 'losing',
-							looped: true,
-							framerate: 24
-						}
-					]
-				}
-			};
-		}
-
-		var size = pngHeight(png);
-		if (size <= 0)
+		var sparrow = Paths.getPath('images/$path', 'xml') != null;
+		var dims = sparrow ? null : pngSize(Paths.getPath(path, 'image'));
+		var size = dims != null ? dims[1] : 0;
+		if (!sparrow && size <= 0)
 			return null;
+
+		function anim(name:String, prefix:String, frame:Int):AnimData
+			return sparrow ? {name: name, prefix: prefix, looped: true, framerate: 24} : {name: name, indices: [frame], looped: false, framerate: 24};
 		return {
 			size: pixel ? null : 150,
 			props: {
@@ -147,52 +112,33 @@ class VSliceCharacters {
 				path: path,
 				folder: '',
 				firstAnim: 'normal',
-				flipX: flip,
+				flipX: health?.flipX == true,
 				antialiasing: !pixel,
-				frameScale: [size, size],
-				anims: [
-					{
-						name: 'normal',
-						indices: [0],
-						looped: false,
-						framerate: 24
-					},
-					{
-						name: 'losing',
-						indices: [1],
-						looped: false,
-						framerate: 24
-					}
-				]
+				frameScale: sparrow ? null : [size, size],
+				anims: [anim('normal', 'idle', 0), anim('losing', 'losing', 1)]
 			}
 		};
 	}
 
+	static function findFile(path:String, suffixes:Array<String>):Null<String> {
+		for (dir in ['images/', ''])
+			for (suffix in suffixes)
+				if (Library.findLib('$dir$path$suffix') != null)
+					return Library.findLib('$dir$path$suffix');
+		return null;
+	}
+
 	static function hasAtlas(path:String):Bool
-		return Library.findLib('images/$path.png') != null
-			|| Library.findLib('images/$path/Animation.json') != null
-			|| Library.findLib('$path.png') != null
-			|| Library.findLib('$path/Animation.json') != null;
+		return findFile(path, ['.png', '/Animation.json']) != null;
 
 	static function atlasHas(cache:Map<String, String>, path:String, prefix:String):Bool {
 		if (prefix == null)
 			return false;
 		if (!cache.exists(path)) {
-			var file = Library.findLib('images/$path/Animation.json') ?? Library.findLib('images/$path.xml') ?? Library.findLib('$path/Animation.json') ?? Library.findLib('$path.xml');
+			var file = findFile(path, ['/Animation.json', '.xml']);
 			cache.set(path, file != null ? sys.io.File.getContent(file) : '');
 		}
 		var text = cache.get(path);
 		return text.indexOf('"$prefix"') >= 0 || text.indexOf('name="$prefix') >= 0;
-	}
-
-	static function pngHeight(path:String):Int {
-		try {
-			var input = sys.io.File.read(path);
-			var head = input.read(24);
-			input.close();
-			return (head.get(20) << 24) | (head.get(21) << 16) | (head.get(22) << 8) | head.get(23);
-		} catch (e:Dynamic) {
-			return 0;
-		}
 	}
 }

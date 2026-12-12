@@ -4,7 +4,6 @@ import core.schema.data.game.objects.StageData;
 import core.schema.data.extensions.SpriteData.AnimData;
 import modding.vslice.VSlice.*;
 
-// V-Slice stage jsons: props and characters sorted by zIndex into engine elements -JloorDev
 class VSliceStages {
 	public static function readStage(path:String):Null<StageData> {
 		var raw:Dynamic = FormatJson.readJson(path);
@@ -60,6 +59,8 @@ class VSliceStages {
 
 		var scale = pair(p.scale, 1);
 		var name:String = p.name ?? asset;
+		var position = pair(p.position, 0);
+		var scrollFactor = p.scroll != null ? pair(p.scroll, 1) : null;
 
 		if (StringTools.startsWith(asset, '#')) {
 			return {
@@ -68,25 +69,24 @@ class VSliceStages {
 					name: name,
 					color: asset,
 					scale: scale,
-					position: pair(p.position, 0),
-					scrollFactor: p.scroll != null ? pair(p.scroll, 1) : null,
+					position: position,
+					scrollFactor: scrollFactor,
 					alpha: p.alpha
 				}
 			};
 		}
 
-		var anims:Array<AnimData> = [];
-		for (a in ((p.animations ?? []) : Array<Dynamic>)) {
-			var indices:Array<Int> = a.frameIndices;
-			anims.push({
-				name: a.name,
-				prefix: a.prefix,
-				indices: indices != null && indices.length > 0 ? indices : null,
-				offsets: [-num(a.offsets, 0) * scale[0], -num(a.offsets, 1) * scale[1]],
-				looped: a.looped == true,
-				framerate: a.frameRate ?? 24
-			});
-		}
+		var anims:Array<AnimData> = [
+			for (a in ((p.animations ?? []) : Array<Dynamic>))
+				{
+					name: a.name,
+					prefix: a.prefix,
+					indices: a.frameIndices != null && a.frameIndices.length > 0 ? a.frameIndices : null,
+					offsets: [-num(a.offsets, 0) * scale[0], -num(a.offsets, 1) * scale[1]],
+					looped: a.looped == true,
+					framerate: a.frameRate ?? 24
+				}
+		];
 
 		var has = (n:String) -> Lambda.exists(anims, a -> a.name == n);
 		var bop:Array<String> = has('danceLeft') && has('danceRight') ? ['danceLeft', 'danceRight'] : (has('idle') ? ['idle'] : null);
@@ -99,8 +99,8 @@ class VSliceStages {
 				path: stripLibrary(asset),
 				folder: '',
 				keepHitboxOffset: true,
-				position: pair(p.position, 0),
-				scrollFactor: p.scroll != null ? pair(p.scroll, 1) : null,
+				position: position,
+				scrollFactor: scrollFactor,
 				scale: scale,
 				alpha: p.alpha,
 				angle: p.angle,

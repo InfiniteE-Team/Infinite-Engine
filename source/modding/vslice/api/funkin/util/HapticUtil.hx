@@ -1,6 +1,5 @@
 package funkin.util;
 
-// no haptics on desktop -JloorDev
 class HapticUtil {
 	public static var hapticsAvailable:Bool = false;
 

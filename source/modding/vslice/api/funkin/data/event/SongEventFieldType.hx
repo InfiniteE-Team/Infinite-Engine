@@ -1,6 +1,5 @@
 package funkin.data.event;
 
-
 class SongEventFieldType {
 	public static var STRING:String = 'string';
 	public static var INTEGER:String = 'integer';

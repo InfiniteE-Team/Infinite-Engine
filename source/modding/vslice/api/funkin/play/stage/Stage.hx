@@ -3,7 +3,6 @@ package funkin.play.stage;
 import flixel.FlxBasic;
 import funkinIE.game.objects.sprites.Character;
 
-// V-Slice Stage API for .hxc stage scripts: they extend this and the engine stage does the work -JloorDev
 @:scriptable
 class Stage {
 	public var stageId:String;

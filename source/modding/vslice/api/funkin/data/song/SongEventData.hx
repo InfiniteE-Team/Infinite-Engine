@@ -1,6 +1,5 @@
 package funkin.data.song;
 
-
 class SongEventData {
 	public var time:Float;
 	public var eventKind:String;

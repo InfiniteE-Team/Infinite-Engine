@@ -1,6 +1,5 @@
 package funkin.play.cutscene;
 
-// VideoCutscenes for Cutscenes V-Slice
 class VideoCutscene extends funkinIE.game.objects.cutscenes.Cutscene {
 	public static function play(path:String, ?cutsceneType:CutsceneType = STARTING):Void {
 		var cutscene = new VideoCutscene();
@@ -66,16 +65,14 @@ class VideoCutscene extends funkinIE.game.objects.cutscenes.Cutscene {
 			case CutsceneType.STARTING:
 				funkin.play.PlayState.instance.startCountdown();
 			case CutsceneType.ENDING:
-				funkin.play.PlayState.instance.endSong(true); // true = right goddamn now
+				funkin.play.PlayState.instance.endSong(true);
 			case CutsceneType.MIDSONG:
-				// Do nothing.
-				// throw "Not implemented!";
 		}
 	}
 }
 
 enum CutsceneType {
-	STARTING; // The default cutscene type. Starts the countdown after the video is done.
-	MIDSONG; // Does nothing.
-	ENDING; // Ends the song after the video is done.
+	STARTING;
+	MIDSONG;
+	ENDING;
 }
