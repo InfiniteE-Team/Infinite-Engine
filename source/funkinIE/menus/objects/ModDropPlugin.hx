@@ -119,7 +119,10 @@ class ModDropPlugin {
 		}
 	}
 
+	public static var loadingFile:Bool = false;
+
 	function onDropFile(path:String):Void {
+		loadingFile = true;
 		if (StringTools.endsWith(path.toLowerCase(), ".zip")) {
 			trace("Installing mod since: " + path);
 			showProgress("Reading ZIP...");
@@ -134,6 +137,7 @@ class ModDropPlugin {
 
 				if (folderName == null || folderName == "" || folderName == "." || folderName == "..") {
 					trace("MOD FORMAT ERROR! Invalid folder name: " + cleanPath);
+					loadingFile = false;
 					return;
 				}
 
@@ -141,14 +145,17 @@ class ModDropPlugin {
 
 				if (Paths.exists(destPath)) {
 					rejectInstall(folderName);
+					loadingFile = false;
 					return;
 				}
 
 				trace("Installing mod since folder: " + cleanPath);
 				showProgress("Counting files...");
 				Thread.create(() -> workerCopyFolder(cleanPath, destPath));
-			} else
+			} else {
 				trace("MOD FORMAT ERROR!");
+				loadingFile = false;
+			}
 		}
 	}
 

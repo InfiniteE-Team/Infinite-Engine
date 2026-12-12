@@ -8,6 +8,7 @@ import flixel.text.FlxText;
 import flixel.util.FlxTimer;
 import core.graphics.sprites.FunkinSprite;
 import modding.mods.ModsRegistry;
+import funkinIE.menus.objects.ModDropPlugin;
 
 typedef ModEntry = {
 	var icon:FunkinSprite;
@@ -38,7 +39,7 @@ class ModsState extends MusicBeatState {
 	var camMods:Camera;
 	var camOther:Camera;
 
-	var dragPlugin:funkinIE.menus.objects.ModDropPlugin;
+	var dragPlugin:ModDropPlugin;
 
 	static final BOX_X:Int = 140;
 	static final BOX_Y:Int = 150;
@@ -240,9 +241,10 @@ class ModsState extends MusicBeatState {
 		toptext.updateHitbox();
 		add(toptext);
 
-		dragPlugin = new funkinIE.menus.objects.ModDropPlugin(this, () -> {
+		dragPlugin = new ModDropPlugin(this, () -> {
 			FlxG.sound.play(Paths.getPath('menus/confirmMenu', 'sound'));
 			rebuildModMenu();
+			ModDropPlugin.loadingFile = false;
 		}, camOther);
 	}
 
@@ -378,7 +380,7 @@ class ModsState extends MusicBeatState {
 
 		updateScroll(elapsed);
 
-		if (acceptOption)
+		if (acceptOption || ModDropPlugin.loadingFile)
 			return;
 
 		if (ModsRegistry.mods.length > 0) {
