@@ -13,8 +13,11 @@ class VSliceCharacters {
 			return raw;
 		var id = haxe.io.Path.withoutExtension(path);
 		var dataDir = ~/(game\/|vslice\/)?characters\//;
+
 		id = dataDir.match(id) ? dataDir.matchedRight() : haxe.io.Path.withoutDirectory(id);
+
 		raw = applyMerge('data/characters/$id.json', raw) ?? applyMerge('game/characters/$id/$id.json', raw);
+
 		var main = stripLibrary(raw.assetPath);
 		// base game characters are in images/game here - JloorDev
 		if (!hasAtlas(main) && hasAtlas('game/$main'))

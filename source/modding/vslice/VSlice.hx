@@ -5,17 +5,17 @@ import core.assets.Library;
 import modding.mods.ModsRegistry;
 
 class VSlice {
-	static var _checkedMod:String = null;
-	static var _active:Bool = false;
+	static var checkedMod:String = null;
+	static var active:Bool = false;
 
 	public static function isActive():Bool {
 		if (!ModsRegistry.onMod || (ModsRegistry.currentMod ?? '') == '')
 			return false;
-		if (_checkedMod != ModsRegistry.currentMod) {
-			_checkedMod = ModsRegistry.currentMod;
-			_active = Paths.exists('${modRoot()}/_polymod_meta.json');
+		if (checkedMod != ModsRegistry.currentMod) {
+			checkedMod = ModsRegistry.currentMod;
+			active = Paths.exists('${modRoot()}/_polymod_meta.json');
 		}
-		return _active;
+		return active;
 	}
 
 	public static function modRoot():String

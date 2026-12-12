@@ -25,11 +25,16 @@ class VSliceNoteStyles {
 		if (assets == null)
 			return null;
 		return switch (part) {
-			case 'strumnotes': strumnotes(assets);
-			case 'splashes': splashes(assets.noteSplash);
-			case 'holdsplashes': holdsplashes(assets.holdNoteCover);
-			case 'popups': popups(assets);
-			case 'countdown': countdown(assets);
+			case 'strumnotes': 
+				strumnotes(assets);
+			case 'splashes': 
+				splashes(assets.noteSplash);
+			case 'holdsplashes': 
+				holdsplashes(assets.holdNoteCover);
+			case 'popups': 
+				popups(assets);
+			case 'countdown': 
+				countdown(assets);
 			default: null;
 		};
 	}

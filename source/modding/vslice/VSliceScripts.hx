@@ -1,6 +1,10 @@
 package modding.vslice;
 
 import sys.FileSystem;
+import funkin.play.event.SongEvent;
+import funkin.play.character.BaseCharacter;
+import funkinIE.game.objects.sprites.Character;
+import funkinIE.game.controllers.events.EventManager.EventSchema;
 
 typedef ScriptEntry = {
 	path:String,
@@ -13,41 +17,7 @@ class VSliceScripts {
 	static var classes:Map<String, ScriptEntry> = null;
 	static var indexedMod:String = null;
 	static var reported:Map<String, Bool> = new Map();
-	static var schemaCache:{mod:String, list:Array<funkinIE.game.controllers.events.EventManager.EventSchema>} = null;
-
-	static final CLASS_DECL = ~/class\s+(\w+)(?:\s+extends\s+([\w.]+))?/;
-	static final SUPER_CALL = ~/super\s*\(\s*["']([^"']+)["']/;
-	static final VARIATION = ~/variation\s*:\s*["']([^"']+)["']/;
-	static final MISSING_TAG = '// no V-Slice API for this yet: ';
-
-	static final DYNAMIC_TYPES = [
-		'ScriptEvent', 'FunkinSound', 'Stage', 'Song', 'BaseCharacter', 'Character', 'SparrowCharacter', 'MultiSparrowCharacter', 'PackerCharacter',
-		'AnimateAtlasCharacter', 'MultiAnimateAtlasCharacter', 'FunkinSprite', 'Bopper', 'CharacterType'
-	];
-
-	static final REWRITES:Array<{from:EReg, to:String}> = [
-		{from: ~/\bnew\s+FlxSprite\s*\(/g, to: 'new funkin.graphics.FunkinSprite('},
-		{from: ~/\bnew\s+FlxBackdrop\s*\(/g, to: 'new funkin.compat.LegacyBackdrop('},
-		{from: ~/\bAssetType\.([A-Z_]+)/g, to: '"$1"'},
-		{from: ~/\bFlxKey\.fromString\s*\(/g, to: 'funkin.compat.FlxCompat.fromString('},
-		{from: ~/\bFlxG\.switchState\s*\(/g, to: 'funkin.compat.FlxCompat.switchState('},
-		{from: ~/\bFlxG\.sound\.music\b(?!\s*=[^=])/g, to: 'funkin.compat.FlxCompat.music'},
-		{from: ~/\bFlxG\.keys\.(anyJustPressed|anyPressed|anyJustReleased)\s*\(/g, to: 'funkin.compat.FlxCompat.$1('},
-		{from: ~/(?<![\w.?])((?!this\b)\w+(?:\.\w+)*)\??\.zIndex\s*=(?!=)\s*([^;]+);/g, to: 'funkin.compat.FlxCompat.setZIndex($1, $2);'},
-		{from: ~/\bthis\.superClass\b/g, to: 'this'}
-	];
-
-	static final LATE_REWRITES:Array<{from:EReg, to:String}> = [
-		{from: ~/\bprivate\s+(var|final|function|static|inline|override)\b/g, to: 'public $1'},
-		{from: ~/(^|[^.\w])animation\.(addBySymbol|addBySymbolIndices|addByFrameLabel|addByFrameLabelIndices|addByTimeline)\b/gm, to: '$1this.anim.$2'},
-		{from: ~/\.animation\.(addBySymbol|addBySymbolIndices|addByFrameLabel|addByFrameLabelIndices|addByTimeline)\b/g, to: '.anim.$1'},
-		{from: ~/\bnew\s+FlxSpriteElement\s*\(/g, to: 'new funkin.compat.SpriteElement('},
-		{from: ~/\bextends\s+(?:flixel\.addons\.display\.)?FlxRuntimeShader\b/g, to: 'extends funkin.graphics.shaders.RuntimeShader'},
-		{
-			from: ~/\bvar\s+(\w+)\s*:\s*FlxSprite\s*=\s*(?:funkin\.play\.)?PlayState\.instance\??\.(opponentStrumline|playerStrumline)/g,
-			to: 'var $1:Dynamic = funkin.play.PlayState.instance?.$2'
-		}
-	];
+	static var schemaCache:{mod:String, list:Array<EventSchema>} = null;
 
 	static function find(kind:String, id:String):Null<ScriptEntry> {
 		if (indexedMod != VSlice.modRoot()) {
@@ -61,9 +31,12 @@ class VSliceScripts {
 
 	static function kindOf(base:String):Null<String> {
 		return switch (base) {
-			case 'Stage' | 'Song' | 'Module': base.toLowerCase();
-			case 'SongEvent': 'event';
-			default: StringTools.endsWith(base, 'Character') ? 'character' : null;
+			case 'Stage' | 'Song' | 'Module':
+				base.toLowerCase();
+			case 'SongEvent':
+				'event';
+			default:
+				StringTools.endsWith(base, 'Character') ? 'character' : null;
 		}
 	}
 
@@ -104,8 +77,9 @@ class VSliceScripts {
 		}
 	}
 
-	static function isDeclared(src:String, name:String):Bool
+	static function isDeclared(src:String, name:String):Bool {
 		return new EReg('\\b(?:var|final|function)\\s+$name\\b|[(,]\\s*\\??$name\\s*[:,)=]|\\bfor\\s*\\(\\s*$name\\b|\\b$name\\s*->', '').match(src);
+	}
 
 	static function load<T>(kind:String, id:String, base:Class<Dynamic>):Null<T> {
 		var entry = find(kind, id);
@@ -119,7 +93,9 @@ class VSliceScripts {
 				env.variables.set(k, v);
 
 			var nullVars:Array<String> = [];
+
 			eachMatch(new EReg(MISSING_TAG + 'import\\s+[\\w.]*?(\\w+)\\s*;', ''), main.src, m -> nullVars.push(m.matched(1)));
+
 			if (!classes.exists(entry.base))
 				nullVars = nullVars.concat(undeclared(main.src, base));
 			for (name in nullVars)
@@ -158,11 +134,13 @@ class VSliceScripts {
 	static function undeclared(src:String, base:Class<Dynamic>):Array<String> {
 		var fields = base != null ? Type.getInstanceFields(base) : [];
 		var found:Array<String> = [];
+
 		eachMatch(~/(?:^|[;{}])\s*([a-z_]\w*)\s*=(?![=>])/m, src, m -> {
 			var name = m.matched(1);
 			if (!found.contains(name) && !fields.contains(name) && !fields.contains('set_$name') && !isDeclared(src, name))
 				found.push(name);
 		});
+
 		return found;
 	}
 
@@ -208,6 +186,7 @@ class VSliceScripts {
 			reported.set('$name.$member', true);
 			Console.log('[V-Slice] ${haxe.io.Path.withoutDirectory(path)} uses $name.$member, the engine does not have it yet', true);
 		};
+
 		eachMatch(~/funkin\.play\.PlayState\.instance\??\.(\w+)/, src, m -> check(funkin.play.PlayState, m.matched(1), false));
 		eachMatch(~/\bcurrentStage\??\.(\w+)/, src, m -> check(funkin.play.stage.Stage, m.matched(1), false));
 		eachMatch(~/\b(funkin(?:\.[a-z]\w*)*\.[A-Z]\w*)\.([a-z]\w*)\s*\(/, src, m -> {
@@ -219,12 +198,18 @@ class VSliceScripts {
 
 	static function baseClassOf(base:String):Null<Class<Dynamic>> {
 		return switch (base) {
-			case 'Stage': funkin.play.stage.Stage;
-			case 'Song': funkin.play.song.Song;
-			case 'FunkinSprite': funkin.graphics.FunkinSprite;
-			case 'Module': funkin.modding.module.Module;
-			case 'SongEvent': funkin.play.event.SongEvent;
-			default: StringTools.endsWith(base, 'Character') ? funkin.play.character.BaseCharacter : null;
+			case 'Stage':
+				funkin.play.stage.Stage;
+			case 'Song':
+				funkin.play.song.Song;
+			case 'FunkinSprite':
+				funkin.graphics.FunkinSprite;
+			case 'Module':
+				funkin.modding.module.Module;
+			case 'SongEvent':
+				SongEvent;
+			default:
+				StringTools.endsWith(base, 'Character') ? BaseCharacter : null;
 		}
 	}
 
@@ -279,16 +264,16 @@ class VSliceScripts {
 		return modules;
 	}
 
-	public static function loadEvents():Map<String, funkin.play.event.SongEvent> {
-		var events:Map<String, funkin.play.event.SongEvent> = new Map();
-		for (e in loadAll('event', funkin.play.event.SongEvent)) {
-			var event:funkin.play.event.SongEvent = e.script;
+	public static function loadEvents():Map<String, SongEvent> {
+		var events:Map<String, SongEvent> = new Map();
+		for (e in loadAll('event', SongEvent)) {
+			var event:SongEvent = e.script;
 			events.set(event.id, event);
 		}
 		return events;
 	}
 
-	public static function eventSchemas():Array<funkinIE.game.controllers.events.EventManager.EventSchema> {
+	public static function eventSchemas():Array<EventSchema> {
 		if (!VSlice.isActive())
 			return [];
 		if (schemaCache != null && schemaCache.mod == VSlice.modRoot())
@@ -326,9 +311,9 @@ class VSliceScripts {
 		return list;
 	}
 
-	public static function attachCharacter(host:funkinIE.game.objects.sprites.Character):funkin.play.character.BaseCharacter {
-		var shim:funkin.play.character.BaseCharacter = load('character', host.curCharacter, funkin.play.character.MultiAnimateAtlasCharacter);
-		shim ??= new funkin.play.character.BaseCharacter(host.curCharacter);
+	public static function attachCharacter(host:Character):BaseCharacter {
+		var shim:BaseCharacter = load('character', host.curCharacter, funkin.play.character.MultiAnimateAtlasCharacter);
+		shim ??= new BaseCharacter(host.curCharacter);
 		shim.host = host;
 		shim._data = FormatJson.readJson(Paths.getPath('game/characters/${host.curCharacter}/${host.curCharacter}', 'json'));
 		ensurePlayState();
@@ -383,7 +368,8 @@ class VSliceScripts {
 			if (inBase) {
 				if (!overrideWord.match(lines[i]))
 					lines[i] = ~/^(\s*)/.replace(lines[i], '$1override ');
-				lines[i] = ~/(\bfunction\s+\w+\s*\()([^)]*)\)/.map(lines[i], m -> m.matched(1) + ~/(\w+)\s*:\s*[\w.<>]+/g.replace(m.matched(2), '$1:Dynamic') + ')');
+				lines[i] = ~/(\bfunction\s+\w+\s*\()([^)]*)\)/.map(lines[i],
+					m -> m.matched(1) + ~/(\w+)\s*:\s*[\w.<>]+/g.replace(m.matched(2), '$1:Dynamic') + ')');
 			} else
 				lines[i] = overrideWord.replace(lines[i], '');
 		}
@@ -394,7 +380,8 @@ class VSliceScripts {
 		src = qualifyParentFields(src, base);
 
 		// hxscript won't set a function field back to null, the callback is already unhooked so that line is skipped - JloorDev
-		eachMatch(~/\bvar\s+(\w+)\s*:\s*\(?[\w<>?, ]*\)?\s*->[^;=]*;/, src, m -> src = new EReg('\\b${m.matched(1)}\\s*=\\s*null\\s*;', 'g').replace(src, '{}'));
+		eachMatch(~/\bvar\s+(\w+)\s*:\s*\(?[\w<>?, ]*\)?\s*->[^;=]*;/, src,
+			m -> src = new EReg('\\b${m.matched(1)}\\s*=\\s*null\\s*;', 'g').replace(src, '{}'));
 
 		for (r in LATE_REWRITES)
 			src = r.from.replace(src, r.to);
@@ -414,6 +401,7 @@ class VSliceScripts {
 
 		// hxscript prefers the engine class for short names like Paths or PlayState, even with the funkin import - JloorDev
 		var qualified:Array<String> = [];
+
 		eachMatch(~/(?:^|;)\s*import\s+(funkin(?:\.\w+)*)\.(\w+)\s*;/m, src, m -> {
 			var name = m.matched(2);
 			if (qualified.contains(name))
@@ -423,6 +411,7 @@ class VSliceScripts {
 			src = new EReg('(^|[^\\w.])$name(\\s*\\.)', 'gm').replace(src, '$1$full$2');
 			src = new EReg('\\bnew\\s+$name\\s*\\(', 'g').replace(src, 'new $full(');
 		});
+
 		return src;
 	}
 
@@ -435,4 +424,51 @@ class VSliceScripts {
 			return false;
 		}
 	}
+
+	// regex transcripters hxscript
+	static final CLASS_DECL = ~/class\s+(\w+)(?:\s+extends\s+([\w.]+))?/;
+	static final SUPER_CALL = ~/super\s*\(\s*["']([^"']+)["']/;
+	static final VARIATION = ~/variation\s*:\s*["']([^"']+)["']/;
+	static final MISSING_TAG = '// no V-Slice API for this yet: ';
+
+	static final DYNAMIC_TYPES = [
+		'ScriptEvent',
+		'FunkinSound',
+		'Stage',
+		'Song',
+		'BaseCharacter',
+		'Character',
+		'SparrowCharacter',
+		'MultiSparrowCharacter',
+		'PackerCharacter',
+		'AnimateAtlasCharacter',
+		'MultiAnimateAtlasCharacter',
+		'FunkinSprite',
+		'Bopper',
+		'CharacterType'
+	];
+
+	static final REWRITES:Array<{from:EReg, to:String}> = [
+		{from: ~/\bnew\s+FlxSprite\s*\(/g, to: 'new funkin.graphics.FunkinSprite('},
+		{from: ~/\bnew\s+FlxBackdrop\s*\(/g, to: 'new funkin.compat.LegacyBackdrop('},
+		{from: ~/\bAssetType\.([A-Z_]+)/g, to: '"$1"'},
+		{from: ~/\bFlxKey\.fromString\s*\(/g, to: 'funkin.compat.FlxCompat.fromString('},
+		{from: ~/\bFlxG\.switchState\s*\(/g, to: 'funkin.compat.FlxCompat.switchState('},
+		{from: ~/\bFlxG\.sound\.music\b(?!\s*=[^=])/g, to: 'funkin.compat.FlxCompat.music'},
+		{from: ~/\bFlxG\.keys\.(anyJustPressed|anyPressed|anyJustReleased)\s*\(/g, to: 'funkin.compat.FlxCompat.$1('},
+		{from: ~/(?<![\w.?])((?!this\b)\w+(?:\.\w+)*)\??\.zIndex\s*=(?!=)\s*([^;]+);/g, to: 'funkin.compat.FlxCompat.setZIndex($1, $2);'},
+		{from: ~/\bthis\.superClass\b/g, to: 'this'}
+	];
+
+	static final LATE_REWRITES:Array<{from:EReg, to:String}> = [
+		{from: ~/\bprivate\s+(var|final|function|static|inline|override)\b/g, to: 'public $1'},
+		{from: ~/(^|[^.\w])animation\.(addBySymbol|addBySymbolIndices|addByFrameLabel|addByFrameLabelIndices|addByTimeline)\b/gm, to: '$1this.anim.$2'},
+		{from: ~/\.animation\.(addBySymbol|addBySymbolIndices|addByFrameLabel|addByFrameLabelIndices|addByTimeline)\b/g, to: '.anim.$1'},
+		{from: ~/\bnew\s+FlxSpriteElement\s*\(/g, to: 'new funkin.compat.SpriteElement('},
+		{from: ~/\bextends\s+(?:flixel\.addons\.display\.)?FlxRuntimeShader\b/g, to: 'extends funkin.graphics.shaders.RuntimeShader'},
+		{
+			from: ~/\bvar\s+(\w+)\s*:\s*FlxSprite\s*=\s*(?:funkin\.play\.)?PlayState\.instance\??\.(opponentStrumline|playerStrumline)/g,
+			to: 'var $1:Dynamic = funkin.play.PlayState.instance?.$2'
+		}
+	];
 }
