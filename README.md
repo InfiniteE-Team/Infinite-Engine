@@ -33,7 +33,8 @@ https://nightly.link/InfiniteE-Team/Infinite-Engine/workflows/init.yml/dev/Linux
 - Seevent (Musician)
 
 **Contributors**:
-- InaTheCat (Game Tester)
+- InaTheCat (Game Tester, fixes)
+- AlejoGDOfficial (Fixes etc)
 - Mohammad (Discord Server and Assets)
 
 Follow the official game! [Friday Night Funkin](https://github.com/FunkinCrew/Funkin) by FunkinCrew

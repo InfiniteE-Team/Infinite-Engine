@@ -5,6 +5,7 @@ import flixel.group.FlxGroup;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxTimer;
 import flixel.math.FlxMath;
+import core.graphics.sprites.FunkinSprite;
 import core.schema.data.transitions.StickerPack;
 
 class StickerTransition extends flixel.FlxBasic {
@@ -218,12 +219,12 @@ class StickerTransition extends flixel.FlxBasic {
 		}
 	}
 
-	private function makeSprite():Null<FlxSprite> {
+	private function makeSprite():Null<FunkinSprite> {
 		var id = pack.randomId();
 		if (id == null)
 			return null;
 
-		var sticker = new FlxSprite();
+		var sticker = new FunkinSprite(0, 0, true);
 		try {
 			sticker.loadGraphic(pack.graphicPath(id));
 		} catch (e:Dynamic) {
@@ -300,7 +301,7 @@ class StickerTransition extends flixel.FlxBasic {
 @:access(flixel.FlxCamera)
 class StickerOverlayContainer extends openfl.display.Sprite {
 	public var stickersCamera:flixel.FlxCamera;
-	public var grpStickers:FlxTypedGroup<FlxSprite>;
+	public var grpStickers:FlxTypedGroup<FunkinSprite>;
 
 	private var dissipationTimers:Array<FlxTimer> = [];
 	private var onResizeHandler:(Int, Int) -> Void;
@@ -313,7 +314,7 @@ class StickerOverlayContainer extends openfl.display.Sprite {
 		stickersCamera.bgColor = 0x00000000;
 		addChild(stickersCamera.flashSprite);
 
-		grpStickers = new FlxTypedGroup<FlxSprite>();
+		grpStickers = new FlxTypedGroup<FunkinSprite>();
 		grpStickers.camera = stickersCamera;
 
 		onResizeHandler = (_, _) -> onResize();
@@ -369,7 +370,7 @@ class StickerOverlayContainer extends openfl.display.Sprite {
 		stickersCamera._scrollRect.scrollRect = scrollRect;
 	}
 
-	public function addSticker(s:FlxSprite):Void
+	public function addSticker(s:FunkinSprite):Void
 		grpStickers.add(s);
 
 	public function clearStickers():Void {
