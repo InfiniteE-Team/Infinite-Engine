@@ -1,9 +1,10 @@
 package funkinIE.game.objects.sprites;
 
-import core.assets.Library;
+import flixel.math.FlxPoint;
+import modding.vslice.VSliceHooks;
 import core.graphics.sprites.FunkinSprite;
-import core.schema.data.game.objects.CharacterData;
 import flixel.group.FlxGroup.FlxTypedGroup;
+import core.schema.data.game.objects.CharacterData;
 
 class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 	public var curCharacter:String = 'infinite';
@@ -26,57 +27,6 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 
 	// is special animation yep
 	public var isSpecial:Bool = false;
-
-	public var cameraOffset:Point = {x: 0, y: 0};
-
-	// V-Slice Support
-	public var zIndex:Int = 0;
-	public var danceEvery:Float = 1;
-	public var characterId(get, never):String;
-	public var cameraFocusPoint(get, never):flixel.math.FlxPoint;
-
-	//
-
-	function get_characterId():String
-		return curCharacter;
-
-	function get_cameraFocusPoint():flixel.math.FlxPoint {
-		var p = getCamPosition();
-		return flixel.math.FlxPoint.weak(p.x, p.y);
-	}
-
-	public function playAnimation(name:String, restart:Bool = false, ignoreOther:Bool = false, reversed:Bool = false):Void
-		playAnim(name, restart);
-
-	public var vslice:funkin.play.character.BaseCharacter = null;
-
-	var vsliceAnim:String = '';
-	var vsliceBroken:Map<String, Bool> = new Map();
-
-	function vsliceFailed(method:String, e:Dynamic):Void {
-		vsliceBroken.set(method, true);
-		Console.log('[V-Slice] $curCharacter.$method failed, using the engine one from now on: $e', true);
-	}
-
-	var vsliceFinished:Bool = false;
-
-	function attachVSlice():Void {
-		detachVSlice();
-		if (editorMode || !modding.vslice.VSlice.isActive() || !Std.isOfType(FlxG.state, funkinIE.game.PlayState))
-			return;
-		vslice = modding.vslice.VSliceScripts.attachCharacter(this);
-		modding.vslice.VSliceHooks.register(vslice);
-		modding.vslice.VSliceHooks.call(vslice, 'onCreate', modding.vslice.VSliceHooks.event('CREATE'));
-	}
-
-	function detachVSlice():Void {
-		if (vslice == null)
-			return;
-		modding.vslice.VSliceHooks.call(vslice, 'onDestroy', modding.vslice.VSliceHooks.event('DESTROY'));
-		modding.vslice.VSliceHooks.unregister(vslice);
-		vslice.host = null;
-		vslice = null;
-	}
 
 	var singTime:Float = 2;
 
@@ -105,15 +55,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 		switch (curCharacter) {
 			// case 'bf':  hardcoder reference!1
 			default:
-				var basePath = 'game/characters/$curCharacter/$curCharacter';
-				var path = Paths.exists(Library.findLib('$basePath.json')) ? basePath : 'data/characters/$curCharacter';
-
-				characterData = modding.vslice.VSliceCharacters.readCharacter(Paths.getPath(path, JSON));
-
-				if (characterData == null)
-					characterData = FormatJson.getCharDataPlaceholder();
-				if (characterData != null && (characterData.render == null || characterData.gameplay == null))
-					characterData = modding.vslice.VSliceCharacters.readCharacter(Paths.getPath('game/characters/infinite/infinite', JSON));
+				characterData = CharacterDataConfig.parseCharacterData(curCharacter);
 
 				var gameplayPos = characterData.gameplay;
 				idleAfterSing = gameplayPos.idleAfterSing ?? true;
@@ -156,9 +98,8 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 				layer.flipX = !layer.flipX;
 	}
 
-	public function getLayer(name:String):FunkinSprite {
+	public function getLayer(name:String):FunkinSprite
 		return layerMap.get(name);
-	}
 
 	override public function update(elapsed:Float):Void {
 		super.update(elapsed);
@@ -189,7 +130,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 			}
 			var finished = cur != null && cur != '' && layers[0].isFinished(cur);
 			if (finished && !vsliceFinished)
-				modding.vslice.VSliceHooks.call(vslice, 'onAnimationFinished', cur);
+				VSliceHooks.call(vslice, 'onAnimationFinished', cur);
 			vsliceFinished = finished;
 		}
 
@@ -321,36 +262,27 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 		return layers[0].isFinished(anim);
 	}
 
-	static final camPoint:Point = {x: 0, y: 0};
+	public var cameraOffset:Point = {x: 0, y: 0};
+
+	static final camPoint = FlxPoint.get();
 
 	// camera
 	public function getCamPosition():Point {
-		var off = cameraOffset;
 		var mid = (layers != null && layers.length > 0) ? layers[0].getMidpoint() : getMidpoint();
-		camPoint.x = mid.x + (off != null ? off.x : 0.0);
-		camPoint.y = mid.y + (off != null ? off.y : 0.0);
-		return camPoint;
+		camPoint.set(mid.x + cameraOffset.x, mid.y + cameraOffset.y);
+		mid.putWeak();
+		return {x: camPoint.x, y: camPoint.y};
 	}
 
-	final intensityCam:Float = 30;
+	public function getCameraMovementPose(intensity:Float = 30):Point {
+		var anim = (layers != null && layers.length > 0) ? layers[0].currentAnim : '';
+		if (isMiss || anim == null || anim.indexOf('miss') != -1)
+			return {x: 0, y: 0};
 
-	static final camPosePoint:Point = {x: 0, y: 0};
-
-	public function getCameraMovementPose():Point {
-		var curAnim = layers[0].currentAnim;
-		camPosePoint.x = 0;
-		camPosePoint.y = 0;
-		if (!isMiss && curAnim.indexOf('miss') == -1) {
-			if (curAnim.indexOf('LEFT') != -1)
-				camPosePoint.x = -intensityCam;
-			else if (curAnim.indexOf('RIGHT') != -1)
-				camPosePoint.x = intensityCam;
-			else if (curAnim.indexOf('UP') != -1)
-				camPosePoint.y = -intensityCam;
-			else if (curAnim.indexOf('DOWN') != -1)
-				camPosePoint.y = intensityCam;
-		}
-		return camPosePoint;
+		return {
+			x: anim.indexOf('LEFT') != -1 ? -intensity : (anim.indexOf('RIGHT') != -1 ? intensity : 0),
+			y: anim.indexOf('UP') != -1 ? -intensity : (anim.indexOf('DOWN') != -1 ? intensity : 0)
+		};
 	}
 
 	var isDancing:Bool = false;
@@ -407,4 +339,53 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 		layerMap = null;
 		super.destroy();
 	};
+
+	// V-Slice Support
+	public var zIndex:Int = 0;
+	public var danceEvery:Float = 1;
+	public var characterId(get, never):String;
+	public var cameraFocusPoint(get, never):FlxPoint;
+
+	function get_characterId():String
+		return curCharacter;
+
+	function get_cameraFocusPoint():FlxPoint {
+		var p = getCamPosition();
+		return FlxPoint.weak(p.x, p.y);
+	}
+
+	public function playAnimation(name:String, restart:Bool = false, ignoreOther:Bool = false, reversed:Bool = false):Void
+		playAnim(name, restart);
+
+	public var vslice:funkin.play.character.BaseCharacter = null;
+
+	var vsliceAnim:String = '';
+	var vsliceBroken:Map<String, Bool> = new Map();
+
+	function vsliceFailed(method:String, e:Dynamic):Void {
+		vsliceBroken.set(method, true);
+		Console.log('[V-Slice] $curCharacter.$method failed, using the engine one from now on: $e', true);
+	}
+
+	var vsliceFinished:Bool = false;
+
+	function attachVSlice():Void {
+		detachVSlice();
+		if (editorMode || !modding.vslice.VSlice.isActive() || !Std.isOfType(FlxG.state, funkinIE.game.PlayState))
+			return;
+		vslice = modding.vslice.VSliceScripts.attachCharacter(this);
+		VSliceHooks.register(vslice);
+		VSliceHooks.call(vslice, 'onCreate', VSliceHooks.event('CREATE'));
+	}
+
+	function detachVSlice():Void {
+		if (vslice == null)
+			return;
+		VSliceHooks.call(vslice, 'onDestroy', VSliceHooks.event('DESTROY'));
+		VSliceHooks.unregister(vslice);
+		vslice.host = null;
+		vslice = null;
+	}
+
+	//
 }

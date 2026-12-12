@@ -1212,7 +1212,7 @@ class CharacterEditor extends MusicBeatState {
 			if (animIndex == -1 || animDataObj == null)
 				return;
 
-			var ownerSprite = char.layerMap.get(owningLayerName);
+			var ownerSprite = char.getLayer(owningLayerName);
 			var oldOffset = ownerSprite != null ? ownerSprite.offsets.get(name) : null;
 			var ownerLayerName = owningLayerName;
 
@@ -1570,7 +1570,7 @@ class CharacterEditor extends MusicBeatState {
 						continue;
 					for (anim in layerData.anims) {
 						if (anim.name == btn.label.text) {
-							var sprite = char.layerMap.get(layerData.name);
+							var sprite = char.getLayer(layerData.name);
 							if (sprite != null) {
 								selectedLayer = sprite;
 								selectedLayerName = layerData.name;
@@ -1596,7 +1596,7 @@ class CharacterEditor extends MusicBeatState {
 
 			if (isHover && FlxG.mouse.justPressed) {
 				selectedLayerName = btn.label.text;
-				selectedLayer = char.layerMap.get(selectedLayerName);
+				selectedLayer = char.getLayer(selectedLayerName);
 				refreshAnimList(selectedLayerName);
 			}
 
@@ -1653,7 +1653,7 @@ class CharacterEditor extends MusicBeatState {
 		for (layerData in char.characterData.render.layers) {
 			if (layerData.anims == null)
 				continue;
-			var sprite = char.layerMap.get(layerData.name);
+			var sprite = char.getLayer(layerData.name);
 			if (sprite == null)
 				continue;
 			for (anim in layerData.anims) {

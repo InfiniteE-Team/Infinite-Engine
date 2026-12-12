@@ -1,5 +1,7 @@
 package core.schema.data.game.objects;
 
+import core.assets.Library;
+import modding.vslice.VSliceCharacters;
 import core.schema.data.extensions.SpriteData;
 
 typedef CharacterData = {
@@ -45,4 +47,27 @@ typedef IconData = {
 	var ?stepTempo:Float;
 	var ?healthBarColor:String;
 	var ?size:Float;
+}
+
+class CharacterDataConfig {
+	/**
+	 * Load a character's JSON file and parse its data.
+	 *
+	 * @param charId The character to load.
+	 * @return The character data, or a valid fallback if validation failed.
+	 */
+	public static function parseCharacterData(charId:String):Null<CharacterData> {
+		final basePath = 'game/characters/$charId/$charId';
+		final path = Paths.exists(Library.findLib('$basePath.json')) ? basePath : 'data/characters/$charId';
+
+		var charData:Null<CharacterData> = VSliceCharacters.readCharacter(Paths.getPath(path, JSON));
+
+		if (charData == null)
+			charData = FormatJson.getCharDataPlaceholder();
+
+		if (charData != null && (charData.render == null || charData.gameplay == null))
+			charData = VSliceCharacters.readCharacter(Paths.getPath('game/characters/infinite/infinite', JSON));
+
+		return charData;
+	}
 }
