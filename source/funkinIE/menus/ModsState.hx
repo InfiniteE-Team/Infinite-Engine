@@ -512,7 +512,7 @@ class ModsState extends MusicBeatState {
 					core.api.DiscordAPI.instance.shutdown();
 					#end
 					#if HSCRIPT_ALLOWED
-					modding.scripting.ScriptHandler.clearModuleRegistry();
+					modding.scripting.ScriptModule.clearCache();
 					#end
 
 					FlxG.switchState(() -> new core.ConfigMain());

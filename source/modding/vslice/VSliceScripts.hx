@@ -2,6 +2,7 @@ package modding.vslice;
 
 import sys.FileSystem;
 import funkin.play.event.SongEvent;
+import modding.scripting.ScriptModule;
 import funkin.play.character.BaseCharacter;
 import funkinIE.game.objects.sprites.Character;
 import funkinIE.game.controllers.events.EventManager.EventSchema;
@@ -89,7 +90,7 @@ class VSliceScripts {
 		var main = moduleOf(entry, base);
 		try {
 			var env = new hxscript.Environment();
-			for (k => v in modding.scripting.ScriptHandler.globalEnv.variables)
+			for (k => v in ScriptModule.globalEnv.variables)
 				env.variables.set(k, v);
 
 			var nullVars:Array<String> = [];
@@ -110,6 +111,7 @@ class VSliceScripts {
 			var type = env.resolve(main.typeName);
 			if (type is hxscript.types.ScriptedClass)
 				return cast(type, hxscript.types.ScriptedClass).typeCreateInstance([]);
+
 			Console.log('[V-Slice] ${entry.path} has no class ${main.typeName}', true);
 		} catch (e:Dynamic) {
 			Console.log('[V-Slice] could not build ${entry.path}: $e', true);

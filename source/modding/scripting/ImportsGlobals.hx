@@ -3,9 +3,10 @@ package modding.scripting;
 import hxscript.Config;
 import hxscript.setup.Boot;
 import hxscript.setup.Shims;
+import modding.scripting.interp.*;
 import funkinIE.game.modchart.modifiers.Modifiers;
 
-class ScriptGlobals {
+class ImportsGlobals {
 	static var initialized:Bool = false;
 
 	static var hxClassPaths:Array<String> = [
@@ -71,11 +72,11 @@ class ScriptGlobals {
 		initialized = true;
 
 		#if HSCRIPT_ALLOWED
-		Config.interpClass = modding.scripting.GameInterp;
+		Config.interpClass = GameInterp;
 		Boot.importGlobals(hxClassPaths);
 		registerValues((k, v) -> Config.globalVariables.set(k, v));
 
-		ScriptHandler.globalEnv.scriptFolders = [core.assets.Library.baseFolder];
+		ScriptModule.globalEnv.scriptFolders = [core.assets.Library.baseFolder];
 
 		Shims.register();
 

@@ -1,19 +1,21 @@
-package modding.scripting;
+package modding.scripting.interp;
 
 import hxscript.Environment;
 import hxscript.Module;
+import hxscript.types.IScriptedType;
+import modding.scripting.ScriptModule;
 
 class ScriptEnvironment extends Environment {
 	public var scriptFolders:Array<String> = [];
 
-	override public function resolve(path:String):hxscript.types.IScriptedType {
+	override public function resolve(path:String):IScriptedType {
 		var found = super.resolve(path);
 		if (found != null)
 			return found;
 
 		var filePath = importPathToFile(path);
 		if (filePath != null && Paths.exists(filePath)) {
-			ScriptHandler.loadModuleFile(filePath, path);
+			ScriptModule.loadModule(filePath, path);
 			return super.resolve(path);
 		}
 

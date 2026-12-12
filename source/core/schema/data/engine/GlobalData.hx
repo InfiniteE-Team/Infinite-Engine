@@ -1,5 +1,7 @@
 package core.schema.data.engine;
 
+import modding.scripting.ScriptHandler;
+
 typedef GlobalData = {
 	var ?developerMode:Bool;
 	var ?noteSkin:String;
@@ -34,16 +36,18 @@ class GlobalConfig {
 		}
 	}
 
-	public static var globalScripts:modding.scripting.ScriptHandler = new modding.scripting.ScriptHandler(null);
+	#if HSCRIPT_ALLOWED
+	public static var scriptsGlobals:ScriptHandler = new modding.scripting.ScriptHandler(null);
 
-	public function loadGlobalScripts():Void {
-		if (globalScripts != null) {
-			globalScripts.call('onDestroy', []);
-			globalScripts.destroy();
+	public function loadScriptsGlobals():Void {
+		if (scriptsGlobals != null) {
+			scriptsGlobals.call('onDestroy', []);
+			scriptsGlobals.destroy();
 		}
-		globalScripts = new modding.scripting.ScriptHandler(null);
-		globalScripts.loadFolder('general');
-		globalScripts.executeAll();
-		globalScripts.call('onInit', []);
+		scriptsGlobals = new modding.scripting.ScriptHandler(null);
+		scriptsGlobals.loadFolder('general');
+		scriptsGlobals.executeAll();
+		scriptsGlobals.call('onInit', []);
 	}
+	#end
 }

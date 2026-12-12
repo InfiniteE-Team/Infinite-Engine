@@ -1,7 +1,7 @@
-package modding.scripting;
+package modding.scripting.interp;
 
-import hxscript.runtime.Interp;
 import hxscript.syntax.Expr;
+import hxscript.runtime.Interp;
 import hxscript.syntax.ExprTools;
 
 class GameInterp extends Interp {
@@ -16,9 +16,8 @@ class GameInterp extends Interp {
 
 	var resolving:Map<String, Bool> = new Map();
 
-	public function new(?env, ?parent) {
+	public function new(?env, ?parent)
 		super(env, parent);
-	}
 
 	public function setContext(value:Dynamic):Void {
 		context = value;
@@ -45,10 +44,11 @@ class GameInterp extends Interp {
 
 		var cls = Type.getClass(value);
 		while (cls != null) {
-			for (f in Type.getInstanceFields(cls))
-				instanceFields.set(f, true);
-			for (f in Type.getClassFields(cls))
-				staticFields.set(f, true);
+			for (field in Type.getInstanceFields(cls))
+				instanceFields.set(field, true);
+			for (field in Type.getClassFields(cls))
+				staticFields.set(field, true);
+
 			cls = Type.getSuperClass(cls);
 		}
 
@@ -62,6 +62,7 @@ class GameInterp extends Interp {
 	override public function resolve(id:String):Dynamic {
 		if (variables.exists(id))
 			return variables.get(id);
+
 		if (context != null) {
 			if (resolving.exists(id))
 				return null;
@@ -70,6 +71,7 @@ class GameInterp extends Interp {
 				resolving.set(id, true);
 				var v = Reflect.getProperty(Type.getClass(context), id);
 				resolving.remove(id);
+
 				if (Reflect.isFunction(v))
 					variables.set(id, v);
 				return v;
@@ -79,6 +81,7 @@ class GameInterp extends Interp {
 				resolving.set(id, true);
 				var v = Reflect.getProperty(context, id);
 				resolving.remove(id);
+
 				if (Reflect.isFunction(v))
 					variables.set(id, v);
 				return v;
@@ -86,9 +89,9 @@ class GameInterp extends Interp {
 		}
 
 		if (environment != null && environment.variables.exists(id)) {
-			var v = environment.variables.get(id);
-			variables.set(id, v);
-			return v;
+			var variable = environment.variables.get(id);
+			variables.set(id, variable);
+			return variable;
 		}
 
 		return super.resolve(id);
@@ -102,6 +105,7 @@ class GameInterp extends Interp {
 					return null;
 				var v = expr(e2);
 				return set(obj, f, v);
+
 			default:
 				return super.assign(e1, e2);
 		}
@@ -110,11 +114,12 @@ class GameInterp extends Interp {
 	override function evalAssignOp(op:String, e1:Expr, e2:Expr):Dynamic {
 		switch (ExprTools.expr(e1)) {
 			case EField(e, f, true):
-				var obj = expr(e);
+				final obj = expr(e);
 				if (obj == null)
 					return null;
-				var v = combine(op, get(obj, f), expr(e2), e1, e2);
-				return set(obj, f, v);
+				final variable = combine(op, get(obj, f), expr(e2), e1, e2);
+				return set(obj, f, variable);
+
 			default:
 				return super.evalAssignOp(op, e1, e2);
 		}
@@ -126,6 +131,7 @@ class GameInterp extends Interp {
 				Reflect.setProperty(Type.getClass(context), name, value);
 				return value;
 			}
+
 			if (instanceFields.exists(name)) {
 				Reflect.setProperty(context, name, value);
 				return value;

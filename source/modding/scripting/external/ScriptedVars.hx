@@ -1,4 +1,4 @@
-package modding.scripting;
+package modding.scripting.external;
 
 import funkinIE.game.PlayState;
 
@@ -9,6 +9,12 @@ class ScriptedVars {
 		script.expose('SONG', PlayState.SONG);
 		script.expose('instance', PlayState.instance);
 		script.expose('curSong', game.curSong);
+
+		script.expose('getStrumline', game.noteController.getStrumline);
+		script.expose('boyfriend', game.chars.boyfriend);
+		script.expose('dad', game.chars.dad);
+		script.expose('gf', game.chars.gf);
+
 		var hud = game.controllerHUD;
 		script.expose('healthBarBG', hud.healthBarBG);
 		script.expose('healthBar', hud.healthBar);
@@ -17,9 +23,5 @@ class ScriptedVars {
 		script.expose('iconP2', hud.iconP2);
 		script.expose('scoreText', hud.scoreText);
 		script.expose('combo', hud.combo);
-		script.expose('getStrumline', game.noteController.getStrumline);
-		script.expose('boyfriend', game.chars.boyfriend);
-		script.expose('dad', game.chars.dad);
-		script.expose('gf', game.chars.gf);
 	}
 }

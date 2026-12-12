@@ -1,7 +1,10 @@
 package core;
 
 import core.config.CursorConfig;
-import modding.scripting.ScriptGlobals;
+#if HSCRIPT_ALLOWED
+import modding.scripting.ImportsGlobals;
+import modding.scripting.ScriptsGlobals;
+#end
 
 class ConfigMain extends flixel.FlxState {
 	var mainState:String = null;
@@ -69,13 +72,13 @@ class ConfigMain extends flixel.FlxState {
 		#end
 
 		#if HSCRIPT_ALLOWED
-		ScriptGlobals.init();
+		ImportsGlobals.init();
 
-		globalData.loadGlobalScripts();
+		globalData.loadScriptsGlobals();
 
-		if (modding.scripting.GlobalScripts.instance != null)
-			FlxG.plugins.remove(modding.scripting.GlobalScripts.instance);
-		FlxG.plugins.addPlugin(new modding.scripting.GlobalScripts());
+		if (ScriptsGlobals.instance != null)
+			FlxG.plugins.remove(ScriptsGlobals.instance);
+		FlxG.plugins.addPlugin(new ScriptsGlobals());
 		#end
 
 		if (core.ui.SoundTray.instance != null)
@@ -87,6 +90,7 @@ class ConfigMain extends flixel.FlxState {
 		FlxG.plugins.drawOnTop = true;
 		FlxG.plugins.addPlugin(new core.ui.InfoHelpDebug());
 
+		#if HSCRIPT_ALLOWED
 		FlxG.plugins.addPlugin(new modding.HotReloadStates());
 
 		if (mainState != null) {
@@ -99,5 +103,6 @@ class ConfigMain extends flixel.FlxState {
 			};
 			MusicBeatState.switchState(() -> new funkinIE.transitions.loading.FunkinPreloader(innerState));
 		}
+		#end
 	}
 }

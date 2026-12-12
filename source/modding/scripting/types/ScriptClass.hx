@@ -3,6 +3,7 @@ package modding.scripting.types;
 import hxscript.Module;
 import hxscript.Environment;
 import modding.scripting.ScriptHandler;
+import modding.scripting.ScriptModule;
 
 class ScriptClass {
 	static final CLASS_REGEX = ~/\b(public|private|final|extern)?\s*class\s+[a-zA-Z_]\w*\b/;
@@ -124,12 +125,12 @@ class ScriptClass {
 
 	public static function loadAsClass<T>(path:String, className:String, content:String, args:Array<Dynamic>):T {
 		var allModules:Array<Module> = [];
-		for (_ => mod in ScriptHandler.moduleRegistry)
+		for (_ => mod in ScriptModule.moduleRegistry)
 			allModules.push(mod);
 
 		var env = new hxscript.Environment(allModules);
 
-		for (k => v in ScriptHandler.globalEnv.variables)
+		for (k => v in ScriptModule.globalEnv.variables)
 			env.variables.set(k, v);
 
 		var module:Module;

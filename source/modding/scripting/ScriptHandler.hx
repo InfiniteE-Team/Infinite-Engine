@@ -1,27 +1,22 @@
 package modding.scripting;
 
+import haxe.io.Path;
 import hxscript.Script;
-import hxscript.Module;
+import hxscript.error.Sink;
+import modding.scripting.interp.GameInterp;
+
+typedef ScriptEntry = {
+	final script:Script;
+	final path:String;
+	var lastModified:Float;
+}
+
+typedef CachedCall = {
+	final script:Script;
+	final fun:Dynamic;
+}
 
 class ScriptHandler {
-	public static var globalEnv:ScriptEnvironment = new ScriptEnvironment();
-	public static var moduleRegistry:Map<String, Module> = [];
-
-	static var folderCache:Map<String, Array<String>> = new Map();
-
-	var scripts:Array<Script> = [];
-
-	var paths:Array<String> = [];
-	var modifiedTimes:Array<Float> = [];
-	var pendingPaths:Array<String> = [];
-
-	var superInstance:Dynamic;
-	var extraVars:Map<String, Dynamic> = [];
-
-	var callCache:Map<String, Array<{script:Script, fun:Dynamic}>> = new Map();
-
-	public var hasScripts(get, never):Bool;
-
 	static final ALIASES:Map<String, Array<String>> = [
 		"onCreate" => ["onCreate", "create", "onLoad"],
 		"postCreate" => ["postCreate", "onPostCreate", "loaded"],
@@ -36,264 +31,160 @@ class ScriptHandler {
 		"onStepHit" => ["onStepHit", "stepHit"],
 	];
 
-	inline function get_hasScripts():Bool
-		return scripts.length > 0;
+	public var hasScripts(get, never):Bool;
 
-	public function new(superInstance:Dynamic) {
+	inline function get_hasScripts():Bool
+		return entries.length > 0;
+
+	final entries:Array<ScriptEntry> = [];
+	final pendingPaths:Array<String> = [];
+	final extraVars:Map<String, Dynamic> = [];
+	final callCache:Map<String, Array<CachedCall>> = new Map();
+
+	var superInstance:Dynamic;
+
+	public function new(superInstance:Dynamic)
 		this.superInstance = superInstance;
-	}
 
 	public function expose(name:String, value:Dynamic):Void {
 		extraVars.set(name, value);
-		for (script in scripts)
-			script.variables.set(name, value);
+		for (entry in entries)
+			entry.script.variables.set(name, value);
 	}
 
 	public function loadFolder(folder:String):Void {
-		var dir = core.assets.Library.findLib(folder);
+		final dir = core.assets.Library.findLib(folder);
 		if (dir == null)
 			return;
 
-		var files:Map<String, String> = new Map();
-		for (path in getOrScanFolder(dir))
-			files.set(haxe.io.Path.withoutDirectory(path), path);
+		final files:Map<String, String> = new Map();
+		for (path in ScriptModule.getOrScanFolder(dir))
+			files.set(Path.withoutDirectory(path), path);
 
 		for (_ => path in files)
 			load(path);
 	}
 
-	static function getOrScanFolder(dir:String):Array<String> {
-		if (folderCache.exists(dir))
-			return folderCache.get(dir);
-
-		var result:Array<String> = [];
-		for (file in sys.FileSystem.readDirectory(dir)) {
-			var ext = haxe.io.Path.extension(file);
-			if (ext == 'hx' || ext == 'hxc')
-				result.push('$dir/$file');
-		}
-		folderCache.set(dir, result);
-		return result;
-	}
-
-	public function load(path:String) {
+	public function load(path:String):Void {
 		if (path == null)
 			return;
+
 		pendingPaths.push(path);
 		Console.log('[ScriptHandler] find: $path');
 	}
 
-	public function findSongScript():Null<funkinIE.game.Song> {
-		for (script in scripts) {
-			var interp = Std.downcast(script.interp, GameInterp);
-			if (interp != null)
-				interp.setContext(funkinIE.game.PlayState.instance);
-			for (name => value in script.variables) {
-				if (!Reflect.isFunction(value))
-					continue;
-				try {
-					var instance = Type.createInstance(value, []);
-					if (Std.isOfType(instance, funkinIE.game.Song)) {
-						script.variables.set("__songInstance", instance);
-						for (field in Type.getInstanceFields(Type.getClass(instance))) {
-							var fn = Reflect.field(instance, field);
-							if (Reflect.isFunction(fn))
-								script.variables.set(field, fn);
-						}
-						return cast instance;
-					}
-				} catch (e)
-					continue;
-			}
-		}
-		return null;
-	}
-
-	public static function clearModuleRegistry():Void {
-		moduleRegistry.clear();
-		folderCache.clear();
-	}
-
-	public static function loadModuleFile(filePath:String, ?knownPath:String):Null<Module> {
-		if (moduleRegistry.exists(filePath))
-			return moduleRegistry.get(filePath);
-
-		var content:String;
-		try {
-			content = sys.io.File.getContent(filePath);
-		} catch (e) {
-			Console.log('[ScriptHandler] Could not read $filePath: ${e.message}');
-			return null;
-		}
-
-		var cleanContent = scanAndLoadImports(content, filePath);
-
-		var fileName = haxe.io.Path.withoutDirectory(haxe.io.Path.withoutExtension(filePath));
-		var pack = derivePackage(filePath);
-
-		var mod = new Module(cleanContent, fileName, pack, filePath);
-		mod.onParsingError = e -> Console.log('[$fileName] Parse error: ${e.message}');
-		mod.onProgramError = e -> Console.log('[$fileName] Runtime error: ${e.message}');
-
-		moduleRegistry.set(filePath, mod);
-		globalEnv.addModule(mod);
-
-		mod.init(globalEnv);
-		mod.start(globalEnv);
-		mod.startTypes(globalEnv);
-
-		for (_ => type in mod.types)
-			globalEnv.variables.set(type.name, type);
-
-		Console.log('[ScriptHandler] module loaded: $filePath');
-		return mod;
-	}
-
-	static function scanAndLoadImports(content:String, originPath:String):String {
-		var reg = ~/^[ \t]*import\s+([\w.]+)(\.\*)?;[ \t]*(\r?\n)?/gm;
-		return reg.map(content, function(r) {
-			var importPath = r.matched(1);
-			var filePath = globalEnv.importPathToFile(importPath);
-			if (filePath != null && Paths.exists(filePath)) {
-				if (!moduleRegistry.exists(filePath))
-					loadModuleFile(filePath, importPath);
-				return '';
-			}
-			return r.matched(0);
-		});
-	}
-
 	public function executeAll():Void {
 		for (path in pendingPaths) {
-			var script = buildScript(path);
+			final script = buildScript(path);
 			if (script == null)
 				continue;
-			scripts.push(script);
-			paths.push(path);
-			modifiedTimes.push(sys.FileSystem.stat(path).mtime.getTime());
+
+			entries.push({
+				script: script,
+				path: path,
+				lastModified: sys.FileSystem.stat(path).mtime.getTime()
+			});
 		}
-		pendingPaths = [];
+		pendingPaths.resize(0);
 		callCache.clear();
 
-		#if hxscript_cppia
-		if (hxscript.compile.Compiler.available) {
-			var mods = [for (_ => m in moduleRegistry) m];
-			if (mods.length > 0)
-				hxscript.compile.Compiler.compile(globalEnv, mods);
-		}
-		#end
+		ScriptModule.compileModulesIfAvailable();
 	}
 
-	public function call(name:String, args:Array<Dynamic>):Dynamic {
-		if (scripts == null)
+	public function call(hook:ScriptHooks, args:Array<Dynamic>):Dynamic {
+		if (!hasScripts)
 			return null;
 
-		var names = ALIASES.get(name) ?? [name];
 		var result:Dynamic = null;
-
-		for (alias in names) {
-			var fns = hookFns(alias);
-			for (fn in fns)
-				result = safeCall(fn.script, fn.fun, args);
-		}
+		for (fn in resolveHookFns(hook))
+			result = safeCall(fn.script, fn.fun, args);
 
 		return result;
 	}
 
-	public function callCancellable(name:String, args:Array<Dynamic>):Bool {
-		if (scripts == null)
+	public function callCancellable(hook:ScriptHooks, args:Array<Dynamic>):Bool {
+		if (!hasScripts)
 			return false;
 
-		var names = ALIASES.get(name) ?? [name];
-
-		for (alias in names) {
-			for (fn in hookFns(alias))
-				if (safeCall(fn.script, fn.fun, args) == true)
-					return true;
-		}
+		for (fn in resolveHookFns(hook))
+			if (safeCall(fn.script, fn.fun, args) == true)
+				return true;
 
 		return false;
 	}
 
-	function hookFns(name:String):Array<{script:Script, fun:Dynamic}> {
-		var cached = callCache.get(name);
+	function resolveHookFns(hook:ScriptHooks):Array<CachedCall> {
+		final cached = callCache.get(hook);
 		if (cached != null)
 			return cached;
 
-		var fns:Array<{script:Script, fun:Dynamic}> = [];
-		for (script in scripts) {
-			var fun = script.variables.get(name);
-			if (fun != null && Reflect.isFunction(fun))
-				fns.push({script: script, fun: fun});
+		final fns:Array<CachedCall> = [];
+		for (entry in entries) {
+			for (alias in hook.getAliases()) {
+				final fun = entry.script.variables.get(alias);
+				if (fun != null && Reflect.isFunction(fun)) {
+					fns.push({script: entry.script, fun: fun});
+					break;
+				}
+			}
 		}
-		callCache.set(name, fns);
+
+		callCache.set(hook, fns);
 		return fns;
 	}
 
-	function invalidateCacheForScript(script:Script):Void {
-		for (key in callCache.keys()) {
-			var fns = callCache.get(key);
-			var filtered = fns.filter(fn -> fn.script != script);
-			if (filtered.length != fns.length)
-				callCache.set(key, filtered);
+	public function hotReload():Void {
+		for (entry in entries) {
+			if (!Paths.exists(entry.path))
+				continue;
+
+			final mtime = sys.FileSystem.stat(entry.path).mtime.getTime();
+			if (mtime > entry.lastModified)
+				reload(entry, mtime);
 		}
 	}
 
-	public function hotReload():Void {
-		if (paths == null)
-			return;
-		for (i in 0...paths.length) {
-			if (!Paths.exists(paths[i]))
-				continue;
-			var mtime = sys.FileSystem.stat(paths[i]).mtime.getTime();
-			if (mtime > modifiedTimes[i])
-				reload(i);
+	public function destroy():Void {
+		for (entry in entries) {
+			@:privateAccess entry.script.interp.variables = new hxscript.runtime.Bindings();
+			final interp = Std.downcast(entry.script.interp, GameInterp);
+			if (interp != null)
+				interp.setContext(null);
 		}
+
+		entries.resize(0);
+		pendingPaths.resize(0);
+		callCache.clear();
+		extraVars.clear();
+		superInstance = null;
 	}
 
 	function buildScript(path:String):Null<Script> {
-		var rawContent:String;
-		try {
-			rawContent = sys.io.File.getContent(path);
+		final rawContent = try {
+			sys.io.File.getContent(path);
 		} catch (e) {
-			Console.log('[${haxe.io.Path.withoutDirectory(path)}] Cannot read file: ${e.message}');
+			Console.log('[${Path.withoutDirectory(path)}] Cannot read file: ${e.message}');
 			return null;
 		}
 
-		var content = scanAndLoadImports(rawContent, path);
+		final content = ScriptModule.scanAndLoadImports(rawContent, path);
+		final scriptName = Path.withoutDirectory(path);
+		final script = new Script(content, scriptName, ScriptModule.globalEnv);
 
-		var scriptName = haxe.io.Path.withoutDirectory(path);
-		var script = new Script(content, scriptName, globalEnv);
-
-		script.onParsingError = function(e) Console.log('[$scriptName] Parse error: ${e.message}');
-
-		script.onProgramError = function(e) {
-			var d = hxscript.error.Sink.history[hxscript.error.Sink.history.length - 1];
-			var line = d != null ? '${d.line}' : '?';
-			Console.log('[$scriptName:$line] Script error: ${e.message}');
+		script.onParsingError = error -> Console.log('[$scriptName] Parse error: ${error.message}');
+		script.onProgramError = error -> {
+			final d = Sink.history[Sink.history.length - 1];
+			final line = d != null ? '${d.line}' : '?';
+			Console.log('[$scriptName:$line] Script error: ${error.message}');
 		};
+
 		setupScript(script);
 		script.start();
 		return script;
 	}
 
-	static function derivePackage(filePath:String):Array<String> {
-		var base = core.assets.Library.baseFolder + '/';
-		var rel = filePath.startsWith(base) ? filePath.substr(base.length) : filePath;
-
-		var mod = modding.mods.ModsRegistry.currentMod;
-		if (mod != null) {
-			var modBase = core.assets.Library.modsFolder + '/$mod/';
-			if (filePath.startsWith(modBase))
-				rel = filePath.substr(modBase.length);
-		}
-		var parts = haxe.io.Path.withoutExtension(rel).split('/');
-		parts.pop();
-		return parts.filter(p -> p.length > 0);
-	}
-
 	function setupScript(script:Script):Void {
-		var interp = Std.downcast(script.interp, modding.scripting.GameInterp);
+		final interp = Std.downcast(script.interp, GameInterp);
 		if (interp != null)
 			interp.setContext(superInstance);
 
@@ -302,22 +193,32 @@ class ScriptHandler {
 			script.variables.set(name, value);
 	}
 
-	function reload(i:Int):Void {
+	function reload(entry:ScriptEntry, newMtime:Float):Void {
 		#if hxscript_cppia
 		hxscript.compile.Compiler.reset();
 		#end
-		if (moduleRegistry.exists(paths[i]))
-			moduleRegistry.get(paths[i]).snapshot();
+		if (ScriptModule.moduleRegistry.exists(entry.path))
+			ScriptModule.moduleRegistry.get(entry.path).snapshot();
 
-		invalidateCacheForScript(scripts[i]);
+		invalidateCacheForScript(entry.script);
 
-		var content = scanAndLoadImports(sys.io.File.getContent(paths[i]), paths[i]);
-		scripts[i].parse(content);
-		scripts[i].start();
-		setupScript(scripts[i]);
+		final content = ScriptModule.scanAndLoadImports(sys.io.File.getContent(entry.path), entry.path);
+		entry.script.parse(content);
+		setupScript(entry.script);
+		entry.script.start();
 
-		modifiedTimes[i] = sys.FileSystem.stat(paths[i]).mtime.getTime();
-		Console.log('[ScriptHandler] hot-reloaded: ${paths[i]}');
+		entry.lastModified = newMtime;
+		Console.log('[ScriptHandler] hot-reloaded: ${entry.path}');
+	}
+
+	function invalidateCacheForScript(script:Script):Void {
+		for (key in callCache.keys()) {
+			final fns = callCache.get(key);
+
+			final filtered = fns.filter(fn -> fn.script != script);
+			if (filtered.length != fns.length)
+				callCache.set(key, filtered);
+		}
 	}
 
 	function safeCall(script:Script, fun:Dynamic, args:Array<Dynamic>):Dynamic {
@@ -326,30 +227,21 @@ class ScriptHandler {
 		} catch (e:haxe.Exception) {
 			var line = '?';
 			if (Std.isOfType(e, hxscript.error.InterpException)) {
-				var d = (cast e : hxscript.error.InterpException).toDiagnostic();
+				final d = (cast e : hxscript.error.InterpException).toDiagnostic();
 				if (d.line > 0)
 					line = '${d.line}';
 			}
+
 			Console.log('[${script.name}:$line] Runtime error: ${e.message}');
 			return null;
 		}
 	}
 
-	public function destroy():Void {
-		if (scripts != null) {
-			for (script in scripts) {
-				@:privateAccess script.interp.variables = new hxscript.runtime.Bindings();
-				var interp = Std.downcast(script.interp, GameInterp);
-				if (interp != null)
-					interp.setContext(null);
-			}
-		}
-		scripts = null;
-		paths = null;
-		modifiedTimes = null;
-		callCache = null;
-		extraVars = null;
-		superInstance = null;
-		pendingPaths = null;
+	public function iterator():Iterator<Script> {
+		var i = 0;
+		return {
+			hasNext: () -> i < entries.length,
+			next: () -> entries[i++].script
+		};
 	}
 }

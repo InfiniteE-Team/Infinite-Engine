@@ -111,7 +111,7 @@ class SoundTray extends FlxSoundTray {
 		moveTrayMakeVisible(true);
 		saveVolumePreferences();
 		#if HSCRIPT_ALLOWED
-		GlobalConfig.globalScripts.call('onVolumeUp', [FlxG.sound.volume]);
+		GlobalConfig.scriptsGlobals.call('onVolumeUp', [FlxG.sound.volume]);
 		#end
 	}
 
@@ -119,7 +119,7 @@ class SoundTray extends FlxSoundTray {
 		moveTrayMakeVisible(false);
 		saveVolumePreferences();
 		#if HSCRIPT_ALLOWED
-		GlobalConfig.globalScripts.call('onVolumeDown', [FlxG.sound.volume]);
+		GlobalConfig.scriptsGlobals.call('onVolumeDown', [FlxG.sound.volume]);
 		#end
 	}
 
@@ -127,7 +127,7 @@ class SoundTray extends FlxSoundTray {
 		showTray();
 
 		#if HSCRIPT_ALLOWED
-		GlobalConfig.globalScripts.call('onVolumeChange', [FlxG.sound.volume, up]);
+		GlobalConfig.scriptsGlobals.call('onVolumeChange', [FlxG.sound.volume, up]);
 		#end
 
 		if (!silent) {
@@ -148,7 +148,7 @@ class SoundTray extends FlxSoundTray {
 		alphaTarget = 1;
 
 		#if HSCRIPT_ALLOWED
-		GlobalConfig.globalScripts.call('onSoundTrayShow', []);
+		GlobalConfig.scriptsGlobals.call('onSoundTrayShow', []);
 		#end
 
 		updateBars();
@@ -161,7 +161,7 @@ class SoundTray extends FlxSoundTray {
 			_bars[i].visible = i < globalVolume;
 
 		#if HSCRIPT_ALLOWED
-		GlobalConfig.globalScripts.call('onUpdateBars', [_bars, globalVolume]);
+		GlobalConfig.scriptsGlobals.call('onUpdateBars', [_bars, globalVolume]);
 		#end
 	}
 
@@ -192,7 +192,7 @@ class SoundTray extends FlxSoundTray {
 	// reload for mod support, since the soundtray is a sprite and not a FlxObject, it doesn't get destroyed when switching states
 	public function reload():Void {
 		#if HSCRIPT_ALLOWED
-		GlobalConfig.globalScripts.call('onSoundTrayReload', []);
+		GlobalConfig.scriptsGlobals.call('onSoundTrayReload', []);
 		#end
 		removeChildren();
 
@@ -232,7 +232,7 @@ class SoundTray extends FlxSoundTray {
 		volumeMaxSound = Paths.getPath("general/soundtray/VolMAX", 'sound');
 
 		#if HSCRIPT_ALLOWED
-		GlobalConfig.globalScripts.call('postSoundTrayCreate', [bg, backingBar, _bars, graphicScale]);
+		GlobalConfig.scriptsGlobals.call('postSoundTrayCreate', [bg, backingBar, _bars, graphicScale]);
 		#end
 
 		updateBars();

@@ -292,7 +292,7 @@ class FreeplayState extends MusicBeatState {
 		if (acceptOption)
 			return;
 
-		if (hasSongs()) {
+		if (hasSongs() && freeplayData.songData.length > 1) {
 			if (Controls.UI_UP)
 				changeSelection(-1);
 			if (Controls.UI_DOWN)

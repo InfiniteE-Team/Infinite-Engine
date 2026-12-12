@@ -1,7 +1,7 @@
 package modding.scripting;
 
-class GlobalScripts extends flixel.FlxBasic {
-	public static var instance:GlobalScripts;
+class ScriptsGlobals extends flixel.FlxBasic {
+	public static var instance:ScriptsGlobals;
 
 	public function new() {
 		super();
@@ -10,6 +10,6 @@ class GlobalScripts extends flixel.FlxBasic {
 
 	override public function update(elapsed:Float):Void {
 		super.update(elapsed);
-		GlobalConfig.globalScripts.call('onUpdate', [elapsed]);
+		GlobalConfig.scriptsGlobals.call('onUpdate', [elapsed]);
 	}
 }
