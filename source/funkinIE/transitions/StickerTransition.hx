@@ -10,6 +10,8 @@ import core.schema.data.transitions.StickerPack;
 class StickerTransition extends flixel.FlxBasic {
 	static var _instance:StickerTransition;
 
+	public static var timers:FlxTimerManager = new FlxTimerManager();
+
 	public static function instance():StickerTransition {
 		if (_instance == null) {
 			_instance = new StickerTransition();
@@ -21,6 +23,9 @@ class StickerTransition extends flixel.FlxBasic {
 	var pack:StickerPack;
 	var transitionSprite:Null<StickerOverlayContainer>;
 
+	var covered:Bool = false;
+	var leaving:Bool = false;
+
 	var isPlaying:Bool = false;
 	var onCovered:Void->Void;
 	var leaveCallback:Void->Void;
@@ -28,6 +33,7 @@ class StickerTransition extends flixel.FlxBasic {
 	public static var stickerTimings:Map<FlxSprite, Float> = new Map();
 
 	var activeTimers:Array<FlxTimer> = [];
+	var safetyTimer:Null<FlxTimer> = null;
 
 	function new() {
 		super();
@@ -43,8 +49,17 @@ class StickerTransition extends flixel.FlxBasic {
 		this.pack = new StickerPack(packName);
 		this.onCovered = onCovered;
 		isPlaying = true;
+		covered = false;
+		leaving = false;
 		visible = true;
 		active = true;
+		FlxG.signals.postStateSwitch.add(onStateSwitched);
+
+		cancelSafetyTimer();
+		safetyTimer = new FlxTimer(timers).start(8.0, function(_:FlxTimer) {
+			if (isPlaying)
+				leave();
+		});
 
 		transitionSprite.insert();
 		regenStickers();
@@ -57,8 +72,30 @@ class StickerTransition extends flixel.FlxBasic {
 			return;
 		}
 
+		if (leaving) {
+			if (callback != null) {
+				var prev = leaveCallback;
+				leaveCallback = function() {
+					if (prev != null)
+						prev();
+					callback();
+				};
+			}
+			return;
+		}
+		leaving = true;
+
 		leaveCallback = callback;
 		cancelAllTimers();
+
+		cancelSafetyTimer();
+		safetyTimer = new FlxTimer(timers).start(3.0, function(_:FlxTimer) {
+			var cb = leaveCallback;
+			leaveCallback = null;
+			finish();
+			if (cb != null)
+				cb();
+		});
 
 		if (transitionSprite != null) {
 			transitionSprite.degenStickers(pack, function() {
@@ -82,7 +119,11 @@ class StickerTransition extends flixel.FlxBasic {
 	public function cancel():Void {
 		if (!isPlaying)
 			return;
+		var cb = leaveCallback;
+		leaveCallback = null;
 		finish();
+		if (cb != null)
+			cb();
 	}
 
 	private function regenStickers():Void {
@@ -140,7 +181,7 @@ class StickerTransition extends flixel.FlxBasic {
 
 			stickerTimings.set(sticker, timing);
 
-			var t = new FlxTimer(FlxTimer.globalManager);
+			var t = new FlxTimer(timers);
 			activeTimers.push(t);
 
 			t.start(timing, function(_:FlxTimer) {
@@ -156,15 +197,18 @@ class StickerTransition extends flixel.FlxBasic {
 				var snapAndCallback = function() {
 					if (sticker != null && sticker.exists)
 						sticker.updateHitbox();
-					if (isLast && onCovered != null) {
-						var cb = onCovered;
-						onCovered = null;
-						cb();
+					if (isLast) {
+						covered = true;
+						if (onCovered != null) {
+							var cb = onCovered;
+							onCovered = null;
+							cb();
+						}
 					}
 				};
 
 				if (frameTime > 0) {
-					var ft = new FlxTimer(FlxTimer.globalManager);
+					var ft = new FlxTimer(timers);
 					activeTimers.push(ft);
 					ft.start(frameTime, function(_:FlxTimer) snapAndCallback());
 				} else {
@@ -206,8 +250,13 @@ class StickerTransition extends flixel.FlxBasic {
 	}
 
 	private function finish():Void {
+		leaving = false;
+		covered = false;
+		FlxG.signals.postStateSwitch.remove(onStateSwitched);
+
 		isPlaying = false;
-		activeTimers = [];
+		cancelAllTimers();
+		cancelSafetyTimer();
 		if (transitionSprite != null)
 			transitionSprite.clear();
 		stickerTimings.clear();
@@ -216,6 +265,10 @@ class StickerTransition extends flixel.FlxBasic {
 		active = false;
 	}
 
+	function onStateSwitched():Void
+		if (isPlaying && covered && !leaving)
+			leave();
+
 	private function cancelAllTimers():Void {
 		for (t in activeTimers)
 			if (t != null && t.active)
@@ -223,7 +276,18 @@ class StickerTransition extends flixel.FlxBasic {
 		activeTimers = [];
 	}
 
+	private function cancelSafetyTimer():Void {
+		if (safetyTimer != null) {
+			if (safetyTimer.active)
+				safetyTimer.cancel();
+			safetyTimer = null;
+		}
+	}
+
 	override public function destroy():Void {
+		cancelAllTimers();
+		cancelSafetyTimer();
+		timers.clear();
 		if (transitionSprite != null) {
 			transitionSprite.clear();
 			transitionSprite = null;
@@ -253,12 +317,13 @@ class StickerOverlayContainer extends openfl.display.Sprite {
 		grpStickers.camera = stickersCamera;
 
 		onResizeHandler = (_, _) -> onResize();
-		FlxG.signals.gameResized.add(onResizeHandler);
 		scrollRect = new openfl.geom.Rectangle();
 		onResize();
 	}
 
 	public function update(elapsed:Float):Void {
+		StickerTransition.timers.update(elapsed);
+
 		stickersCamera.visible = visible;
 		if (!visible)
 			return;
@@ -275,6 +340,7 @@ class StickerOverlayContainer extends openfl.display.Sprite {
 		visible = true;
 		onResize();
 		FlxG.signals.preUpdate.add(tick);
+		FlxG.signals.gameResized.add(onResizeHandler);
 	}
 
 	private function tick():Void
@@ -282,10 +348,8 @@ class StickerOverlayContainer extends openfl.display.Sprite {
 
 	public function clear():Void {
 		FlxG.signals.preUpdate.remove(tick);
-		if (onResizeHandler != null) {
+		if (onResizeHandler != null)
 			FlxG.signals.gameResized.remove(onResizeHandler);
-			onResizeHandler = null;
-		}
 		FlxG.removeChild(this);
 		visible = false;
 		clearStickers();
@@ -349,7 +413,7 @@ class StickerOverlayContainer extends openfl.display.Sprite {
 
 			var timing:Float = StickerTransition.stickerTimings.exists(sticker) ? StickerTransition.stickerTimings.get(sticker) : 0.0;
 
-			var t = new FlxTimer(FlxTimer.globalManager);
+			var t = new FlxTimer(StickerTransition.timers);
 			dissipationTimers.push(t);
 
 			var captured = sticker;

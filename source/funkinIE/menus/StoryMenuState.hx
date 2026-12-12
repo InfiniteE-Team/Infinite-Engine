@@ -194,6 +194,7 @@ class StoryMenuState extends MusicBeatState {
 		arrowLeft.y = -10;
 		arrowLeft.scrollFactor.set(0, 0);
 		arrowLeft.antialiasing = SaveData.data.antialiasing;
+		arrowLeft.visible = false;
 		add(arrowLeft);
 
 		arrowRight = new FunkinSprite(0, 0, true);
@@ -206,7 +207,11 @@ class StoryMenuState extends MusicBeatState {
 		arrowRight.angle = 90;
 		arrowRight.scrollFactor.set(0, 0);
 		arrowRight.antialiasing = SaveData.data.antialiasing;
+		arrowRight.visible = false;
 		add(arrowRight);
+
+		if (weeks.length > 0)
+			arrowRight.visible = arrowLeft.visible = true;
 
 		#if HSCRIPT_ALLOWED
 		script.call('postWeekArrows', []);
@@ -404,7 +409,7 @@ class StoryMenuState extends MusicBeatState {
 		var centerX = FlxG.width / 2;
 		var panelY = FlxG.height / 2 + 155;
 
-		diffSprite.x = FlxG.width * 0.7;
+		diffSprite.x = FlxG.width * 0.72;
 		diffSprite.y = panelY;
 
 		diffLeft.x = diffSprite.x - diffLeft.width - 10;

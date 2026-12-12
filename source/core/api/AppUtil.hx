@@ -8,7 +8,6 @@ class AppUtil {
 		FlxG.fixedTimestep = false;
 	}
 
-	public static function resizeGame() {
+	public static function resizeGame()
 		FlxG.scaleMode = new flixel.system.scaleModes.RatioScaleMode();
-	}
 }

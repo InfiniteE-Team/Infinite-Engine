@@ -274,7 +274,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 		return {x: camPoint.x, y: camPoint.y};
 	}
 
-	public function getCameraMovementPose(intensity:Float = 30):Point {
+	public function getCameraMovementPose(?intensity:Float = 30):Point {
 		var anim = (layers != null && layers.length > 0) ? layers[0].currentAnim : '';
 		if (isMiss || anim == null || anim.indexOf('miss') != -1)
 			return {x: 0, y: 0};

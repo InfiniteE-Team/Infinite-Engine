@@ -53,7 +53,7 @@ class DesktopAPI {
 				DesktopAPI.setFullscreen(false);
 				DesktopAPI.setBorderless(true);
 		}
-	}
+	}	
 }
 #else
 class DesktopAPI {

@@ -52,9 +52,8 @@ class FPSCounter extends Sprite {
 		}
 	}
 
-	public function updateVisibility():Void {
+	public function updateVisibility():Void
 		this.visible = SaveData.data?.fpsVisible ?? true;
-	}
 
 	private function _onRemoved(e:Event):Void {
 		removeEventListener(Event.ENTER_FRAME, _enter);

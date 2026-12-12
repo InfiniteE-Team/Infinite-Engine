@@ -24,11 +24,6 @@ class MusicBeatState extends State {
 	override function create():Void {
 		super.create();
 
-		if (nextStickerPack != null) {
-			funkinIE.transitions.StickerTransition.instance().leave();
-			nextStickerPack = null;
-		}
-
 		#if HSCRIPT_ALLOWED
 		if (script == null)
 			initScript();
