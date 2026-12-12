@@ -26,6 +26,7 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 	public var scoreText:FlxText;
 	public var combo:PopUp;
 
+	public var lerpStartScore:Float = 0;
 	public var intendedScore:Float = 0;
 	public var lerpDuration:Float = 1;
 	public var lerpTimer:Float = 0;
@@ -138,8 +139,9 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 		if (lerpScore) {
 			lerpTimer += elapsed;
 			var timer = flixel.math.FlxMath.bound(lerpTimer / lerpDuration, 0, 1);
-			intendedScore = flixel.math.FlxMath.lerp(intendedScore, funkinIE.game.PlayStateConfig.score, timer);
-			if (timer >= 1 || Math.abs(intendedScore - funkinIE.game.PlayStateConfig.score) < 1) {
+			intendedScore = flixel.math.FlxMath.lerp(lerpStartScore, funkinIE.game.PlayStateConfig.score, timer);
+
+			if (timer >= 1.0) {
 				intendedScore = funkinIE.game.PlayStateConfig.score;
 				lerpScore = false;
 				lerpTimer = 0;

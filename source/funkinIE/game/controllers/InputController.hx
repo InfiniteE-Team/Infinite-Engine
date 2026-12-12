@@ -55,9 +55,6 @@ class InputController {
 		if (control.justReleased("noteKeys", i)) {
 			releaseBuffer.push({lane: i, songTime: songPosAt(lime.system.System.getTimer())});
 			return onReleased(i, strum, noteController, gameAudio, playStateConfig, releaseBuffer[releaseBuffer.length - 1].songTime);
-			var hud = funkinIE.game.PlayState.instance?.controllerHUD;
-			if (hud != null)
-				hud.lerpScore = false;
 		}
 
 		return Nothing;
@@ -158,6 +155,9 @@ class InputController {
 			}
 		}
 		strum.playAnim('static$i', true);
+		var hud = funkinIE.game.PlayState.instance?.controllerHUD;
+		if (hud != null)
+			hud.lerpScore = false;
 		return dropped ? SustainDropped : Nothing;
 	}
 
@@ -210,12 +210,13 @@ class InputController {
 				}
 			}
 		}
-		if (hasSustain) {
+		if (hasSustain && sustainLength > 0) {
 			var hud = funkinIE.game.PlayState.instance?.controllerHUD;
 			if (hud != null) {
+				hud.lerpStartScore = scoreBeforeHit;
 				hud.intendedScore = scoreBeforeHit;
 				hud.lerpScore = true;
-				hud.lerpDuration = sustainLength / 1000;
+				hud.lerpDuration = sustainLength / 1000.0;
 				hud.lerpTimer = 0;
 			}
 		}
