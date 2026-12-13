@@ -292,11 +292,17 @@ class FreeplayState extends MusicBeatState {
 		if (acceptOption)
 			return;
 
-		if (hasSongs() && freeplayData.songData.length > 1) {
-			if (Controls.UI_UP)
-				changeSelection(-1);
-			if (Controls.UI_DOWN)
-				changeSelection(1);
+		if (hasSongs()) {
+			updateMouse();
+			if (freeplayData.songData.length > 1) {
+				if (Controls.UI_UP)
+					changeSelection(-1);
+				if (Controls.UI_DOWN)
+					changeSelection(1);
+			}
+
+			if (Controls.ACCEPT)
+				acceptSong();
 		}
 
 		if (DiffsUtils.difficulties.length > 0) {
@@ -315,26 +321,6 @@ class FreeplayState extends MusicBeatState {
 				var diffName:String = DiffsUtils.difficulties.length > 0 ? DiffsUtils.difficulties[curDiff] : 'normal';
 				modding.editors.GameplayEditor.open(freeplayData.songData[curSelected].song, diffName);
 			}
-		}
-
-		if (Controls.ACCEPT && hasSongs()) {
-			acceptOption = true;
-			FlxG.sound.play(Paths.getPath('menus/confirmMenu', 'sound'));
-			if (SaveData.data.flashingLights)
-				FlxG.camera.flash(0xFFFFFFFF, 0.4);
-
-			var songSelected:String = freeplayData.songData[curSelected].song;
-
-			funkinIE.game.PlayStateConfig.isStoryMode = false;
-
-			#if HSCRIPT_ALLOWED
-			script.call("onAccept", []);
-			#end
-
-			stickerPackFreeplay = freeplayData.songData[curSelected].stickerPack ?? 'default';
-			new FlxTimer().start(1, function(tmr:FlxTimer) {
-				MusicBeatState.switchState(() -> funkinIE.transitions.loading.LoadingState.forSong(songSelected, curDiff));
-			});
 		}
 
 		if (Controls.BACK) {
@@ -356,6 +342,65 @@ class FreeplayState extends MusicBeatState {
 		if (script.hasScripts)
 			script.call("postUpdate", [elapsed]);
 		#end
+	}
+
+	function acceptSong():Void {
+		if (!hasSongs() || acceptOption)
+			return;
+
+		acceptOption = true;
+		FlxG.sound.play(Paths.getPath('menus/confirmMenu', 'sound'));
+		if (SaveData.data.flashingLights)
+			FlxG.camera.flash(0xFFFFFFFF, 0.4);
+
+		var songSelected:String = freeplayData.songData[curSelected].song;
+
+		funkinIE.game.PlayStateConfig.isStoryMode = false;
+
+		#if HSCRIPT_ALLOWED
+		script.call("onAccept", []);
+		#end
+
+		stickerPackFreeplay = freeplayData.songData[curSelected].stickerPack ?? 'default';
+		new FlxTimer().start(1, function(tmr:FlxTimer) {
+			MusicBeatState.switchState(() -> funkinIE.transitions.loading.LoadingState.forSong(songSelected, curDiff));
+		});
+	}
+
+	function updateMouse():Void {
+		if (FlxG.mouse == null)
+			return;
+
+		if (freeplayData.songData.length > 1 && FlxG.mouse.wheel != 0)
+			changeSelection(FlxG.mouse.wheel > 0 ? -1 : 1);
+
+		if (DiffsUtils.difficulties.length > 0 && FlxG.mouse.justPressed) {
+			if (leftArrow != null && FlxG.mouse.overlaps(leftArrow)) {
+				changeDifficulty(-1);
+				return;
+			}
+			if (rightArrow != null && FlxG.mouse.overlaps(rightArrow)) {
+				changeDifficulty(1);
+				return;
+			}
+		}
+
+		for (card in songs) {
+			if (card == null)
+				continue;
+
+			if (FlxG.mouse.overlaps(card)) {
+				if (FlxG.mouse.justPressed) {
+					if (curSelected == card.ID)
+						acceptSong();
+					else {
+						var diff:Int = card.ID - curSelected;
+						changeSelection(diff);
+					}
+					break;
+				}
+			}
+		}
 	}
 
 	function changeDifficulty(change:Int = 0):Void {
@@ -463,11 +508,10 @@ class FreeplayState extends MusicBeatState {
 		}
 
 		for (item in icons) {
-			if (item.ID == curSelected) {
+			if (item.ID == curSelected)
 				item.alpha = 0.7;
-			} else {
+			else
 				item.alpha = 0.6;
-			}
 		}
 
 		if (artistTxt != null && artistSprite != null) {
