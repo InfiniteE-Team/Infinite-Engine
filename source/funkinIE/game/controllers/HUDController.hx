@@ -1,11 +1,12 @@
 package funkinIE.game.controllers;
 
+import flixel.math.FlxMath;
 import funkinIE.game.PlayState;
 import funkinIE.game.objects.Bar;
 import funkinIE.game.objects.PopUp;
-import flixel.text.FlxText;
 import core.graphics.sprites.FunkinSprite;
 import funkinIE.game.objects.sprites.Icon;
+import funkinIE.game.objects.Scoring;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end
@@ -23,14 +24,8 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 	public var healthBarBG:FunkinSprite;
 	public var healthBar:Bar;
 	public var healthBarY:Float = 0;
-	public var scoreText:FlxText;
+	public var scoreText:Scoring;
 	public var combo:PopUp;
-
-	public var lerpStartScore:Float = 0;
-	public var intendedScore:Float = 0;
-	public var lerpDuration:Float = 1;
-	public var lerpTimer:Float = 0;
-	public var lerpScore:Bool = false;
 
 	public function new(script:ScriptHandler) {
 		super();
@@ -72,12 +67,7 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 		healthBar.createFilledBar([dadColor, bfColor]);
 		add(healthBar);
 
-		scoreText = new FlxText(0, healthBarY + 30, FlxG.width, "Score: 0 // Combo Breaks: 0");
-		scoreText.setFormat(Paths.getPath('Funkin.otf', 'font'), 20, 0xFFFFFFFF, "center");
-		scoreText.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 2, 1);
-		scoreText.antialiasing = SaveData.data.antialiasing;
-		scoreText.scrollFactor.set(0, 0);
-		add(scoreText);
+		scoreText = new Scoring(0, healthBarY + 40, scriptHUD);
 
 		for (charData in PlayState.SONG.chars) {
 			var char = cast(PlayState.instance.chars.get(charData.id));
@@ -96,6 +86,8 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 			else
 				iconP2 = icon;
 		}
+		add(scoreText);
+
 		updateIconPositions(0.016, true);
 
 		combo = new PopUp(SaveData.data.comboPosX, SaveData.data.comboPosY, scriptHUD);
@@ -109,8 +101,6 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 	override public function update(elapsed:Float) {
 		super.update(elapsed);
 
-		updateScore(elapsed);
-
 		if (PlayState.instance == null || PlayState.instance.playStateConfig == null)
 			return;
 
@@ -122,53 +112,13 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 
 		for (icon in [iconP1, iconP2]) {
 			if (icon != null && icon.scale.x > icon.baseScale) {
-				icon.scale.x = flixel.math.FlxMath.lerp(icon.scale.x, icon.baseScale, elapsed * 12);
-				icon.scale.y = flixel.math.FlxMath.lerp(icon.scale.y, icon.baseScale, elapsed * 12);
+				icon.scale.x = FlxMath.lerp(icon.scale.x, icon.baseScale, elapsed * 12);
+				icon.scale.y = FlxMath.lerp(icon.scale.y, icon.baseScale, elapsed * 12);
 			}
 		}
 
 		updateLosingAnim();
 		updateIconPositions(elapsed);
-	}
-
-	function animScore(elapsed:Float) {
-		#if HSCRIPT_ALLOWED
-		if (scriptHUD.hasScripts && scriptHUD.callCancellable('onAnimScoreCancel', [elapsed]))
-			return;
-		#end
-		if (lerpScore) {
-			lerpTimer += elapsed;
-			var timer = flixel.math.FlxMath.bound(lerpTimer / lerpDuration, 0, 1);
-			intendedScore = flixel.math.FlxMath.lerp(lerpStartScore, funkinIE.game.PlayStateConfig.score, timer);
-
-			if (timer >= 1.0) {
-				intendedScore = funkinIE.game.PlayStateConfig.score;
-				lerpScore = false;
-				lerpTimer = 0;
-			}
-		} else {
-			intendedScore = funkinIE.game.PlayStateConfig.score;
-			lerpTimer = 0;
-		}
-	}
-
-	public var songScore(get, never):String;
-
-	function get_songScore():String
-		return InfiniteUtil.formatNumber(Math.round(intendedScore));
-
-	function updateScore(elapsed:Float) {
-		animScore(elapsed);
-
-		#if HSCRIPT_ALLOWED
-		if (scriptHUD.hasScripts && scriptHUD.callCancellable('onUpdateScore', [songScore, elapsed]))
-			return;
-		#end
-
-		if (SaveData.data.botplay)
-			scoreText.text = 'BOTPLAY';
-		else
-			scoreText.text = 'Score: $songScore // Combo Breaks: ${funkinIE.game.PlayStateConfig.misses}';
 	}
 
 	public function applyDownscroll(newDownscroll:Bool):Void {
@@ -241,7 +191,7 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 			var targetX = centerX - icon.width * 0.5 + offsets[i];
 			var targetY = healthBarBG.y - icon.height * 0.5;
 
-			icon.x = instant ? targetX : flixel.math.FlxMath.lerp(icon.x, targetX, lerpVal);
+			icon.x = instant ? targetX : FlxMath.lerp(icon.x, targetX, lerpVal);
 			icon.y = targetY;
 		}
 	}

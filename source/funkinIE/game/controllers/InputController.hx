@@ -155,7 +155,7 @@ class InputController {
 			}
 		}
 		strum.playAnim('static$i', true);
-		final hud = funkinIE.game.PlayState.instance?.controllerHUD;
+		final hud = funkinIE.game.PlayState.instance?.controllerHUD.scoreText;
 		if (hud != null)
 			hud.lerpScore = false;
 		return dropped ? SustainDropped : Nothing;
@@ -210,27 +210,15 @@ class InputController {
 				}
 			}
 		}
-		scoringSustainNotes(hasSustain, sustainLength, rating);
+		final hud = funkinIE.game.PlayState.instance?.controllerHUD.scoreText;
+		if (hud != null)
+			hud.hitSustainNotes(hasSustain, sustainLength, scoreBeforeHit, rating);
 
 		note.kill();
 		strum.playAnim('confirm$i', false);
 		strum.confirmHoldTimer = -1;
 		if (rating?.splash)
 			nc.spawnSplash(strum, i, note.noteType);
-	}
-
-	function scoringSustainNotes(hasSustain:Bool, sustainLength:Float = 0, rating) {
-		final hud = funkinIE.game.PlayState.instance?.controllerHUD;
-		if (hasSustain && sustainLength > 0) {
-			if (hud != null) {
-				hud.lerpStartScore = hud.lerpScore ? hud.intendedScore : scoreBeforeHit;
-				hud.intendedScore = hud.lerpStartScore;
-				hud.lerpScore = true;
-				hud.lerpDuration = sustainLength / 1000.0;
-				hud.lerpTimer = 0;
-			}
-		} else if (hud != null && hud.lerpScore && rating != null)
-			hud.lerpStartScore += rating.score;
 	}
 
 	inline function isSustainOnStrum(s:NoteSustain, strum:StrumNote):Bool
