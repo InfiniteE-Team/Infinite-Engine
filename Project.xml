@@ -27,7 +27,7 @@
 	<define name="HX_WINDOWS" if="windows cpp" />
 
 	<!-- Template Settings -->
-	<template path="assets/alsoft.ini" />
+	<template path="alsoft.ini" />
 
 	<!-- Path Settings -->
 

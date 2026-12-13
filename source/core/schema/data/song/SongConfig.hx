@@ -79,7 +79,7 @@ class SongConfig {
 		countdown = songData.meta.countdown ?? 'default';
 		instPrefix = songData.meta.instPrefix ?? '';
 		vocPrefix = songData.meta.vocPrefix ?? '';
-		vocs = songData.meta.vocs ?? null;
+		vocs = songData.meta.vocs ?? [];
 
 		for (note in songData.notes) {
 			noteLane = note.lane ?? 0;

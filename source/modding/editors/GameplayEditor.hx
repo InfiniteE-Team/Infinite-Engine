@@ -2760,7 +2760,7 @@ class GameplayEditor extends MusicBeatState {
 		if (panelMode == 'setup')
 			return SONG.chars.length + 4;
 		if (panelMode == 'audio')
-			return SONG.vocs.length + 4;
+			return SONG.vocs.length ?? 0 + 4;
 		if (panelMode == 'event')
 			return 4 + eventFields().length;
 		return 1;
@@ -2979,7 +2979,7 @@ class GameplayEditor extends MusicBeatState {
 					}
 				}
 			case 'audio':
-				var vocs:Int = SONG.vocs.length;
+				var vocs:Int = SONG.vocs.length ?? 0;
 				if (row == 0) {
 					setNeedVoices(!SONG.needVoices);
 				} else if (row == 1) {
@@ -3094,15 +3094,14 @@ class GameplayEditor extends MusicBeatState {
 				return;
 			var index:Int = panelRow - 1;
 			setCharacterFile(index, cycleName(names, SONG.chars[index].name, dir));
-		} else if (panelRow == chars + 1) {
+		} else if (panelRow == chars + 1)
 			setSpeedValue(SONG.songData.meta.speed + dir * (big ? 1 : 0.1));
-		} else if (panelRow == chars + 2) {
+		else if (panelRow == chars + 2)
 			applyBpm(SONG.songData.meta.bpm + dir * (big ? 10 : 1));
-		}
 	}
 
 	function changeAudioRow(dir:Int):Void {
-		var vocs:Int = SONG.vocs.length;
+		var vocs:Int = SONG.vocs.length ?? 0;
 		if (panelRow == 0)
 			setNeedVoices(!SONG.needVoices);
 	}
@@ -3126,7 +3125,7 @@ class GameplayEditor extends MusicBeatState {
 	}
 
 	function setVoc(index:Int, value:String):Void {
-		if (index < 0 || index >= SONG.vocs.length)
+		if (index < 0 || index >= SONG.vocs.length ?? 0)
 			return;
 		SONG.vocs[index] = value;
 		SONG.songData.meta.vocs = SONG.vocs;
@@ -3139,7 +3138,7 @@ class GameplayEditor extends MusicBeatState {
 		SONG.vocs.push('');
 		SONG.songData.meta.vocs = SONG.vocs;
 		markDirty();
-		var index:Int = SONG.vocs.length - 1;
+		var index:Int = SONG.vocs.length ?? 0 - 1;
 		panelRow = index + 3;
 		prompt.open('Voice file ' + (index + 1), '', function(text:String) {
 			setVoc(index, text);
@@ -3147,7 +3146,7 @@ class GameplayEditor extends MusicBeatState {
 	}
 
 	function removeVoc(index:Int):Void {
-		if (index < 0 || index >= SONG.vocs.length)
+		if (index < 0 || index >= SONG.vocs.length ?? 0)
 			return;
 		SONG.vocs.splice(index, 1);
 		SONG.songData.meta.vocs = SONG.vocs;
@@ -3232,7 +3231,7 @@ class GameplayEditor extends MusicBeatState {
 				prompt.open('Voices prefix', SONG.vocPrefix, function(text:String) {
 					setVocPrefix(text);
 				});
-			else if (panelRow >= 3 && panelRow <= SONG.vocs.length + 2)
+			else if (panelRow >= 3 && panelRow <= SONG.vocs.length ?? 0 + 2)
 				prompt.open('Voice file ' + panelRow, SONG.vocs[panelRow - 3], function(text:String) {
 					setVoc(panelRow - 3, text);
 				});
@@ -3330,7 +3329,7 @@ class GameplayEditor extends MusicBeatState {
 			rows.push({label: 'Need voices', value: SONG.needVoices ? 'on' : 'off', arrows: true});
 			rows.push({label: 'Inst prefix', value: SONG.instPrefix == '' ? '(none)' : SONG.instPrefix, arrows: false});
 			rows.push({label: 'Voices prefix', value: SONG.vocPrefix == '' ? '(none)' : SONG.vocPrefix, arrows: false});
-			for (i in 0...SONG.vocs.length)
+			for (i in 0...SONG.vocs.length ?? 0)
 				rows.push({
 					label: 'Voice ' + (i + 1),
 					value: SONG.vocs[i] == '' ? '(empty)' : SONG.vocs[i],

@@ -95,6 +95,10 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 					}
 				}
 
+				#if HSCRIPT_ALLOWED
+				stageScript.call('postCreate', []);
+				#end
+
 				if (Lambda.exists(stageData.elements, e -> e.zIndex != null))
 					runVSliceScript();
 		}
@@ -106,9 +110,6 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 	public var charLayerZ(default, null):Int = 0;
 
 	function runVSliceScript():Void {
-		#if HSCRIPT_ALLOWED
-		stageScript.call('postCreate', []);
-		#end
 		try {
 			vsliceScript = modding.vslice.VSliceScripts.loadStageScript(this, stage);
 		} catch (e:Dynamic) {
