@@ -25,6 +25,8 @@ class ConfigMain extends flixel.FlxState {
 
 		#if desktop
 		DesktopAPI.configWindow();
+		#else
+		MobileAPI.init();
 		#end
 
 		controls = new Controls();

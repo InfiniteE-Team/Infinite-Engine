@@ -1,4 +1,4 @@
-package core.api;
+package core.api.platforms;
 
 #if windows
 import winapi.WindowsAPI;
@@ -6,6 +6,7 @@ import winapi.WindowsAPI;
 import openfl.Lib;
 import sys.io.Process;
 import flash.system.System;
+import openfl.display.StageQuality;
 
 #if desktop
 class DesktopAPI {
@@ -53,6 +54,7 @@ class DesktopAPI {
 				DesktopAPI.setFullscreen(false);
 				DesktopAPI.setBorderless(true);
 		}
+		FlxG.stage.quality = StageQuality.HIGH;
 	}	
 }
 #else

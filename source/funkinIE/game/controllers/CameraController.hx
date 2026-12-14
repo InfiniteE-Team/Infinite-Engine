@@ -9,7 +9,9 @@ class CameraController {
 	// yep
 	public var camGame:Camera;
 	public var camHUD:Camera;
+
 	public var defaultZoom:Float = 1.0;
+	public var defaultHUDZoom:Float = 1.0;
 
 	public var camPoint:FlxObject;
 
@@ -122,12 +124,12 @@ class CameraController {
 			hudBop = FlxMath.lerp(hudBop, 0, lerpVal);
 			camGame.zoom = defaultZoom + gameBop;
 			if (camHUD != null)
-				camHUD.zoom = 1.0 + hudBop;
+				camHUD.zoom = defaultHUDZoom + hudBop;
 			return;
 		}
 		camGame.zoom = FlxMath.lerp(camGame.zoom, defaultZoom, lerpVal);
 		if (camHUD != null)
-			camHUD.zoom = FlxMath.lerp(camHUD.zoom, 1.0, lerpVal);
+			camHUD.zoom = FlxMath.lerp(camHUD.zoom, defaultHUDZoom, lerpVal);
 	}
 
 	public function bumpZoom() {
@@ -135,6 +137,7 @@ class CameraController {
 			return;
 		if (camGame.zoom >= 1.35)
 			return;
+
 		if (modding.vslice.VSlice.isActive()) {
 			gameBop += 0.015 * bopIntensity;
 			hudBop += 0.03 * bopIntensity;

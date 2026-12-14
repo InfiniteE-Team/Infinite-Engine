@@ -304,11 +304,12 @@ class NoteController {
 	}
 
 	public function bglaneBackdrop(x:Float):flixel.FlxSprite {
-		var spacing:Float = noteSkinData.spacing ?? 0;
-		var w:Float = (keys * 112) + (spacing * (keys - 1)) + 45;
+		final spacing:Float = noteSkinData.spacing ?? 0;
+		final width:Float = (keys * 112) + (spacing * (keys - 1)) + 45;
 		if (isMiddlescroll)
-			x = (FlxG.width / 2) - (w / 2);
-		var back = new flixel.FlxSprite(x, 0).makeGraphic(Std.int(w), FlxG.height, flixel.util.FlxColor.BLACK);
+			x = (FlxG.width / 2) - (width / 2);
+
+		var back = new flixel.FlxSprite(x, 0).makeGraphic(Std.int(width), FlxG.height, flixel.util.FlxColor.BLACK);
 		var v:Float = SaveData.data.laneBackdrop;
 		back.alpha = (v > 1) ? (v / 100) : v;
 		return back;

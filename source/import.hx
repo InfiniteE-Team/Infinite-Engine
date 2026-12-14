@@ -17,7 +17,11 @@ import core.input.Controls;
 #if FORCE_TOUCH
 import core.input.mobile.TouchInput;
 #end
-import core.api.DesktopAPI;
+#if desktop
+import core.api.platforms.DesktopAPI;
+#elseif mobile
+import core.api.platforms.MobileAPI;
+#end
 import core.schema.data.engine.GlobalData.GlobalConfig;
 using StringTools;
 using Lambda;

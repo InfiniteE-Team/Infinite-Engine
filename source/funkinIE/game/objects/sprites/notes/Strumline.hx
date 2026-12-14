@@ -1,5 +1,7 @@
 package funkinIE.game.objects.sprites.notes;
 
+import funkinIE.game.PlayState;
+import funkinIE.game.PlayStateConfig;
 import core.schema.data.song.SongConfig;
 import core.schema.data.game.objects.NoteSkinData;
 import flixel.group.FlxGroup.FlxTypedGroup;
@@ -125,7 +127,7 @@ class Strumline {
 			baseX.push(bx);
 			baseY.push(charBaseY);
 
-			if (!funkinIE.game.PlayStateConfig.isStoryMode && !funkinIE.game.PlayState.instance.isRewind) {
+			if (!PlayStateConfig.isStoryMode && !PlayState.instance.countDown.skipCountdown && !PlayState.instance.isRewind) {
 				strum.alpha = 0;
 				flixel.tweens.FlxTween.tween(strum, {alpha: 1}, 0.5, {startDelay: 0.5 + (0.2 * i)});
 			}

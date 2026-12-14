@@ -9,7 +9,8 @@ enum abstract ScriptHooks(String) from String to String {
 	var ON_PAUSE = "onPause";
 	var ON_RESUME = "onResume";
 	var ON_COUNTDOWN = "onCountdown";
-	var ON_END_SONG = "onEndSong";
+	var ON_START_SONG = "onSongStart";
+	var ON_END_SONG = "onSongEnd";
 	var ON_BEAT_HIT = "onBeatHit";
 	var ON_STEP_HIT = "onStepHit";
 
@@ -22,7 +23,8 @@ enum abstract ScriptHooks(String) from String to String {
 		ON_PAUSE => [ON_PAUSE, "pause"],
 		ON_RESUME => [ON_RESUME, "resume"],
 		ON_COUNTDOWN => [ON_COUNTDOWN, "countdown"],
-		ON_END_SONG => [ON_END_SONG, "endSong", "finish"],
+		ON_START_SONG => [ON_START_SONG, "onSongStart", "postSongStart", "startSong"],
+		ON_END_SONG => [ON_END_SONG, "onEndSong", "endSong", "finish"],
 		ON_BEAT_HIT => [ON_BEAT_HIT, "beatHit"],
 		ON_STEP_HIT => [ON_STEP_HIT, "stepHit"],
 	];

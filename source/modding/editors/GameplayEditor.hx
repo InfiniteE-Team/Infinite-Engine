@@ -10,6 +10,7 @@ import flixel.addons.display.FlxGridOverlay;
 import modding.editors.gameplay.ChartDefaults;
 import modding.editors.gameplay.EditorWidgets;
 import modding.editors.gameplay.PreviewEvents;
+import funkinIE.game.controllers.events.EventManager;
 
 typedef NoteEntry = {
 	var data:core.schema.data.song.SongData.NoteData;
@@ -2749,10 +2750,10 @@ class GameplayEditor extends MusicBeatState {
 		pushUndo();
 	}
 
-	function eventFields():Array<funkinIE.game.controllers.events.EventManager.EventField> {
+	function eventFields():Array<EventField> {
 		if (panelEvent == null)
 			return [];
-		var template = funkinIE.game.controllers.events.EventManager.findSchema(panelEvent.data.name);
+		var template = EventManager.findSchema(panelEvent.data.name);
 		return template != null ? template.fields : [];
 	}
 
@@ -2872,7 +2873,7 @@ class GameplayEditor extends MusicBeatState {
 			return;
 		pushUndoOnce();
 		panelEvent.data.name = name;
-		panelEvent.data.arguments = funkinIE.game.controllers.events.EventManager.defaultArgs(funkinIE.game.controllers.events.EventManager.findSchema(name),
+		panelEvent.data.arguments = EventManager.defaultArgs(EventManager.findSchema(name),
 			charIds(), SONG.songData.meta.bpm);
 		lastEventName = name;
 		refreshEvent(panelEvent);
@@ -2952,7 +2953,7 @@ class GameplayEditor extends MusicBeatState {
 						if (dir != 0)
 							changeEventRow(dir);
 						else
-							openPicker('Event type', funkinIE.game.controllers.events.EventManager.schemaNames(), panelEvent.data.name, setEventType);
+							openPicker('Event type', EventManager.schemaNames(), panelEvent.data.name, setEventType);
 					} else if (row < 2 + fields.length) {
 						var field = fields[row - 2];
 						var shown:Dynamic = argValue(panelEvent.data, field.key);
@@ -3166,7 +3167,7 @@ class GameplayEditor extends MusicBeatState {
 			var row:Float = timeRow(data.time) + dir * snapRows() * (big ? 4 : 1);
 			data.time = rowTime(Math.max(0, Math.min(row, totalSteps - 1)));
 		} else if (panelRow == 1) {
-			setEventType(cycleName(funkinIE.game.controllers.events.EventManager.schemaNames(), data.name, dir));
+			setEventType(cycleName(EventManager.schemaNames(), data.name, dir));
 			return;
 		} else if (panelRow < 2 + fields.length) {
 			var field = fields[panelRow - 2];
@@ -3238,7 +3239,7 @@ class GameplayEditor extends MusicBeatState {
 		}
 	}
 
-	function setEventField(field:funkinIE.game.controllers.events.EventManager.EventField, text:String):Void {
+	function setEventField(field:EventField, text:String):Void {
 		if (panelEvent == null)
 			return;
 
@@ -3319,7 +3320,7 @@ class GameplayEditor extends MusicBeatState {
 				dim: true
 			});
 
-			if (funkinIE.game.controllers.events.EventManager.findSchema(data.name) == null)
+			if (EventManager.findSchema(data.name) == null)
 				footer = 'A custom event: edit its arguments in the chart file. ' + haxe.Json.stringify(data.arguments);
 			if (prompt.active)
 				footer = prompt.label + ': ' + prompt.text + '_    (Enter: accept, Esc: cancel)';

@@ -324,11 +324,11 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 	}
 
 	function buildStrumsAndNotes():Void {
+		countDown = new Countdown(0, 0, SONG.countdown);
+
 		noteController = new NoteController(SONG, SaveData.data.downscroll, SaveData.data.ghosttaping, script, playStateConfig, gameAudio);
 		noteController.charController = chars;
 		core.ConfigMain.controls.loadPreset(noteController.keys);
-
-		countDown = new Countdown(0, 0, SONG.countdown);
 
 		modchartSystem = new funkinIE.game.modchart.ModchartSystem(noteController);
 		modchartSystem.cacheStrumBase();
@@ -477,7 +477,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		VSliceHooks.dispatch('onCountdownEnd', VSliceHooks.event('COUNTDOWN_END'));
 		VSliceHooks.dispatch('onSongStart', VSliceHooks.event('SONG_STARTED'));
 		#if HSCRIPT_ALLOWED
-		script.call("postSongStart", []);
+		script.call("onSongStart", []);
 		#end
 	}
 
@@ -489,12 +489,12 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		endSongCalled = true;
 
 		#if HSCRIPT_ALLOWED
-		if (script.callCancellable('onEndSongCancel', []))
+		if (script.callCancellable('onSongEndCancel', []))
 			return;
 		#end
 
 		#if HSCRIPT_ALLOWED
-		script.call('onEndSong', []);
+		script.call('onSongEnd', []);
 		#end
 
 		VSliceHooks.dispatch('onSongEnd', VSliceHooks.event('SONG_END'));
@@ -656,7 +656,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		script.loadFolder('game');
 		script.executeAll();
 
-		songScript = modding.scripting.external.ExtensionSong.findSongScript(script);
+		songScript = ExtensionSong.findSongScript(script);
 	}
 	#end
 
