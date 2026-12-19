@@ -255,7 +255,7 @@ class LoadingState extends MusicBeatState {
 
 		enqueueAudio(Paths.getPath('Inst' + (song.instPrefix ?? ''), SONG_AUDIO));
 		if (song.needVoices) {
-			if (song.vocs == null) {
+			if (song.vocs == null || song.vocs.length == 0) {
 				enqueueAudio(Paths.getPath('Voices' + (song.vocPrefix ?? ''), SONG_AUDIO));
 			} else {
 				for (i in 0...song.chars.length) {

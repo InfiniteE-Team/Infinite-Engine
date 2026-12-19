@@ -95,12 +95,11 @@ class SongAudio extends FlxTypedGroup<FlxSound> {
 			s.play());
 	}
 
-	public function volumeVocs(SONG:SongConfig, isMiss:Bool, elapsed:Float):Void {
+	public function volumeVocs(SONG:SongConfig, isMiss:Bool, elapsed:Float):Void
 		vocalsAudio.updateVolume(SONG, isMiss, elapsed);
-	}
 
 	public function resyncVocals():Void {
-		if (inst == null)
+		if (inst == null || !inst.playing)
 			return;
 		vocalsAudio.resync(inst.time);
 	}
@@ -115,21 +114,17 @@ class SongAudio extends FlxTypedGroup<FlxSound> {
 		}
 	}
 
-	public function pauseAll():Void {
+	public function pauseAll():Void
 		forEachAlive(function(s:FlxSound) s.pause());
-	}
 
-	public function resumeAll():Void {
+	public function resumeAll():Void
 		forEachAlive(function(s:FlxSound) s.resume());
-	}
 
-	public function stopAll():Void {
+	public function stopAll():Void
 		forEachAlive(function(s:FlxSound) s.stop());
-	}
 
-	public function setVocalVolumeByName(charName:String, vol:Float):Void {
+	public function setVocalVolumeByName(charName:String, vol:Float):Void
 		vocalsAudio.setVolumeByName(charName, vol);
-	}
 
 	public function setTime(time:Float):Void {
 		instAudio.setTime(time);

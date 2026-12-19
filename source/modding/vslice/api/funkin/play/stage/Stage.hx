@@ -24,6 +24,74 @@ class Stage {
 		return [for (_ => obj in host.objectMap) obj];
 	}
 
+	/**
+	 * Retrieve a list of all the asset paths required to load the stage.
+	 *
+	 * If you have a scripted class which initializes sprites, or plays sounds or something,
+	 * make sure you add them here so they get cached in the loading screen.
+	 *
+	 * @param type The type of asset to query
+	 * @param entryId The stage ID, used to look up the specific assets.
+	 * @param params The entry parameters, if any.
+	 * @return An array of asset paths, or empty if no assets of that type are required.
+	 */
+	public static function queryAssets(type:String, entryId:String, ?params:Dynamic):Array<String> {
+		var results:Array<String> = [];
+		if (entryId == null || entryId == '')
+			return results;
+
+		var kind:String = type != null ? type.toLowerCase() : '';
+		var props:Array<Dynamic> = params != null ? (Reflect.field(params, 'props') ?? params) : null;
+		if (props == null)
+			return results;
+
+		inline function pushUnique(p:Null<String>):Void {
+			if (p != null && p != '' && !results.contains(p))
+				results.push(p);
+		}
+
+		for (prop in props) {
+			var raw:String = prop?.assetPath ?? prop?.path;
+			if (raw == null || raw == '')
+				continue;
+
+			var colon = raw.indexOf(':');
+			var lib:Null<String> = colon > 0 ? raw.substr(0, colon) : null;
+			var key:String = colon > 0 ? raw.substr(colon + 1) : raw;
+			var animType:String = Std.string(prop?.animType ?? prop?.renderType ?? '').toLowerCase();
+
+			switch (animType) {
+				case 'sparrow':
+					if (kind == 'image')
+						pushUnique(funkin.Paths.findImages(lib, key, '.png'));
+					if (kind == 'xml')
+						pushUnique(funkin.Paths.findImages(lib, key, '.xml'));
+				case 'packer':
+					if (kind == 'image')
+						pushUnique(funkin.Paths.findImages(lib, key, '.png'));
+					if (kind == 'text' || kind == 'txt')
+						pushUnique(funkin.Paths.findImages(lib, key, '.txt'));
+				case 'animateatlas' | 'animate':
+					var animJson = funkin.Paths.findImages(lib, key, '/Animation.json');
+					if (animJson != null)
+						pushUnique(haxe.io.Path.directory(animJson));
+				default:
+					if (kind == 'image' || kind == 'xml' || kind == 'json' || kind == 'text') {
+						var ext = switch (kind) {
+							case 'image': '.png';
+							case 'xml': '.xml';
+							case 'json': '.json';
+							case 'text': '.txt';
+							default: '';
+						};
+						pushUnique(funkin.Paths.findImages(lib, key, ext));
+					}
+			}
+		}
+
+		return results;
+	}
+
 	public function buildStage():Void {}
 
 	public function add(obj:FlxBasic):FlxBasic {

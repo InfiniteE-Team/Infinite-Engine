@@ -1,5 +1,6 @@
 package funkin;
 
+import core.assets.Library;
 import core.system.Memory;
 import flixel.graphics.FlxGraphic;
 import flixel.graphics.frames.FlxAtlasFrames;
@@ -27,15 +28,19 @@ class Paths {
 		return fileSound(core.assets.Paths.getPath(key, 'music'));
 
 	public static function font(key:String):String
-		return core.assets.Library.findLib('fonts/$key') ?? key;
+		return Library.findLib('fonts/$key') ?? key;
 
 	public static function animateAtlas(key:String, ?library:String):Null<String> {
-		var json = core.assets.Library.findLib('images/$key/Animation.json');
+		var json = Library.findLib('images/$key/Animation.json');
 		return json != null ? haxe.io.Path.directory(json) : null;
 	}
 
+	// Compatibility for V-slice mods that use it
+	public static function video(key:String, ?library:String):String
+		return videos(key, library);
+
 	public static function videos(key:String, ?library:String):String {
-		var path = core.assets.Library.findLib('videos/videos/$key.mp4') ?? core.assets.Library.findLib('videos/$key.mp4');
+		var path = Library.findLib('videos/videos/$key.mp4') ?? Library.findLib('videos/$key.mp4');
 		return path != null ? sys.FileSystem.fullPath(path) : 'videos/$key.mp4';
 	}
 
@@ -48,4 +53,13 @@ class Paths {
 
 	public static function frag(key:String):String
 		return core.assets.Paths.getPath(key, 'shaders') ?? '';
+
+	public static function findImages(lib:Null<String>, key:String, ext:String):Null<String> {
+		if (lib != null && lib != '') {
+			var hit = Library.findLib('$lib/$key$ext') ?? Library.findLib('$lib/images/$key$ext');
+			if (hit != null)
+				return hit;
+		}
+		return Library.findLib('$key$ext') ?? Library.findLib('images/$key$ext');
+	}
 }

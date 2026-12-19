@@ -1,8 +1,8 @@
 package funkinIE.game.audio;
 
+import core.audio.Sound;
 import core.schema.data.song.SongConfig;
 import funkinIE.game.controllers.CharacterController;
-import core.audio.Sound;
 
 class VoicesPack {
 	public var main:Sound;
@@ -19,7 +19,7 @@ class VoicesPack {
 
 		if (SONG.absolutePath != null)
 			loadFromAbsPath(SONG, onRegister);
-		else
+		if (group.length == 0)
 			loadSeparated(SONG, onRegister);
 
 		if (group.length > 0)
@@ -28,8 +28,9 @@ class VoicesPack {
 
 	function loadSeparated(SONG:SongConfig, onRegister:(Sound) -> Void):Void {
 		var stems:Array<{id:String, file:String}> = [];
+		var hasVocs = SONG.vocs != null && SONG.vocs.length > 0;
 
-		if (SONG.vocs != null) {
+		if (hasVocs) {
 			var used:Array<String> = [];
 			for (i in 0...SONG.chars.length) {
 				var file = resolveVoiceStem(i < SONG.vocs.length ? SONG.vocs[i] : '');
@@ -52,13 +53,17 @@ class VoicesPack {
 					}
 				}
 			}
-			if (stems.length == 0)
-				stems.push({id: 'default', file: 'Voices' + (SONG.vocPrefix ?? '')});
 		}
+		if (stems.length == 0)
+			stems.push({id: 'default', file: 'Voices' + (SONG.vocPrefix ?? '')});
 
 		for (s in stems) {
-			var sound = new Sound(MUSIC, Paths.getPath(s.file, 'songAudio'));
-			sound.volume = 1.0;
+			var p = Paths.getPath(s.file, 'songAudio');
+			if (p == null) {
+				Console.log('Voices: not exist ${s.file}', true);
+				continue;
+			}
+			var sound = new Sound(MUSIC, p);
 			registerVocal(s.id, sound, SONG, onRegister);
 		}
 	}
@@ -144,16 +149,22 @@ class VoicesPack {
 				voice.volume = 0;
 	}
 
-	public function resync(targetTime:Float):Void {
+	public function resync(targetTime:Float, ?threshold:Float = 40):Void {
 		for (voice in group) {
-			if (voice == null || main == null || !main.playing)
+			if (voice == null || voice.length <= 0)
+				continue;
+			if (targetTime >= voice.length)
 				continue;
 
-			if (Math.abs(voice.time - targetTime) > 20) {
-				voice.time = targetTime;
-				if (!voice.playing)
-					voice.play();
+			if (!voice.exists)
+				voice.exists = true;
+
+			if (!voice.playing) {
+				voice.play(true, targetTime);
+				continue;
 			}
+			if (Math.abs(voice.time - targetTime) > threshold)
+				voice.time = targetTime;
 		}
 	}
 
