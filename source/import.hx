@@ -3,6 +3,7 @@ package;
 #if !macro
 import flixel.FlxG;
 import states.MusicBeatState;
+import core.audio.MasterAudio;
 import core.assets.Paths;
 // utils
 import core.system.Console;

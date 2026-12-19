@@ -81,13 +81,13 @@ class OsuPorter implements FormatChartConverter {
 		}
 
 		if (mode != 3) {
-			trace('[OsuPorter] Ignored: Mode $mode is not osu!mania (3).');
+			trace('OsuPorter Ignored: Mode $mode is not osu!mania (3).');
 			return null;
 		}
 
 		// Only 4K (normal) and 8K (split: opponent left / player right) are supported
 		if (numCols != 4 && numCols != 8) {
-			trace('[OsuPorter] Ignored: $numCols-key maps are not supported.');
+			trace('OsuPorter Ignored: $numCols-key maps are not supported.');
 			return null;
 		}
 

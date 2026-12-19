@@ -1,7 +1,6 @@
 package funkin.play;
 
 import flixel.FlxBasic;
-import flixel.FlxG;
 import flixel.FlxCamera;
 import flixel.FlxObject;
 
@@ -282,7 +281,7 @@ class PlayState {
 
 	function setVocals(char:funkinIE.game.objects.sprites.Character, v:Float):Void {
 		if (char != null)
-			engine()?.gameAudio?.setVocalVolumeByName(char.id, v);
+			engine()?.songAudio?.setVocalVolumeByName(char.id, v);
 	}
 
 	public function popUpScore(judgement:String, ?combo:Int):Void {

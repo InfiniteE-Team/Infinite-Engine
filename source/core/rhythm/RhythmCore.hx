@@ -23,20 +23,20 @@ class RhythmCore {
 	public static function getStepTimeInMs(step:Float):Float
 		return step * RhythmCore.stepInMs;
 
-	public static function pause(gameAudio:core.audio.GameAudio):Void {
+	public static function pause(songAudio:funkinIE.game.audio.SongAudio):Void {
 		FlxG.sound.pause();
-		if (gameAudio.inst != null)
-			gameAudio.inst.pause();
-		if (gameAudio.vocals != null)
-			gameAudio.vocals.pause();
+		if (songAudio.inst != null)
+			songAudio.inst.pause();
+		if (songAudio.vocals != null)
+			songAudio.vocals.pause();
 	}
 
-	public static function resume(gameAudio:core.audio.GameAudio):Void {
+	public static function resume(songAudio:funkinIE.game.audio.SongAudio):Void {
 		FlxG.sound.resume();
-		if (gameAudio.inst != null)
-			gameAudio.inst.resume();
-		if (gameAudio.vocals != null)
-			gameAudio.vocals.resume();
+		if (songAudio.inst != null)
+			songAudio.inst.resume();
+		if (songAudio.vocals != null)
+			songAudio.vocals.resume();
 	}
 
 	public static function reset(bpm:Float):Void {

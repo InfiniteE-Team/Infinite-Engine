@@ -134,7 +134,7 @@ class SoundTray extends FlxSoundTray {
 			// This is a FlxSoundAsset currently, but there is or was a Flixel PR to change this to a FlxSound or a Sound bject
 			var sound:FlxSoundAsset = FlxG.sound.volume == 1 ? volumeMaxSound : (up ? volumeUpSound : volumeDownSound);
 			if (sound != null)
-				FlxG.sound.play(sound);
+				MasterAudio.playSFX(Std.string(sound));
 		}
 	}
 

@@ -223,7 +223,7 @@ These classes and objects are available in every script without any import.
 | `Sound` | Low-level sound loader |
 | `SoundFX` | Sound effects helper |
 | `MasterAudio` | Master volume/audio control |
-| `GameAudio` | In-game music/vocals player |
+| `SongAudio` | In-game music/vocals player |
 | `AudioAnalyzer` | Frequency/beat analysis |
 
 ### Engine — scripting

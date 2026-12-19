@@ -663,7 +663,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 			if (Controls.BACK) {
 				isCategory = true;
 				updateVisualFocus();
-				FlxG.sound.play(Paths.getPath('menus/cancelMenu', 'sound'));
+				MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
 			}
 			return;
 		}
@@ -711,7 +711,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 
 		if (Controls.ACCEPT) {
 			if (isCategory) {
-				FlxG.sound.play(Paths.getPath('menus/confirmMenu', 'sound'));
+				MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
 				isCategory = false;
 				updateVisualFocus();
 				if (categories[curCategory] == 'Keybinds')
@@ -730,7 +730,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 			if (!isCategory) {
 				isCategory = true;
 				updateVisualFocus();
-				FlxG.sound.play(Paths.getPath('menus/cancelMenu', 'sound'));
+				MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
 			} else {
 				if (funkinIE.game.PlayStateConfig.isPlaying)
 					applyLiveChanges();
@@ -754,6 +754,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 		ps.playStateConfig.isBotplay = SaveData.data.botplay;
 
 		// V-Slice scripts lay out their own HUD (space notes...) once, from where the arrows are; reload so they redo it -JloorDev
+		#if V_SLICE_SUPPORT
 		var layoutChanged = ps.noteController.isDownscroll != SaveData.data.downscroll
 			|| ps.noteController.isMiddlescroll != SaveData.data.middlescroll;
 		if (layoutChanged && modding.vslice.VSlice.isActive() && modding.vslice.VSliceHooks.active) {
@@ -762,6 +763,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 			MusicBeatState.switchState(() -> funkinIE.transitions.loading.LoadingState.forSong(song, diff));
 			return;
 		}
+		#end
 
 		ps.noteController.applyScrollDirection(SaveData.data.downscroll);
 		ps.noteController.applyMiddlescroll(SaveData.data.middlescroll);

@@ -21,8 +21,11 @@ class DiffsUtils {
 			}
 		}
 
-		if (difficulties.length == 0 && modding.vslice.VSlice.isActive())
-			difficulties = modding.vslice.VSliceSongs.difficulties(songFolder);
+		#if V_SLICE_SUPPORT
+		var format = modding.vslice.VSliceUtil.active();
+		if (difficulties.length == 0 && format != null)
+			difficulties = format.difficulties(songFolder);
+		#end
 
 		difficulties.sort(function(a:String, b:String):Int {
 			var iA = defaultOrder.indexOf(a.toLowerCase());

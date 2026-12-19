@@ -103,7 +103,7 @@ class CharacterEditor extends MusicBeatState {
 		if (FlxG.mouse != null)
 			FlxG.mouse.visible = true;
 
-		core.audio.MasterAudio.playMenu(Paths.getPath('menus/editors/artistic-expression/artistic-expression', 'music'), 0.6, 137);
+		MasterAudio.playMusic(Paths.getPath('menus/editors/artistic-expression/artistic-expression', 'music'), 0.6, 137);
 
 		createCameras();
 
@@ -224,11 +224,21 @@ class CharacterEditor extends MusicBeatState {
 
 		tabRight();
 
-		var path = Paths.getPath('game/characters');
+		final path = Paths.getPath('game/characters');
 		var chars:Array<String> = [];
+
 		if (Paths.exists(path) && sys.FileSystem.isDirectory(path)) {
-			chars = sys.FileSystem.readDirectory(path);
-			curCharacter = chars[0];
+			for (entry in sys.FileSystem.readDirectory(path)) {
+				var fullPath = haxe.io.Path.join([path, entry]);
+				if (sys.FileSystem.isDirectory(fullPath)) {
+					var jsonPath = haxe.io.Path.join([fullPath, '$entry.json']);
+					if (sys.FileSystem.exists(jsonPath))
+						chars.push(entry);
+				} else if (StringTools.endsWith(entry, '.json'))
+					chars.push(entry.substr(0, entry.length - 5));
+			}
+			if (chars.length > 0)
+				curCharacter = chars[0];
 		} else
 			Console.log('Chars data not loading in list');
 
@@ -999,7 +1009,7 @@ class CharacterEditor extends MusicBeatState {
 
 	function showImportError(msg:String) {
 		if (importErrorText == null) {
-			Console.log('[CharacterEditor] importErrorText is null! Error: $msg', true);
+			Console.log('CharacterEditor: importErrorText is null! Error: $msg', true);
 			return;
 		}
 
@@ -1032,7 +1042,7 @@ class CharacterEditor extends MusicBeatState {
 				sys.FileSystem.createDirectory(destDir);
 			} catch (e:Dynamic) {
 				showImportError('Could not create asset folder:\n$destDir');
-				Console.log('[CharacterEditor] createDirectory failed: $e', true);
+				Console.log('CharacterEditor: createDirectory failed: $e', true);
 				return;
 			}
 		}
@@ -1063,13 +1073,13 @@ class CharacterEditor extends MusicBeatState {
 				pngSrc = baseNoExt + '.png';
 				if (!Paths.exists(pngSrc)) {
 					showImportError('PNG not found:\n$baseName.png\n(put it next to the .$ext)');
-					Console.log('[CharacterEditor] PNG not found: $pngSrc', true);
+					Console.log('CharacterEditor: PNG not found: $pngSrc', true);
 					return;
 				}
 
 			default:
 				showImportError('Unsupported format: .$ext');
-				Console.log('[CharacterEditor] Unsupported: $ext', true);
+				Console.log('CharacterEditor: Unsupported: $ext', true);
 				return;
 		}
 
@@ -1093,12 +1103,12 @@ class CharacterEditor extends MusicBeatState {
 						atlasData) : flixel.graphics.frames.FlxAtlasFrames.fromTexturePackerJson(graphic, atlasData);
 				}
 			} catch (e:Dynamic) {
-				Console.log('[CharacterEditor] could not parse $atlasSrc: $e', true);
+				Console.log('CharacterEditor: could not parse $atlasSrc: $e', true);
 			}
 
 			if (frames == null) {
 				showImportError('Failed to parse atlas:\n$baseName.$atlasExt');
-				Console.log('[CharacterEditor] frames null for: $atlasSrc', true);
+				Console.log('CharacterEditor: frames null for: $atlasSrc', true);
 				return;
 			}
 			sprite.frames = frames;
@@ -1162,7 +1172,7 @@ class CharacterEditor extends MusicBeatState {
 			}
 		});
 
-		Console.log('[CharacterEditor] Layer added: $layerName');
+		Console.log('CharacterEditor: Layer added: $layerName');
 	}
 
 	function refreshAnimList(layerName:String, ?select:String) {
@@ -1672,7 +1682,7 @@ class CharacterEditor extends MusicBeatState {
 		var json = haxe.Json.stringify(char.characterData, null, '\t');
 		sys.io.File.saveContent(path, json);
 
-		Console.log('[CharacterEditor] Saved: $path');
+		Console.log('CharacterEditor: Saved: $path');
 		if (SaveData.data.flashingLights)
 			FlxG.camera.flash(FlxColor.WHITE, 0.3);
 

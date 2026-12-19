@@ -112,9 +112,9 @@ class VSliceScripts {
 			if (type is hxscript.types.ScriptedClass)
 				return cast(type, hxscript.types.ScriptedClass).typeCreateInstance([]);
 
-			Console.log('[V-Slice] ${entry.path} has no class ${main.typeName}', true);
+			Console.log('V-Slice: ${entry.path} has no class ${main.typeName}', true);
 		} catch (e:Dynamic) {
-			Console.log('[V-Slice] could not build ${entry.path}: $e', true);
+			Console.log('V-Slice: could not build ${entry.path}: $e', true);
 		}
 		return null;
 	}
@@ -186,7 +186,7 @@ class VSliceScripts {
 			if (fields.contains(member) || fields.contains('get_$member') || fields.contains('set_$member') || reported.exists('$name.$member'))
 				return;
 			reported.set('$name.$member', true);
-			Console.log('[V-Slice] ${haxe.io.Path.withoutDirectory(path)} uses $name.$member, the engine does not have it yet', true);
+			Console.log('V-Slice: ${haxe.io.Path.withoutDirectory(path)} uses $name.$member, the engine does not have it yet', true);
 		};
 
 		eachMatch(~/funkin\.play\.PlayState\.instance\??\.(\w+)/, src, m -> check(funkin.play.PlayState, m.matched(1), false));
@@ -232,7 +232,7 @@ class VSliceScripts {
 					modules.push(m.module);
 					pending.push(m.src);
 				} catch (e:Dynamic) {
-					Console.log('[V-Slice] could not read ${dep.path}: $e', true);
+					Console.log('V-Slice: could not read ${dep.path}: $e', true);
 				}
 			}
 		}
@@ -287,7 +287,7 @@ class VSliceScripts {
 			try {
 				raw = event.getEventSchema();
 			} catch (e:Dynamic) {
-				Console.log('[V-Slice] $id.getEventSchema failed: $e', true);
+				Console.log('V-Slice: $id.getEventSchema failed: $e', true);
 			}
 			var fields:Array<Dynamic> = raw == null ? [] : (Std.isOfType(raw, Array) ? raw : (raw.fields ?? []));
 			list.push({

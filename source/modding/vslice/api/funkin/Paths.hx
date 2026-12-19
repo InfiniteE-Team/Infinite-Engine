@@ -1,5 +1,6 @@
 package funkin;
 
+import core.system.Memory;
 import flixel.graphics.FlxGraphic;
 import flixel.graphics.frames.FlxAtlasFrames;
 
@@ -13,8 +14,7 @@ class Paths {
 		var path:String = core.assets.Paths.getPath(key, 'image');
 		if (path == null)
 			return null;
-		var graphic = FlxG.bitmap.get(path);
-		return graphic ?? FlxGraphic.fromBitmapData(openfl.display.BitmapData.fromFile(path), false, path);
+		return Memory.getGraphic(path);
 	}
 
 	public static function sound(key:String, ?library:String):Dynamic
@@ -42,7 +42,7 @@ class Paths {
 	static function fileSound(path:String):Dynamic {
 		if (path == null || openfl.utils.Assets.exists(path))
 			return path;
-		var loaded = openfl.media.Sound.fromFile(path);
+		var loaded = Memory.getSound(path);
 		return loaded != null ? loaded : path;
 	}
 

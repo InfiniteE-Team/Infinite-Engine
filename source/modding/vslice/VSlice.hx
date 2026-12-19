@@ -13,7 +13,7 @@ class VSlice {
 			return false;
 		if (checkedMod != ModsRegistry.currentMod) {
 			checkedMod = ModsRegistry.currentMod;
-			active = Paths.exists('${modRoot()}/_polymod_meta.json');
+			active = Paths.exists('${modRoot()}/${VSlicePaths.rel('meta')}');
 		}
 		return active;
 	}
@@ -28,7 +28,7 @@ class VSlice {
 
 	// applies the JSON Patch ops a mod puts in _merge over a base game file - JloorDev
 	public static function applyMerge(rel:String, data:Dynamic):Dynamic {
-		var ops:Array<Dynamic> = isActive() ? readMod('_merge/$rel') : null;
+		var ops:Array<Dynamic> = isActive() ? readMod(VSlicePaths.rel('merge', ['rel' => rel])) : null;
 		if (ops == null || data == null)
 			return data;
 		for (op in ops) {

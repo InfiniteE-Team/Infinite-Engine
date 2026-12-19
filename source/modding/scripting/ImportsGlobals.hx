@@ -40,7 +40,7 @@ class ImportsGlobals {
 		'core.audio.Sound',
 		'core.audio.SoundFX',
 		'core.audio.MasterAudio',
-		'core.audio.GameAudio',
+		'funkinIE.game.audio.SongAudio',
 		// Cutscenes
 		'funkinIE.cutscenes.VideoState',
 		'funkinIE.game.objects.cutscenes.VideoSprite',

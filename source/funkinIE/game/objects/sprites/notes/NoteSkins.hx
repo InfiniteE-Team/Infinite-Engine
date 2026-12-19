@@ -15,20 +15,24 @@ class NoteSkins {
 	public static function read(skin:String, part:String):Dynamic {
 		if (skin == null || skin == '')
 			skin = DEFAULT;
+		#if V_SLICE_SUPPORT
 		if (StringTools.startsWith(skin, VSliceNoteStyles.PREFIX)) {
 			var key = '${ModsRegistry.currentMod}|$skin|$part';
 			if (!converted.exists(key))
 				converted.set(key, VSliceNoteStyles.convert(skin.substr(VSliceNoteStyles.PREFIX.length), part));
 			return converted.get(key);
 		}
+		#end
 		return FormatJson.readJson(Paths.getPath('game/noteskins/$skin/$part/$part', 'json'));
 	}
 
 	public static function exists(skin:String):Bool
 		return read(skin, 'strumnotes') != null;
 
-	public static function imageFolder(skin:String, part:String):String
-		return StringTools.startsWith(skin ?? '', VSliceNoteStyles.PREFIX) ? '' : 'game/noteskins/$skin/$part/';
+	public static function imageFolder(skin:String, part:String):String {
+		return #if V_SLICE_SUPPORT StringTools.startsWith(skin ?? '', VSliceNoteStyles.PREFIX) ? '' : #end
+		'game/noteskins/$skin/$part/';
+	}
 
 	public static function list():Array<String> {
 		var folders = ['${Library.baseFolder}/game/noteskins'];
@@ -43,8 +47,10 @@ class NoteSkins {
 					names.push(name);
 		}
 		names.sort(Reflect.compare);
+		#if V_SLICE_SUPPORT
 		for (name in VSliceNoteStyles.list())
 			names.push(name);
+		#end
 		return names;
 	}
 }

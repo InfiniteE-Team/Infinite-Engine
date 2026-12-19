@@ -1,7 +1,7 @@
 package funkinIE.game.controllers;
 
 import core.schema.enums.InputType;
-import core.audio.GameAudio;
+import funkinIE.game.audio.SongAudio;
 import funkinIE.game.controllers.NoteController;
 import funkinIE.game.objects.sprites.notes.Note;
 import funkinIE.game.objects.sprites.notes.StrumNote;
@@ -43,10 +43,10 @@ class InputController {
 	}
 
 	// player
-	public function processLane(i:Int, strum:StrumNote, noteController:NoteController, gameAudio:GameAudio, playStateConfig:PlayStateConfig):InputType {
+	public function processLane(i:Int, strum:StrumNote, noteController:NoteController, songAudio:SongAudio, playStateConfig:PlayStateConfig):InputType {
 		if (control.justPressed("noteKeys", i)) {
 			pressBuffer.push({lane: i, songTime: songPosAt(lime.system.System.getTimer())});
-			return onPressed(i, strum, noteController, gameAudio, playStateConfig, pressBuffer[pressBuffer.length - 1].songTime);
+			return onPressed(i, strum, noteController, songAudio, playStateConfig, pressBuffer[pressBuffer.length - 1].songTime);
 		}
 
 		if (control.getGroupInput("noteKeys")[i])
@@ -54,15 +54,15 @@ class InputController {
 
 		if (control.justReleased("noteKeys", i)) {
 			releaseBuffer.push({lane: i, songTime: songPosAt(lime.system.System.getTimer())});
-			return onReleased(i, strum, noteController, gameAudio, playStateConfig, releaseBuffer[releaseBuffer.length - 1].songTime);
+			return onReleased(i, strum, noteController, songAudio, playStateConfig, releaseBuffer[releaseBuffer.length - 1].songTime);
 		}
 
 		return Nothing;
 	}
 
-	public function applyMiss(playStateConfig:PlayStateConfig, noteController:NoteController, gameAudio:GameAudio, ?missedNote:Note):Void {
+	public function applyMiss(playStateConfig:PlayStateConfig, noteController:NoteController, songAudio:SongAudio, ?missedNote:Note):Void {
 		onMiss();
-		gameAudio.onMiss();
+		songAudio.onMiss();
 		noteController.noteTypeManager?.onNoteMiss(missedNote);
 		playStateConfig.health += noteController.getHealthDrain(missedNote);
 		PlayStateConfig.score += noteController.getMissScore();
@@ -71,7 +71,7 @@ class InputController {
 		PlayStateConfig.totalNotes++;
 	}
 
-	function onPressed(i:Int, strum:StrumNote, nc:NoteController, audio:GameAudio, cfg:PlayStateConfig, songPos:Float):InputType {
+	function onPressed(i:Int, strum:StrumNote, nc:NoteController, audio:SongAudio, cfg:PlayStateConfig, songPos:Float):InputType {
 		var note = findBestNote(strum, nc, songPos);
 		if (note != null) {
 			registerHit(i, note, strum, nc, cfg, songPos);
@@ -138,7 +138,7 @@ class InputController {
 		return heldSustain != null ? SustainHeld(heldSustain) : Nothing;
 	}
 
-	function onReleased(i:Int, strum:StrumNote, nc:NoteController, audio:GameAudio, cfg:PlayStateConfig, songPos:Float):InputType {
+	function onReleased(i:Int, strum:StrumNote, nc:NoteController, audio:SongAudio, cfg:PlayStateConfig, songPos:Float):InputType {
 		var dropped = false;
 		for (sustain in nc.sustains.members) {
 			if (!isSustainOnStrum(sustain, strum) || !sustain.isHeld)

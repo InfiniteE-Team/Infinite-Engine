@@ -64,7 +64,7 @@ class ScriptModule {
 		for (_ => type in mod.types)
 			globalEnv.variables.set(type.name, type);
 
-		Console.log('[ScriptModule] module loaded: $filePath');
+		Console.log('ScriptModule: module loaded: $filePath');
 		return mod;
 	}
 

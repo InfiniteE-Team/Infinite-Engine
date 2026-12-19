@@ -6,7 +6,7 @@ import funkinIE.game.objects.sprites.Character;
 import core.graphics.sprites.FunkinSpriteRegistry;
 import funkinIE.game.controllers.NoteController;
 import flixel.group.FlxGroup.FlxTypedGroup;
-import core.audio.GameAudio;
+import funkinIE.game.audio.SongAudio;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end
@@ -75,7 +75,7 @@ class CharacterController extends FunkinSpriteRegistry {
 	var isGhostTapping:Bool = true;
 
 	var noteController:NoteController;
-	var gameAudio:GameAudio;
+	var songAudio:SongAudio;
 	var playStateConfig:PlayStateConfig;
 
 	#if HSCRIPT_ALLOWED
@@ -86,9 +86,9 @@ class CharacterController extends FunkinSpriteRegistry {
 		super(id, x, y);
 	}
 
-	public function initControllers(nc:NoteController, audio:GameAudio, cfg:PlayStateConfig):Void {
+	public function initControllers(nc:NoteController, audio:SongAudio, cfg:PlayStateConfig):Void {
 		noteController = nc;
-		gameAudio = audio;
+		songAudio = audio;
 		playStateConfig = cfg;
 		isGhostTapping = SaveData.data.ghosttaping;
 		#if HSCRIPT_ALLOWED
@@ -141,7 +141,7 @@ class CharacterController extends FunkinSpriteRegistry {
 		return chars;
 	}
 
-	public function processInput(noteController:NoteController, gameAudio:GameAudio, playStateConfig:PlayStateConfig):Void {
+	public function processInput(noteController:NoteController, songAudio:SongAudio, playStateConfig:PlayStateConfig):Void {
 		for (char in playerChars) {
 			var sl = noteController.getStrumline(char.id);
 			if (sl == null) continue;
@@ -155,7 +155,7 @@ class CharacterController extends FunkinSpriteRegistry {
 				if (playStateConfig.botplayOn) {
 					processBotplayLane(char, strumsArr, i, noteController, playStateConfig);
 				} else {
-					processPlayerLane(char, strumsArr, i, noteController, gameAudio, playStateConfig);
+					processPlayerLane(char, strumsArr, i, noteController, songAudio, playStateConfig);
 				}
 			}
 		}
@@ -174,7 +174,9 @@ class CharacterController extends FunkinSpriteRegistry {
 				var note = noteController.getHittableNote(char.id, i, false);
 				if (note != null) {
 					input.isCPUHit(strumsArr, noteController, char.id, i, false);
+					#if V_SLICE_SUPPORT
 					modding.vslice.VSliceHooks.dispatch('onNoteHit', modding.vslice.VSliceHooks.noteEvent('NOTE_HIT', note, 'sick'));
+					#end
 					#if HSCRIPT_ALLOWED
 					charScript?.call("onNoteHitCPU", [note]);
 					#end
@@ -196,7 +198,7 @@ class CharacterController extends FunkinSpriteRegistry {
 		}
 	}
 
-	function processPlayerLane(char:Character, strums:Array<funkinIE.game.objects.sprites.notes.StrumNote>, i:Int, nc:NoteController, audio:GameAudio,
+	function processPlayerLane(char:Character, strums:Array<funkinIE.game.objects.sprites.notes.StrumNote>, i:Int, nc:NoteController, audio:SongAudio,
 			cfg:PlayStateConfig):Void {
 		if (cfg.inputLocked)
 			return;
@@ -209,7 +211,9 @@ class CharacterController extends FunkinSpriteRegistry {
 			case NoteHit(note):
 				setSing(char, note.direction);
 				char.isMiss = false;
+				#if V_SLICE_SUPPORT
 				modding.vslice.VSliceHooks.dispatch('onNoteHit', modding.vslice.VSliceHooks.noteEvent('NOTE_HIT', note, note.rating));
+				#end
 				if (rating != null)
 					rating.onNoteHitPlayer();
 				#if HSCRIPT_ALLOWED
@@ -218,8 +222,10 @@ class CharacterController extends FunkinSpriteRegistry {
 
 			case GhostTap:
 				if (!input.isGhostTapping) {
+					#if V_SLICE_SUPPORT
 					modding.vslice.VSliceHooks.dispatch('onNoteGhostMiss',
 						modding.vslice.VSliceHooks.event('NOTE_GHOST_MISS', {dir: i, hasMissed: true, playAnim: true}));
+					#end
 					char.playAnim(Character.getCharAnim(i) + 'miss', true);
 					char.isSing = false;
 					char.isMiss = true;
@@ -265,7 +271,9 @@ class CharacterController extends FunkinSpriteRegistry {
 					nc.getStrumline(char.id)?.spawnSplash(strums[i], i, note.noteType);
 				setSing(char, note.direction);
 				char.isMiss = false;
+				#if V_SLICE_SUPPORT
 				modding.vslice.VSliceHooks.dispatch('onNoteHit', modding.vslice.VSliceHooks.noteEvent('NOTE_HIT', note, note.rating));
+				#end
 			}
 		}
 		var holdingActive = nc.getStrumline(char.id)?.activeOpponentHolds.exists(i);
@@ -282,7 +290,9 @@ class CharacterController extends FunkinSpriteRegistry {
 			note.missAnimPlayed = true;
 			if (rating != null)
 				rating.onNoteHitMiss();
+			#if V_SLICE_SUPPORT
 			modding.vslice.VSliceHooks.dispatch('onNoteMiss', modding.vslice.VSliceHooks.noteEvent('NOTE_MISS', note));
+			#end
 			char.playAnim(Character.getCharAnim(note.direction) + 'miss', true);
 			char.isSing = false;
 			char.isMiss = true;
@@ -409,7 +419,7 @@ class CharacterController extends FunkinSpriteRegistry {
 		playerChars = null;
 		opponentChars = null;
 		noteController = null;
-		gameAudio = null;
+		songAudio = null;
 		playStateConfig = null;
 		gfChars = null;
 		#if HSCRIPT_ALLOWED

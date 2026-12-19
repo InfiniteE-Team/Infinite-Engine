@@ -12,11 +12,14 @@ class VSliceCharacters {
 		if (raw == null || raw.render != null || raw.assetPath == null || raw.animations == null)
 			return raw;
 		var id = haxe.io.Path.withoutExtension(path);
-		var dataDir = ~/(game\/|vslice\/)?characters\//;
+		var dataDir = ~/(game\/|gameplay\/|vslice\/)?characters\//;
 
 		id = dataDir.match(id) ? dataDir.matchedRight() : haxe.io.Path.withoutDirectory(id);
+		if (id.indexOf('/') >= 0)
+			id = haxe.io.Path.withoutDirectory(id);
 
-		raw = applyMerge('data/characters/$id.json', raw) ?? applyMerge('game/characters/$id/$id.json', raw);
+		for (key in ['characterNew', 'character', 'characterBase'])
+			raw = applyMerge(VSlicePaths.rel(key, ['id' => id]), raw);
 
 		var main = stripLibrary(raw.assetPath);
 		// base game characters are in images/game here - JloorDev
@@ -24,7 +27,7 @@ class VSliceCharacters {
 			raw.assetPath = main = 'game/$main';
 		if (!hasAtlas(main)) {
 			var fallback = haxe.io.Path.withoutDirectory(path).startsWith('gf') ? 'gf' : 'bf';
-			Console.log('[V-Slice] ${haxe.io.Path.withoutDirectory(path)} needs "$main" from the base game, using the engine $fallback', true);
+			Console.log('V-Slice: ${haxe.io.Path.withoutDirectory(path)} needs "$main" from the base game, using the engine $fallback', true);
 			return FormatJson.readJson('${Library.baseFolder}/game/characters/$fallback/$fallback.json');
 		}
 		return convertCharacter(raw, id);
@@ -34,6 +37,7 @@ class VSliceCharacters {
 		var scale:Float = raw.scale ?? 1.0;
 		var isPixel:Bool = raw.isPixel == true;
 		var global:Dynamic = raw.offsets;
+		var rootFlip:Bool = raw.flipX == true;
 
 		var main = stripLibrary(raw.assetPath);
 		var atlases = new Map<String, String>();
@@ -54,6 +58,11 @@ class VSliceCharacters {
 				looped: a.looped == true,
 				framerate: a.frameRate ?? 24
 			};
+			// V-Slice combines the animation flip with the sprite flip
+			if (a.flipX != null)
+				anim.flipX = (a.flipX == true) != rootFlip;
+			if (a.flipY != null)
+				anim.flipY = a.flipY == true;
 			if (a.assetPath != null)
 				anim.filePath = stripLibrary(a.assetPath);
 			else if (others.length > 0 && !atlasHas(atlases, main, a.prefix)) {
@@ -96,7 +105,12 @@ class VSliceCharacters {
 	static function convertIcon(health:Dynamic, charId:String):Null<IconData> {
 		var id:String = health?.id ?? charId;
 		var pixel:Bool = health?.isPixel == true;
-		var path = Lambda.find(['icons/icon-$id', 'game/characters/$id/$id'], p -> Paths.getPath(p, 'image') != null);
+		// 0.9.0 keeps the icon inside the character folder
+		var path = Lambda.find([
+			VSlicePaths.rel('icon', ['id' => id]),
+			VSlicePaths.rel('iconNew', ['id' => id]),
+			VSlicePaths.rel('iconBase', ['id' => id])
+		], p -> Paths.getPath(p, 'image') != null);
 		if (path == null)
 			return null;
 
@@ -107,10 +121,24 @@ class VSliceCharacters {
 			return null;
 
 		function anim(name:String, prefix:String, frame:Int):AnimData
-			return sparrow ? {name: name, prefix: prefix, looped: true, framerate: 24} : {name: name, indices: [frame], looped: false, framerate: 24};
+			return sparrow ? {
+				name: name,
+				prefix: prefix,
+				looped: true,
+				framerate: 24
+			} : {
+				name: name,
+				indices: [frame],
+				looped: false,
+				framerate: 24
+				};
+		// only what the mod defines in healthIcon, otherwise the engine defaults stay
+		var iconScale:Null<Float> = health?.scale;
 		return {
-			size: pixel ? null : 150,
+			size: pixel ? null : 150 * (iconScale ?? 1.0),
+			bumpInBeats: health?.shouldBop,
 			props: {
+				scale: pixel && iconScale != null ? [iconScale, iconScale] : null,
 				name: 'icon',
 				path: path,
 				folder: '',

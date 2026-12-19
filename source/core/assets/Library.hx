@@ -3,8 +3,10 @@ package core.assets;
 import haxe.io.Path;
 import sys.FileSystem;
 import modding.mods.ModsRegistry;
-import modding.vslice.VSlice;
 import core.system.Memory;
+#if V_SLICE_SUPPORT
+import modding.vslice.VSliceUtil;
+#end
 
 class Library {
 	public static var baseFolder:String = "assets";
@@ -77,14 +79,11 @@ class Library {
 			var modRoot = Path.join([modsFolder, ModsRegistry.currentMod]);
 			var candidates:Array<String> = [Path.join([modRoot, file])];
 
-			if (VSlice.isActive()) {
-				candidates.push(Path.join([modRoot, 'shared', file]));
-				if (file.startsWith('game/')) {
-					var rest = file.substr(5);
-					candidates.push(Path.join([modRoot, 'data', rest]));
-					candidates.push(Path.join([baseFolder, 'vslice', rest]));
-				}
-			}
+			#if V_SLICE_SUPPORT
+			if (VSliceUtil.active() != null)
+				for (extra in VSliceUtil.active().pathCandidates(file, modRoot, baseFolder))
+					candidates.push(extra);
+			#end
 			for (candidate in candidates) {
 				if (Paths.exists(candidate)) {
 					cacheModPath(file, candidate);

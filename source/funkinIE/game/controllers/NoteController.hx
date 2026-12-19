@@ -71,7 +71,7 @@ class NoteController {
 	public var noteTypeManager:NoteTypeController;
 	public var charController:CharacterController = null;
 	public var playStateConfig:PlayStateConfig;
-	public var gameAudio:core.audio.GameAudio;
+	public var songAudio:funkinIE.game.audio.SongAudio;
 	public var isGhostTapping:Bool = false;
 
 	public var isMiss:Bool = false;
@@ -96,12 +96,12 @@ class NoteController {
 	}
 
 	public function new(daSong:SongConfig, isDownscroll:Bool, isGhostTapping:Bool, script:ScriptHandler, playStateConfig:PlayStateConfig,
-			gameAudio:core.audio.GameAudio) {
+			songAudio:funkinIE.game.audio.SongAudio) {
 		this.daSong = daSong;
 		this.isDownscroll = isDownscroll;
 		this.playStateConfig = playStateConfig;
 		this.isGhostTapping = isGhostTapping;
-		this.gameAudio = gameAudio;
+		this.songAudio = songAudio;
 		#if HSCRIPT_ALLOWED
 		scriptNC = script;
 		#end
@@ -269,7 +269,7 @@ class NoteController {
 		else if (globalData != null)
 			noteSkin = globalData.noteSkin;
 		if (!NoteSkins.exists(noteSkin)) {
-			Console.log('[NoteController] note skin "$noteSkin" not found, using ${NoteSkins.DEFAULT}', true);
+			Console.log('NoteController: note skin "$noteSkin" not found, using ${NoteSkins.DEFAULT}', true);
 			noteSkin = NoteSkins.DEFAULT;
 		}
 		noteSkinData = skinPart(noteSkin, 'strumnotes');
@@ -595,7 +595,7 @@ class NoteController {
 				note.alpha = 0.4;
 				if (charController != null)
 					charController.playMissAnim(note.direction);
-				note.strumline?.input.applyMiss(playStateConfig, this, gameAudio);
+				note.strumline?.input.applyMiss(playStateConfig, this, songAudio);
 			}
 			if (!note.mustPress && note.wasGoodHit && !note.alive) {
 				toDestroySet.set(note, true);
@@ -608,7 +608,7 @@ class NoteController {
 					note.alpha = 0.4;
 					if (charController != null)
 						charController.playMissAnim(note.direction);
-					note.strumline?.input.applyMiss(playStateConfig, this, gameAudio);
+					note.strumline?.input.applyMiss(playStateConfig, this, songAudio);
 				}
 				if (!toDestroySet.exists(note)) {
 					toDestroySet.set(note, true);
@@ -620,7 +620,7 @@ class NoteController {
 					note.alpha = 0.4;
 					if (charController != null)
 						charController.playMissAnim(note.direction);
-					note.strumline?.input.applyMiss(playStateConfig, this, gameAudio);
+					note.strumline?.input.applyMiss(playStateConfig, this, songAudio);
 				}
 				if (!toDestroySet.exists(note)) {
 					toDestroySet.set(note, true);

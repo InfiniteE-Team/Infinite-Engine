@@ -1,5 +1,7 @@
 package core.schema.data.extensions;
 
+import flixel.sound.FlxSound;
+
 typedef AudioData = {
 	var name:String;
 	var path:String;
@@ -17,7 +19,7 @@ typedef AudioData = {
 class AudioConfig {
 	public function new() {}
 
-	public static function playElementAudio(audio:AudioData, ?folder:String = ''):flixel.sound.FlxSound {
+	public static function playElementAudio(audio:AudioData, ?folder:String = ''):FlxSound {
 		if (audio == null)
 			return null;
 
@@ -27,20 +29,14 @@ class AudioConfig {
 			return null;
 		}
 
-		var sound = openfl.media.Sound.fromFile(path);
-		if (sound == null) {
-			trace('AudioConfig: could not load the sound from $path');
-			return null;
-		}
-
 		var isMusic = audio.channel == 'music' || audio.looped == true;
 		if (isMusic) {
-			FlxG.sound.playMusic(sound, audio.volume ?? 1.0, audio.looped ?? true);
+			MasterAudio.playMusic(path, audio.volume ?? 1.0, audio.looped ?? true);
 			if (audio.fadeIn != null)
 				FlxG.sound.music.fadeIn(audio.fadeIn, 0, audio.volume ?? 1.0);
 			return FlxG.sound.music;
 		} else {
-			var sfx = FlxG.sound.play(sound, audio.volume ?? 1.0, audio.looped ?? false);
+			var sfx = MasterAudio.playSFX(path, audio.volume ?? 1.0);
 			if (sfx != null && audio.pitch != null)
 				sfx.pitch = audio.pitch;
 			return sfx;

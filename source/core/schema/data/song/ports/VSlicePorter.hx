@@ -1,7 +1,7 @@
 package core.schema.data.song.ports;
 
-import core.schema.data.song.SongData.EventsData;
-import core.schema.data.song.SongData.NoteData;
+import core.schema.data.song.SongData;
+import modding.vslice.VSliceNoteStyles;
 
 class VSlicePorter implements FormatChartConverter {
 	public function new() {}
@@ -17,9 +17,9 @@ class VSlicePorter implements FormatChartConverter {
 		var player:String = raw._player ?? 'bf';
 		var opponent:String = raw._opponent ?? 'dad';
 		var girlfriend:String = raw._girlfriend ?? 'gf';
-		var noteSkin:Null<String> = modding.vslice.VSliceNoteStyles.skinFor(raw._noteStyle);
-		var playerStrums = noteSkin != null ? modding.vslice.VSliceNoteStyles.strumPosition(raw._noteStyle, true) : null;
-		var opponentStrums = noteSkin != null ? modding.vslice.VSliceNoteStyles.strumPosition(raw._noteStyle, false) : null;
+		var noteSkin:Null<String> = VSliceNoteStyles.skinFor(raw._noteStyle);
+		var playerStrums = noteSkin != null ? VSliceNoteStyles.strumPosition(raw._noteStyle, true) : null;
+		var opponentStrums = noteSkin != null ? VSliceNoteStyles.strumPosition(raw._noteStyle, false) : null;
 
 		var diff:Null<String> = raw._diff;
 		var notesObj:Dynamic = raw.notes;
@@ -179,20 +179,26 @@ class VSlicePorter implements FormatChartConverter {
 		switch (name) {
 			case 'FocusCamera':
 				var charIdx:Int = v.char ?? 0;
-				return {name: 'Camera Follow', args: {
-					char: charIdx < 0 ? '' : (charIdx == 0 ? 'bf' : (charIdx == 2 ? 'gf' : 'dad')),
-					x: v.x ?? 0.0,
-					y: v.y ?? 0.0,
-					duration: v.duration ?? 4.0,
-					ease: easeName(v.ease ?? 'CLASSIC', v.easeDir)
-				}};
+				return {
+					name: 'Camera Follow',
+					args: {
+						char: charIdx < 0 ? '' : (charIdx == 0 ? 'bf' : (charIdx == 2 ? 'gf' : 'dad')),
+						x: v.x ?? 0.0,
+						y: v.y ?? 0.0,
+						duration: v.duration ?? 4.0,
+						ease: easeName(v.ease ?? 'CLASSIC', v.easeDir)
+					}
+				};
 			case 'ZoomCamera':
-				return {name: 'Zoom Camera', args: {
-					zoom: v.zoom ?? 1.0,
-					duration: v.duration ?? 4.0,
-					ease: easeName(v.ease, v.easeDir),
-					mode: v.mode ?? 'direct'
-				}};
+				return {
+					name: 'Zoom Camera',
+					args: {
+						zoom: v.zoom ?? 1.0,
+						duration: v.duration ?? 4.0,
+						ease: easeName(v.ease, v.easeDir),
+						mode: v.mode ?? 'direct'
+					}
+				};
 			case 'SetCameraBop':
 				return {name: 'Camera Bop', args: {rate: v.rate ?? 4, intensity: v.intensity ?? 1.0}};
 			case 'PlayAnimation':
@@ -206,11 +212,14 @@ class VSlicePorter implements FormatChartConverter {
 				return {name: 'Play Anim', args: {char: char, anim: v.anim}};
 			case 'ScrollSpeed':
 				var scroll:Float = v.scroll ?? 1.0;
-				return {name: 'Change Scroll Speed', args: {
-					speed: v.absolute == true ? scroll : scroll * songSpeed,
-					duration: v.duration ?? 4.0,
-					ease: easeName(v.ease ?? 'linear', v.easeDir)
-				}};
+				return {
+					name: 'Change Scroll Speed',
+					args: {
+						speed: v.absolute == true ? scroll : scroll * songSpeed,
+						duration: v.duration ?? 4.0,
+						ease: easeName(v.ease ?? 'linear', v.easeDir)
+					}
+				};
 			default:
 				return null;
 		}

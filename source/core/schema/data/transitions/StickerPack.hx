@@ -1,5 +1,7 @@
 package core.schema.data.transitions;
 
+import core.system.Memory;
+
 /**
  * Resolves asset paths for a sticker pack by name.
  * The pack JSON lives at:
@@ -44,10 +46,17 @@ class StickerPack {
 			for (i in 1...(count + 1))
 				soundNames.push('$prefix$i');
 		}
+
+		for (name in soundNames)
+			Memory.keep(Paths.getPath('menus/stickers/$soundFolder/$name', 'sound'));
 	}
 
-	public function graphicPath(id:String):String
-		return Paths.getPath('menus/stickers/${data.nameSkin}/$id', 'image');
+	public function graphicPath(id:String):String {
+		var path = Paths.getPath('menus/stickers/${data.nameSkin}/$id', 'image');
+		if (path != null)
+			Memory.keep(path);
+		return path;
+	}
 
 	// Returns a random sticker id from the pack, or null if the list is empty.
 	public function randomId():String {

@@ -1,4 +1,4 @@
-package funkinIE.game.objects;
+package funkinIE.game.objects.visualizer;
 
 import flixel.sound.FlxSound;
 import lime.utils.Int16Array;

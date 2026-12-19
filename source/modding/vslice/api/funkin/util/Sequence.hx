@@ -35,7 +35,7 @@ class Sequence {
 					try {
 						callback();
 					} catch (err:Dynamic) {
-						Console.log('[V-Slice] a Sequence callback failed: $err', true);
+						Console.log('V-Slice: a Sequence callback failed: $err', true);
 					}
 				if (--left <= 0)
 					finished = true;

@@ -1,5 +1,6 @@
 package core.graphics.sprites;
 
+import core.system.Memory;
 import flixel.util.FlxColor;
 import flixel.math.FlxPoint;
 import animate.FlxAnimateFrames;
@@ -67,13 +68,9 @@ class FunkinSprite extends animate.FlxAnimate {
 					return this;
 				}
 
-				var bmp = openfl.display.BitmapData.fromFile(path);
-				if (bmp == null)
+				var flxGraphic = Memory.getGraphic(path);
+				if (flxGraphic == null)
 					return super.loadGraphic(graphic, animated, frameWidth, frameHeight, unique, key);
-
-				var flxGraphic = flixel.graphics.FlxGraphic.fromBitmapData(bmp, false, path);
-				flxGraphic.persist = true;
-				core.system.Memory.uploadToVRAM(flxGraphic);
 
 				var xmlPath = path.substr(0, path.lastIndexOf('.')) + '.xml';
 				if (Paths.exists(xmlPath)) {
@@ -105,7 +102,7 @@ class FunkinSprite extends animate.FlxAnimate {
 	static inline function joinPath(folder:String, file:String):String
 		return folder == '' ? file : '$folder/$file';
 
-	var _baseOffset:Point = {x: 0, y: 0};
+	var baseOffset:Point = {x: 0, y: 0};
 
 	public function loadProps(props:ObjectData, path:String):Void {
 		if (props.folder != null)
@@ -132,8 +129,33 @@ class FunkinSprite extends animate.FlxAnimate {
 				loadGraphic(loaded);
 			}
 		} else {
-			frames = cast(loaded, FlxFramesCollection);
-			isAnimate = (frames is FlxAnimateFrames);
+			if (!(loaded is FlxFramesCollection)) {
+				Console.log('FunkinSprite: "$assetPath" returned unexpected type ${Type.getClassName(Type.getClass(loaded))}');
+				return;
+			}
+			var newFrames:FlxFramesCollection = cast loaded;
+			var isAnim = (newFrames is FlxAnimateFrames);
+
+			if (newFrames == null || newFrames.parent == null || newFrames.frames == null) {
+				if (isAnim) {
+					switch (core.util.SpriteUtil.resolveAnimatedSource(assetPath)) {
+						case Animate(folder):
+							newFrames = cast FlxAnimateFrames.fromAnimate(folder);
+						default:
+					}
+				}
+				if (newFrames == null || newFrames.parent == null || newFrames.frames == null) {
+					Console.log('FunkinSprite: "$assetPath" has invalid/destroyed FlxFramesCollection (isAnimate:$isAnim)');
+					return;
+				}
+			}
+
+			if (this.animation == null) {
+				Console.log('FunkinSprite: sprite animation controller is null when loading "$assetPath"');
+				return;
+			}
+			frames = newFrames;
+			isAnimate = isAnim;
 		}
 
 		var filePathOffsets:Map<String, Int> = new Map();
@@ -187,11 +209,11 @@ class FunkinSprite extends animate.FlxAnimate {
 			playAnim(props.firstAnim, true);
 		updateHitbox();
 		if (props.keepHitboxOffset == true) {
-			_baseOffset = {x: offset.x, y: offset.y};
+			baseOffset = {x: offset.x, y: offset.y};
 			activeOffsets(getAnimOffset());
 		}
 
-		core.system.Memory.uploadToVRAM(graphic); // clears RAM to use only the memory in VRAM
+		Memory.uploadToVRAM(graphic); // clears RAM to use only the memory in VRAM
 
 		assetLoaded = true;
 	}
@@ -278,7 +300,7 @@ class FunkinSprite extends animate.FlxAnimate {
 				var fScale = getAnimFrameScale(props.anims, animPath);
 				if (fScale == null)
 					continue;
-				var tileGraphic:flixel.graphics.FlxGraphic = (extra is String) ? FlxG.bitmap.add(cast(extra, String)) : cast extra;
+				var tileGraphic:flixel.graphics.FlxGraphic = (extra is String) ? Memory.getGraphic(cast(extra, String)) : cast extra;
 				var tileFrames = FlxTileFrames.fromGraphic(tileGraphic, FlxPoint.get(fScale[0], fScale[1]));
 				var offsetIdx = atlas.frames.length;
 				for (frame in (tileFrames.frames : Array<Dynamic>))
@@ -392,8 +414,8 @@ class FunkinSprite extends animate.FlxAnimate {
 		applyingAnimFlip = true;
 		var flip = animFlips.get(fullName);
 		if (flip != null) {
-			flipX = flip.x;
-			flipY = flip.y;
+			flipX = baseFlipX != flip.x;
+			flipY = baseFlipY != flip.y;
 		} else {
 			flipX = baseFlipX;
 			flipY = baseFlipY;
@@ -432,7 +454,7 @@ class FunkinSprite extends animate.FlxAnimate {
 	}
 
 	public function activeOffsets(off:Point)
-		offset.set(_baseOffset.x - off.x, _baseOffset.y - off.y);
+		offset.set(baseOffset.x - off.x, baseOffset.y - off.y);
 
 	override public function draw():Void {
 		if (!assetLoaded)

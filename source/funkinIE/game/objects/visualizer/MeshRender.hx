@@ -1,4 +1,4 @@
-package funkinIE.game.objects;
+package funkinIE.game.objects.visualizer;
 
 import flixel.FlxStrip;
 import flixel.util.FlxColor;

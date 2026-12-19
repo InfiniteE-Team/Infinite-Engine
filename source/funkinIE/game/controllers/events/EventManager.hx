@@ -202,11 +202,13 @@ class EventManager {
 		if (extraCache == null || extraCache.mod != mod) {
 			var extra:Array<EventSchema> = [];
 			var taken = [for (t in schemas) t.name];
+			#if V_SLICE_SUPPORT
 			for (t in modding.vslice.VSliceScripts.eventSchemas())
 				if (!taken.contains(t.name)) {
 					taken.push(t.name);
 					extra.push(t);
 				}
+			#end
 			var dirs = ['${core.assets.Library.baseFolder}/game/events'];
 			if (mod != '')
 				dirs.push('${core.assets.Library.modsFolder}/$mod/game/events');
@@ -309,12 +311,12 @@ class EventManager {
 				var charId:String = event.arguments.char;
 				var newCharacter:String = event.arguments.newCharacter;
 				if (charId == null || newCharacter == null) {
-					Console.log('[EventManager] Change Character: "char" or "newCharacter" are missing from the arguments.');
+					Console.log('EventManager Change Character: "char" or "newCharacter" are missing from the arguments.');
 					return;
 				}
 				var char = cast PlayState.instance.chars.get(charId);
 				if (char == null) {
-					Console.log('[EventManager] Change Character: char "$charId" not found');
+					Console.log('EventManager Change Character: char "$charId" not found');
 					return;
 				}
 				if (char.curCharacter != newCharacter) {
@@ -328,14 +330,14 @@ class EventManager {
 				var charId:String = event.arguments.char;
 				var char:Character = charId != null && charId != '' ? cast PlayState.instance.chars.get(charId) : null;
 				if (charId != null && charId != '' && char == null) {
-					Console.log('[EventManager] Camera Follow char "$charId" not found');
+					Console.log('EventManager Camera Follow char "$charId" not found');
 					return;
 				}
 				var easeName:String = event.arguments.ease ?? 'CLASSIC';
 				var steps:Float = event.arguments.duration ?? 4.0;
 				PlayState.instance.cameraController.existsCamEvents = true;
-				PlayState.instance.cameraController.focusOn(char, event.arguments.x ?? 0.0, event.arguments.y ?? 0.0,
-					steps * RhythmCore.stepInMs / 1000, easeName == 'CLASSIC' ? null : easeByName(easeName), easeName == 'INSTANT');
+				PlayState.instance.cameraController.focusOn(char, event.arguments.x ?? 0.0, event.arguments.y ?? 0.0, steps * RhythmCore.stepInMs / 1000,
+					easeName == 'CLASSIC' ? null : easeByName(easeName), easeName == 'INSTANT');
 			case 'Center Camera':
 				var charId1:String = event.arguments.char1;
 				var charId2:String = event.arguments.char2;
@@ -343,9 +345,9 @@ class EventManager {
 				var char1 = cast PlayState.instance.chars.get(charId1);
 				var char2 = cast PlayState.instance.chars.get(charId2);
 				if (char1 == null)
-					Console.log('[EventManager] Camera Follow char "$charId1" not found');
+					Console.log('EventManager Camera Follow char "$charId1" not found', true);
 				if (char2 == null)
-					Console.log('[EventManager] Camera Follow char "$charId2" not found');
+					Console.log('EventManager Camera Follow char "$charId2" not found', true);
 				if (char1 == null || char2 == null)
 					return;
 				if (PlayState.instance.cameraController.existsCamEvents != true)
@@ -359,8 +361,7 @@ class EventManager {
 						PlayState.instance.noteController.targetScrollSpeed = newSpeed;
 					else {
 						var steps:Float = event.arguments.duration;
-						PlayState.instance.noteController.tweenScrollSpeed(newSpeed, steps * RhythmCore.stepInMs / 1000,
-							easeByName(event.arguments.ease));
+						PlayState.instance.noteController.tweenScrollSpeed(newSpeed, steps * RhythmCore.stepInMs / 1000, easeByName(event.arguments.ease));
 					}
 				}
 			case 'Change BPM':
@@ -373,12 +374,12 @@ class EventManager {
 				var charId = event.arguments.char;
 				var animKey = event.arguments.anim;
 				if (charId == null || animKey == null) {
-					Console.log('[EventManager] Play Anim: "char" or "anim" are missing from the arguments');
+					Console.log('EventManager Play Anim: "char" or "anim" are missing from the arguments', true);
 					return;
 				}
 				var char = PlayState.instance.chars.get(charId);
 				if (char == null || !char.existsAnim(animKey)) {
-					Console.log('[EventManager] Play Anim: could not be reproduced "$animKey" in "$charId"');
+					Console.log('EventManager Play Anim: could not be reproduced "$animKey" in "$charId"', true);
 					return;
 				}
 				char.playAnim(animKey, true);
@@ -393,11 +394,11 @@ class EventManager {
 				var charId:String = event.arguments.char;
 				var skin:String = event.arguments.skin;
 				if (!PlayState.instance.noteController.changeCharSkin(charId, skin))
-					Console.log('[EventManager] Change Note Skin: char "$charId" or skin "$skin" not found');
+					Console.log('EventManager Change Note Skin: char "$charId" or skin "$skin" not found', true);
 			case 'Play Video':
 				var name:String = event.arguments.video;
 				if (name == null || name == '' || !videos.play(name, event.arguments.camera ?? 'other'))
-					Console.log('[EventManager] Play Video: could not play "$name"');
+					Console.log('EventManager Play Video: could not play "$name"', true);
 			case 'Camera Bop':
 				var cam = PlayState.instance.cameraController;
 				cam.bopEvery = Std.int(event.arguments.rate ?? 4);
@@ -407,7 +408,9 @@ class EventManager {
 				var secs:Float = event.arguments.seconds ?? 0.0;
 				PlayState.instance.subtitleManager?.say(line, secs);
 		}
+		#if V_SLICE_SUPPORT
 		modding.vslice.VSliceHooks.songEvent(event);
+		#end
 		#if HSCRIPT_ALLOWED
 		var handler = eventScripts.get(event.name);
 		if (handler != null)

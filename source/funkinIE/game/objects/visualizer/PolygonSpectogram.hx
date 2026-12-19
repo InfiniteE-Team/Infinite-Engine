@@ -1,4 +1,4 @@
-package funkinIE.game.objects;
+package funkinIE.game.objects.visualizer;
 
 import core.schema.interfaces.VisualizerAudioInfo;
 import flixel.sound.FlxSound;

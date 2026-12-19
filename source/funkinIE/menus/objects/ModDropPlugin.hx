@@ -318,7 +318,7 @@ class ModDropPlugin {
 			setDone(true);
 		} catch (e:Dynamic) {
 			Console.log("Error extracting, the half-installed mod was removed: " + e, true);
-			FlxG.sound.play(Paths.getPath('menus/cancelMenu', 'sound'));
+			MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
 			cleanup(destination, created);
 			setDone(false);
 		}
@@ -371,12 +371,12 @@ class ModDropPlugin {
 
 	function rejectInstall(modName:String):Void {
 		trace('Mod "$modName" is already installed, nothing was copied. Delete it first (Delete key in the mods menu) if you want to install it again.');
-		FlxG.sound.play(Paths.getPath('menus/cancelMenu', 'sound'));
+		MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
 	}
 
 	function rejectUnsafe(entryName:String):Void {
 		trace('Zip rejected, nothing was extracted. It contains an unsafe path: "$entryName"');
-		FlxG.sound.play(Paths.getPath('menus/cancelMenu', 'sound'));
+		MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
 	}
 
 	static function isSafeZipPath(name:String):Bool {

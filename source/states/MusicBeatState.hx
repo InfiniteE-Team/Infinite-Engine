@@ -65,7 +65,7 @@ class MusicBeatState extends State {
 
 		super.update(elapsed);
 
-		if (!(Std.isOfType(FlxG.state, funkinIE.game.PlayState)) && FlxG.sound.music != null && FlxG.sound.music.playing)
+		if (!(Std.isOfType(FlxG.state, funkinIE.game.PlayState)) ?? !(Std.isOfType(FlxG.state, funkinIE.game.PauseMenuSubstate)) && FlxG.sound.music != null && FlxG.sound.music.playing)
 			RhythmCore.songPosition = FlxG.sound.music.time;
 
 		tracker.check(stepHit, beatHit);

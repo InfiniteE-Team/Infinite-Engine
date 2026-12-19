@@ -17,7 +17,7 @@ class TitleState extends ScriptState {
 		if (SaveData.data.flashingLights)
 			FlxG.camera.flash(FlxColor.WHITE, 2);
 		
-		MasterAudio.playMenu(Paths.getPath('menus/freakyMenu/freakyMenu', 'music'), 0.6, 102);
+		MasterAudio.playMusic(Paths.getPath('menus/freakyMenu/freakyMenu', 'music'), 0.6, 102, true);
 		RhythmCore.changeBPM(102);
 
 		logo = new FlxSprite(-150, -100);
@@ -61,7 +61,7 @@ class TitleState extends ScriptState {
 			if (SaveData.data.flashingLights)
 				FlxG.camera.flash(FlxColor.WHITE, 1);
 			titleText.playAnim('press');
-			FlxG.sound.play(Paths.getPath('menus/confirmMenu', 'sound'));
+			MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
 			new FlxTimer().start(1, function(tmr:FlxTimer) {
 				ScriptClass.switchState('MainMenuState');
 			});

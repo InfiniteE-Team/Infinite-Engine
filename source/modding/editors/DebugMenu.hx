@@ -16,7 +16,7 @@ class DebugMenu extends MusicBeatState {
 
 		inDebugMenu = true;
 
-		core.audio.MasterAudio.playMenu(Paths.getPath('menus/editors/artistic-expression/artistic-expression', 'music'), 0.6, 137);
+		MasterAudio.playMusic(Paths.getPath('menus/editors/artistic-expression/artistic-expression', 'music'), 0.6, 137);
 
 		final bg:flixel.FlxSprite = new flixel.FlxSprite().loadGraphic(Paths.getPath('menus/menuBG2', 'image'));
 		bg.antialiasing = SaveData.data.antialiasing;

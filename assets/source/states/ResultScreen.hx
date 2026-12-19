@@ -45,7 +45,7 @@ class ResultScreen extends ScriptState {
 	override public function create() {
 		super.create();
 
-		MasterAudio.playMenu(Paths.getPath('menus/resultScreen/$ratingPath/results-intro', 'music'), 0.6, 126);
+		MasterAudio.playMusic(Paths.getPath('menus/resultScreen/$ratingPath/results-intro', 'music'), 0.6, 126);
 
 		var bg:FlxSprite = FlxGradient.createGradientFlxSprite(FlxG.width, FlxG.height, [0xFFFECC5C, 0xFFFDC05C], 90);
 		bg.scrollFactor.set();
@@ -277,7 +277,7 @@ class ResultScreen extends ScriptState {
 		animateScore(PlayStateConfig.score);
 
 		new FlxTimer().start(3.687, function(_) {
-			MasterAudio.playMenu(Paths.getPath('menus/resultScreen/$ratingPath/results', 'music'), 0.6, 126);
+			MasterAudio.playMusic(Paths.getPath('menus/resultScreen/$ratingPath/results', 'music'), 0.6, 126);
 			new FlxTimer().start(0.3, function(_) {
 				FlxTween.tween(rating, {x: FlxG.width * 0.6}, 0.6, {ease: FlxEase.elasticInOut});
 				new FlxTimer().start(0.4, function(_) {

@@ -1,9 +1,9 @@
 package funkinIE.game;
 
+import core.audio.Sound;
 import flixel.FlxSprite;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
-import flixel.sound.FlxSound;
 import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
 import states.substates.BlurSubstate;
@@ -12,6 +12,8 @@ class PauseMenuSubstate extends BlurSubstate {
 	var bg:FlxSprite;
 
 	var text:FlxText;
+
+	public var pauseMenuMusic:Sound;
 
 	var options:Array<String> = ['Resume', 'Restart Song', 'Change Difficulty', 'Options', 'Exit to Menu'];
 	var defaultOptions:Array<String> = ['Resume', 'Restart Song', 'Change Difficulty', 'Options', 'Exit to Menu'];
@@ -30,10 +32,6 @@ class PauseMenuSubstate extends BlurSubstate {
 	var texts:Array<FlxText> = [];
 
 	var infoSongs:Array<FlxText> = [];
-
-	public var pauseMenuMusic:FlxSound;
-
-	static var cachedPauseMusic:FlxSound;
 
 	var nameSong:FlxText;
 	var difficulty:FlxText;
@@ -54,20 +52,18 @@ class PauseMenuSubstate extends BlurSubstate {
 		script.call("onCreate", []);
 		#end
 
-		if (funkinIE.game.PlayState.instance.isInCutscene)
+		if (PlayState.instance.isInCutscene)
 			options = optionsCutscene;
 
-		if (cachedPauseMusic == null) {
-			pauseMenuMusic = new FlxSound();
-			pauseMenuMusic.load(Paths.getPath('menus/pause/pauseInfinite', "music"), false);
+		pauseMenuMusic = new Sound(MUSIC, Paths.getPath('menus/pause/pauseInfinite', "music"), false);
+		pauseMenuMusic.baseVolume = 0.5;
+		pauseMenuMusic.onLoaded = () -> {
 			pauseMenuMusic.looped = true;
-			FlxG.sound.list.add(pauseMenuMusic);
-			cachedPauseMusic = pauseMenuMusic;
-		} else {
-			pauseMenuMusic = cachedPauseMusic;
-		}
-		pauseMenuMusic.volume = 0.5;
-		pauseMenuMusic.play();
+			pauseMenuMusic.play();
+		};
+		pauseMenuMusic.looped = true;
+		pauseMenuMusic.loadFromPath(Paths.getPath('menus/pause/pauseInfinite', "music"));
+		FlxG.sound.list.add(pauseMenuMusic);
 
 		bg = new FlxSprite().makeGraphic(1280, 720, FlxColor.BLACK);
 		bg.antialiasing = SaveData.data.antialiasing;
@@ -87,9 +83,9 @@ class PauseMenuSubstate extends BlurSubstate {
 		}
 
 		var textInfo:Array<String> = [
-			funkinIE.game.PlayState.instance.curSong,
-			'Difficulty: ${core.rhythm.DiffsUtils.difficulties[funkinIE.game.PlayState.instance.curDifficulty].toUpperCase()}',
-			'Blue Balled: ${funkinIE.game.PlayStateConfig.blueBalled}'
+			PlayState.instance.curSong,
+			'Difficulty: ${core.rhythm.DiffsUtils.difficulties[PlayState.instance.curDifficulty].toUpperCase()}',
+			'Blue Balled: ${PlayStateConfig.blueBalled}'
 		];
 
 		for (i in 0...textInfo.length) {
@@ -153,7 +149,7 @@ class PauseMenuSubstate extends BlurSubstate {
 		if (Controls.BACK) {
 			if (modeDifficultyChanging) {
 				modeDifficultyChanging = false;
-				if (funkinIE.game.PlayState.instance.isInCutscene)
+				if (PlayState.instance.isInCutscene)
 					options = optionsCutscene;
 				else
 					options = defaultOptions;
@@ -179,15 +175,15 @@ class PauseMenuSubstate extends BlurSubstate {
 						close();
 					case "Skip Cutscene":
 						resumeFunction();
-						if (funkinIE.game.PlayState.instance.isInCutscene)
-							funkinIE.game.PlayState.instance.cutscene.skip();
+						if (PlayState.instance.isInCutscene)
+							PlayState.instance.cutscene.skip();
 						close();
 					case "Restart Song":
 						resumeFunction();
-						var checkpoint = funkinIE.game.PlayState.instance.lastCheckpointBefore(RhythmCore.songPosition);
-						if (funkinIE.game.PlayState.instance != null) {
-							funkinIE.game.PlayState.startTime = checkpoint;
-							funkinIE.game.PlayState.instance.rewindSong();
+						var checkpoint = PlayState.instance.lastCheckpointBefore(RhythmCore.songPosition);
+						if (PlayState.instance != null) {
+							PlayState.startTime = checkpoint;
+							PlayState.instance.rewindSong();
 						}
 						close();
 					case "Change Difficulty":
@@ -201,7 +197,7 @@ class PauseMenuSubstate extends BlurSubstate {
 					case "Options":
 						openSubState(new funkinIE.menus.options.OptionsMenuSubstate([camSubStateBlur]));
 					case "Exit to Menu":
-						funkinIE.game.PlayStateConfig.blueBalled = 0;
+						PlayStateConfig.blueBalled = 0;
 						#if HSCRIPT_ALLOWED
 						script.call("onExitMenu", []);
 						#end
@@ -210,7 +206,7 @@ class PauseMenuSubstate extends BlurSubstate {
 			} else {
 				if (options[curSelect] == 'Exit to Menu' || options[curSelect] == 'Back') {
 					modeDifficultyChanging = false;
-					if (funkinIE.game.PlayState.instance.isInCutscene)
+					if (PlayState.instance.isInCutscene)
 						options = optionsCutscene;
 					else
 						options = defaultOptions;
@@ -221,8 +217,8 @@ class PauseMenuSubstate extends BlurSubstate {
 					if (diffIndex == -1)
 						diffIndex = 0;
 					core.rhythm.DiffsUtils.diffCurrent = core.rhythm.DiffsUtils.difficulties[diffIndex];
-					funkinIE.game.PlayStateConfig.blueBalled = 0;
-					var currentSongName = funkinIE.game.PlayState.instance.songFolder;
+					PlayStateConfig.blueBalled = 0;
+					var currentSongName = PlayState.instance.songFolder;
 
 					MusicBeatState.switchState(() -> funkinIE.transitions.loading.LoadingState.forSong(currentSongName, diffIndex));
 				}
@@ -242,20 +238,20 @@ class PauseMenuSubstate extends BlurSubstate {
 		if (script.callCancellable("onExitMenuCancel", []))
 			return;
 		#end
-		if (!funkinIE.game.PlayStateConfig.isStoryMode)
+		if (!PlayStateConfig.isStoryMode)
 			MusicBeatState.switchState(() -> new funkinIE.menus.FreeplayState(), funkinIE.menus.FreeplayState.stickerPackFreeplay ?? 'default');
 		else
 			MusicBeatState.switchState(() -> new funkinIE.menus.StoryMenuState(), funkinIE.menus.StoryMenuState.stickerPackStory ?? 'default');
 	}
 
 	function resumeFunction() {
-		if (funkinIE.game.PlayState.instance != null) {
-			funkinIE.game.PlayState.instance.paused = false;
-			funkinIE.game.PlayState.instance.countDown.resume();
+		if (PlayState.instance != null) {
+			PlayState.instance.paused = false;
+			PlayState.instance.countDown.resume();
 		}
-		if (pauseMenuMusic != null) {
+		if (pauseMenuMusic != null)
 			pauseMenuMusic.pause();
-		}
+		MasterAudio.stopMusic();
 		#if HSCRIPT_ALLOWED
 		script.call("onResumePause", []);
 		#end
@@ -292,7 +288,6 @@ class PauseMenuSubstate extends BlurSubstate {
 			FlxG.sound.list.remove(pauseMenuMusic, true);
 			pauseMenuMusic.destroy();
 			pauseMenuMusic = null;
-			cachedPauseMusic = null;
 		}
 
 		super.destroy();

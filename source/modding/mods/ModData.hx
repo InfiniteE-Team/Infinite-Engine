@@ -49,16 +49,15 @@ class ModConfig {
 	}
 
 	private static function get_title():String {
-		if (modData == null || modData.title == null) {
+		if (modData == null || modData.title == null)
 			return core.system.EngineData.title;
-		}
 		return modData.title;
 	}
 
 	private static function get_apiMods():String {
 		if (modData == null)
 			return "";
-		return modData.api_version ?? "0.1.0";
+		return modData.api_version ?? core.system.EngineData.apiMods;
 	}
 
 	private static function get_appIconPath():String {

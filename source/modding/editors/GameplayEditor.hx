@@ -3,7 +3,7 @@ package modding.editors;
 import core.assets.Library;
 import core.graphics.Camera;
 import flixel.util.FlxColor;
-import core.audio.GameAudio;
+import funkinIE.game.audio.SongAudio;
 import core.schema.data.song.SongConfig;
 import core.schema.data.song.SongData.NoteDataUtil;
 import flixel.addons.display.FlxGridOverlay;
@@ -39,7 +39,7 @@ typedef ChartSnapshot = {
 class GameplayEditor extends MusicBeatState {
 	var acceptOption:Bool = false;
 
-	public var gameAudio:GameAudio = new GameAudio();
+	public var songAudio:SongAudio = new SongAudio();
 
 	public static var SONG:SongConfig;
 
@@ -354,7 +354,7 @@ class GameplayEditor extends MusicBeatState {
 		var pos:Float = Math.max(0, resumePosition);
 		RhythmCore.songPosition = pos;
 		if (hasAudio)
-			gameAudio.setTime(pos);
+			songAudio.setTime(pos);
 
 		openPanel('setup');
 		panelRow = Std.int(Math.max(0, Math.min(resumeRow, panelRowCount() - 1)));
@@ -429,19 +429,19 @@ class GameplayEditor extends MusicBeatState {
 	function buildEditor():Void {
 		prepareChart();
 
-		add(gameAudio);
+		add(songAudio);
 
 		Paths.currentSong = songDir;
 		safe('audio', () -> {
-			gameAudio.loadSong(SONG, SONG.needVoices, endSong);
-			gameAudio.pauseAll();
+			songAudio.loadSong(SONG, SONG.needVoices, endSong);
+			songAudio.pauseAll();
 		});
 
-		hasAudio = gameAudio.inst != null && gameAudio.inst.soundPath != null;
+		hasAudio = songAudio.inst != null && songAudio.inst.soundPath != null;
 
 		if (hasAudio) {
-			gameAudio.inst.onLoaded = () -> {
-				songLength = gameAudio.inst.length;
+			songAudio.inst.onLoaded = () -> {
+				songLength = songAudio.inst.length;
 				buildGrid(songLength);
 			};
 		} else
@@ -630,8 +630,8 @@ class GameplayEditor extends MusicBeatState {
 	}
 
 	function songLengthMs():Float {
-		if (hasAudio && gameAudio.inst != null && gameAudio.inst.length > 0)
-			return gameAudio.inst.length;
+		if (hasAudio && songAudio.inst != null && songAudio.inst.length > 0)
+			return songAudio.inst.length;
 
 		var last:Float = 0;
 		for (n in SONG.songData.notes)
@@ -1105,7 +1105,7 @@ class GameplayEditor extends MusicBeatState {
 
 		prepareSinging();
 		markDirty();
-		FlxG.sound.play(Paths.getPath('menus/cancelMenu', 'sound'), 0.5);
+		MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'), 0.5);
 	}
 
 	function updateBoxSelection(x0:Float, y0:Float, x1:Float, y1:Float):Void {
@@ -1357,7 +1357,7 @@ class GameplayEditor extends MusicBeatState {
 					pushUndo();
 					removeEvent(found);
 					markDirty();
-					FlxG.sound.play(Paths.getPath('menus/cancelMenu', 'sound'), 0.5);
+					MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'), 0.5);
 				}
 				return;
 			}
@@ -1368,7 +1368,7 @@ class GameplayEditor extends MusicBeatState {
 					pushUndo();
 					found = createEvent(row);
 					markDirty();
-					FlxG.sound.play(Paths.getPath('menus/scrollMenu', 'sound'), 0.6);
+					MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'), 0.6);
 				}
 				openEventPanel(found);
 			}
@@ -1390,7 +1390,7 @@ class GameplayEditor extends MusicBeatState {
 					pushUndo();
 					removeEntry(found);
 					markDirty();
-					FlxG.sound.play(Paths.getPath('menus/cancelMenu', 'sound'), 0.5);
+					MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'), 0.5);
 				}
 			}
 			return;
@@ -1444,7 +1444,7 @@ class GameplayEditor extends MusicBeatState {
 		dragStartRow = row;
 		prepareSinging();
 		markDirty();
-		FlxG.sound.play(Paths.getPath('menus/scrollMenu', 'sound'), 0.6);
+		MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'), 0.6);
 	}
 
 	function showHover(column:Int, row:Float):Void {
@@ -1674,7 +1674,7 @@ class GameplayEditor extends MusicBeatState {
 		}
 
 		if (hit && hitsounds)
-			FlxG.sound.play(Paths.getPath('game/general/sounds/hitsounds/hit-1', 'sound'), 0.6);
+			MasterAudio.playSFX(Paths.getPath('game/general/sounds/hitsounds/hit-1', 'sound'), 0.6);
 
 		for (n in sustainNotes) {
 			if (pos < n.time || pos > n.time + n.length)
@@ -1701,7 +1701,7 @@ class GameplayEditor extends MusicBeatState {
 			stage.onBeatHit(beat);
 
 		if (metronome)
-			FlxG.sound.play(Paths.getPath('menus/editors/ge/metronome' + FlxG.random.int(1, 2), 'sound'), 0.5);
+			MasterAudio.playSFX(Paths.getPath('menus/editors/ge/metronome' + FlxG.random.int(1, 2), 'sound'), 0.5);
 	}
 
 	function assignCamera(obj:flixel.FlxBasic, cam:core.graphics.Camera):Void {
@@ -2004,7 +2004,7 @@ class GameplayEditor extends MusicBeatState {
 
 		if (isPlaying) {
 			if (hasAudio)
-				RhythmCore.songPosition = gameAudio.inst.time;
+				RhythmCore.songPosition = songAudio.inst.time;
 			else
 				RhythmCore.songPosition += elapsed * 1000 * SPEEDS[speedIndex];
 		}
@@ -2068,7 +2068,7 @@ class GameplayEditor extends MusicBeatState {
 			RhythmCore.songPosition = Math.max(0, Math.min(RhythmCore.songPosition + delta, totalMs));
 
 			if (hasAudio)
-				gameAudio.setTime(RhythmCore.songPosition);
+				songAudio.setTime(RhythmCore.songPosition);
 			tracker.reset();
 		}
 
@@ -2125,14 +2125,14 @@ class GameplayEditor extends MusicBeatState {
 			seekNotes();
 			tracker.reset();
 			if (hasAudio) {
-				gameAudio.setTime(RhythmCore.songPosition);
-				gameAudio.playAll();
+				songAudio.setTime(RhythmCore.songPosition);
+				songAudio.playAll();
 				applySpeed();
-				gameAudio.resyncVocals();
+				songAudio.resyncVocals();
 			}
 		} else if (hasAudio) {
-			RhythmCore.pause(gameAudio);
-			gameAudio.pauseAll();
+			RhythmCore.pause(songAudio);
+			songAudio.pauseAll();
 		}
 	}
 
@@ -2339,7 +2339,7 @@ class GameplayEditor extends MusicBeatState {
 
 	function leaveEditor():Void {
 		acceptOption = true;
-		gameAudio.stopAll();
+		songAudio.stopAll();
 
 		if (chartOnDisk()) {
 			var index = core.rhythm.DiffsUtils.getDiffIndex(chartDiff);
@@ -2411,7 +2411,7 @@ class GameplayEditor extends MusicBeatState {
 
 	function applySpeed():Void {
 		var rate:Float = SPEEDS[speedIndex];
-		gameAudio.forEachAlive(function(s:flixel.sound.FlxSound) {
+		songAudio.forEachAlive(function(s:flixel.sound.FlxSound) {
 			if (s != null)
 				s.pitch = rate;
 		});

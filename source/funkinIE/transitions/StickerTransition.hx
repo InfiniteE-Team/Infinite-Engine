@@ -22,12 +22,12 @@ class StickerTransition extends flixel.FlxBasic {
 	}
 
 	var pack:StickerPack;
-	var transitionSprite:Null<StickerOverlayContainer>;
+	var overlay:Null<StickerOverlayContainer>;
 
 	var covered:Bool = false;
 	var leaving:Bool = false;
-
 	var isPlaying:Bool = false;
+
 	var onCovered:Void->Void;
 	var leaveCallback:Void->Void;
 
@@ -40,29 +40,25 @@ class StickerTransition extends flixel.FlxBasic {
 		super();
 		visible = false;
 		active = false;
-		transitionSprite = new StickerOverlayContainer();
+		overlay = new StickerOverlayContainer();
 	}
 
 	public function show(packName:String, ?onCovered:Void->Void):Void {
 		if (isPlaying)
 			cancel();
 
-		this.pack = new StickerPack(packName);
+		pack = new StickerPack(packName);
 		this.onCovered = onCovered;
 		isPlaying = true;
 		covered = false;
 		leaving = false;
 		visible = true;
 		active = true;
+
 		FlxG.signals.postStateSwitch.add(onStateSwitched);
+		armSafetyTimer(8.0, () -> if (isPlaying) leave());
 
-		cancelSafetyTimer();
-		safetyTimer = new FlxTimer(timers).start(8.0, function(_:FlxTimer) {
-			if (isPlaying)
-				leave();
-		});
-
-		transitionSprite.insert();
+		overlay.insert();
 		regenStickers();
 	}
 
@@ -76,7 +72,7 @@ class StickerTransition extends flixel.FlxBasic {
 		if (leaving) {
 			if (callback != null) {
 				var prev = leaveCallback;
-				leaveCallback = function() {
+				leaveCallback = () -> {
 					if (prev != null)
 						prev();
 					callback();
@@ -84,137 +80,92 @@ class StickerTransition extends flixel.FlxBasic {
 			}
 			return;
 		}
-		leaving = true;
 
+		leaving = true;
 		leaveCallback = callback;
 		cancelAllTimers();
+		armSafetyTimer(3.0, finishAndCallLeave);
 
-		cancelSafetyTimer();
-		safetyTimer = new FlxTimer(timers).start(3.0, function(_:FlxTimer) {
-			var cb = leaveCallback;
-			leaveCallback = null;
-			finish();
-			if (cb != null)
-				cb();
-		});
-
-		if (transitionSprite != null) {
-			transitionSprite.degenStickers(pack, function() {
-				finish();
-				if (leaveCallback != null) {
-					var cb = leaveCallback;
-					leaveCallback = null;
-					cb();
-				}
-			});
-		} else {
-			finish();
-			if (leaveCallback != null) {
-				var cb = leaveCallback;
-				leaveCallback = null;
-				cb();
-			}
-		}
+		if (overlay != null)
+			overlay.degenStickers(pack, finishAndCallLeave);
+		else
+			finishAndCallLeave();
 	}
 
 	public function cancel():Void {
 		if (!isPlaying)
 			return;
-		var cb = leaveCallback;
-		leaveCallback = null;
-		finish();
-		if (cb != null)
-			cb();
+		finishAndCallLeave();
 	}
 
 	private function regenStickers():Void {
-		transitionSprite.clearStickers();
+		overlay.clearStickers();
 		stickerTimings.clear();
 		cancelAllTimers();
 
-		var regularStickers:Array<FlxSprite> = [];
-
+		var stickers:Array<FlxSprite> = [];
 		var xPos:Float = -100;
 		var yPos:Float = -100;
 
-		while (yPos <= FlxG.height) {
-			var sticker = makeSprite();
-			if (sticker == null)
+		while (xPos <= FlxG.width) {
+			var s = makeSprite();
+			if (s == null)
 				break;
 
-			sticker.x = xPos;
-			sticker.y = yPos;
-			sticker.angle = FlxG.random.int(-60, 70);
+			s.x = xPos;
+			s.y = yPos;
+			s.angle = FlxG.random.int(-60, 70);
+			stickers.push(s);
+			overlay.addSticker(s);
 
-			xPos += sticker.frameWidth * 0.7;
-			regularStickers.push(sticker);
-			transitionSprite.addSticker(sticker);
-
-			if (xPos >= FlxG.width) {
-				if (yPos > FlxG.height)
-					break;
+			xPos += s.frameWidth * 0.7;
+			if (xPos >= FlxG.width && yPos <= FlxG.height) {
 				xPos = -100;
-				yPos += FlxG.random.float(130, 200);
+				yPos += FlxG.random.float(80, 150);
 			}
 		}
 
-		FlxG.random.shuffle(regularStickers);
+		FlxG.random.shuffle(stickers);
 
-		var centerSticker = makeSprite();
-		if (centerSticker != null) {
-			centerSticker.angle = 0;
-			centerSticker.updateHitbox();
-			centerSticker.x = (FlxG.width - centerSticker.frameWidth) * 0.5;
-			centerSticker.y = (FlxG.height - centerSticker.frameHeight) * 0.5;
-			transitionSprite.addSticker(centerSticker);
+		var center = makeSprite();
+		if (center != null) {
+			center.angle = 0;
+			center.updateHitbox();
+			center.screenCenter();
+			overlay.addSticker(center);
+			stickers.push(center);
 		}
 
-		var allStickers = regularStickers.slice(0);
-		if (centerSticker != null)
-			allStickers.push(centerSticker);
+		var total = stickers.length;
+		var baseScale = pack != null ? pack.stickerScale() : 1.0;
 
-		var totalN = allStickers.length;
-
-		for (ind in 0...totalN) {
-			var sticker = allStickers[ind];
-			var timing = FlxMath.remapToRange(ind, 0, totalN, 0, 0.9);
-			var isLast = (ind == totalN - 1);
-
+		for (i in 0...total) {
+			var sticker = stickers[i];
+			var isLast = (i == total - 1);
+			var timing = FlxMath.remapToRange(i, 0, total, 0, 0.9);
 			stickerTimings.set(sticker, timing);
 
-			var t = new FlxTimer(timers);
-			activeTimers.push(t);
-
-			t.start(timing, function(_:FlxTimer) {
+			startTimer(timing, () -> {
 				if (sticker == null || !sticker.exists)
 					return;
 
 				sticker.visible = true;
-				playRandomSound();
+				playClickSound();
 
 				var frameDelay = isLast ? 2 : FlxG.random.int(0, 2);
-				var frameTime = (1.0 / 24.0) * frameDelay;
-
-				var snapAndCallback = function() {
-					if (sticker != null && sticker.exists)
-						sticker.updateHitbox();
+				startTimer((1.0 / 24.0) * frameDelay, () -> {
+					if (sticker != null && sticker.exists) {
+						var pop = FlxG.random.float(0.97, 1.02);
+						sticker.scale.set(baseScale * pop, baseScale * pop);
+					}
 					if (isLast) {
 						covered = true;
-						if (onCovered != null) {
-							var cb = onCovered;
-							onCovered = null;
+						var cb = onCovered;
+						onCovered = null;
+						if (cb != null)
 							cb();
-						}
 					}
-				};
-
-				if (frameTime > 0) {
-					var ft = new FlxTimer(timers);
-					activeTimers.push(ft);
-					ft.start(frameTime, function(_:FlxTimer) snapAndCallback());
-				} else {
-					snapAndCallback();
-				}
+				});
 			});
 		}
 	}
@@ -227,48 +178,68 @@ class StickerTransition extends flixel.FlxBasic {
 		var sticker = new FunkinSprite(0, 0, true);
 		try {
 			sticker.loadGraphic(pack.graphicPath(id));
-		} catch (e:Dynamic) {
+		} catch (_:Dynamic) {
 			sticker.destroy();
 			return null;
 		}
 
 		var sc = pack.stickerScale();
-
 		sticker.visible = false;
 		sticker.scale.set(sc, sc);
 		sticker.antialiasing = pack.stickerAntialiasing();
-		sticker.updateHitbox();
 		sticker.scrollFactor.set(0, 0);
 		return sticker;
 	}
 
-	function playRandomSound():Void {
+	function playClickSound():Void {
 		if (pack == null)
 			return;
 		try {
-			FlxG.sound.play(pack.randomClickSound(), FlxG.random.float(0.9, 1.3));
+			MasterAudio.playSFX(pack.randomClickSound(), FlxG.random.float(0.9, 1.3));
 		} catch (_:Dynamic) {}
+	}
+
+	function onStateSwitched():Void {
+		if (isPlaying && covered && !leaving)
+			leave();
+	}
+
+	private function startTimer(seconds:Float, cb:Void->Void):Void {
+		var t = new FlxTimer(timers);
+		activeTimers.push(t);
+		t.start(seconds, _ -> cb());
+	}
+
+	private function armSafetyTimer(seconds:Float, cb:Void->Void):Void {
+		cancelSafetyTimer();
+		safetyTimer = new FlxTimer(timers).start(seconds, _ -> cb());
+	}
+
+	private function finishAndCallLeave():Void {
+		var cb = leaveCallback;
+		leaveCallback = null;
+		finish();
+		if (cb != null)
+			cb();
 	}
 
 	private function finish():Void {
 		leaving = false;
 		covered = false;
-		FlxG.signals.postStateSwitch.remove(onStateSwitched);
-
 		isPlaying = false;
+		onCovered = null;
+
+		FlxG.signals.postStateSwitch.remove(onStateSwitched);
 		cancelAllTimers();
 		cancelSafetyTimer();
-		if (transitionSprite != null)
-			transitionSprite.clear();
 		stickerTimings.clear();
-		onCovered = null;
+
+		if (overlay != null)
+			overlay.clear();
+
 		visible = false;
 		active = false;
 	}
-
-	function onStateSwitched():Void
-		if (isPlaying && covered && !leaving)
-			leave();
 
 	private function cancelAllTimers():Void {
 		for (t in activeTimers)
@@ -289,9 +260,9 @@ class StickerTransition extends flixel.FlxBasic {
 		cancelAllTimers();
 		cancelSafetyTimer();
 		timers.clear();
-		if (transitionSprite != null) {
-			transitionSprite.clear();
-			transitionSprite = null;
+		if (overlay != null) {
+			overlay.clear();
+			overlay = null;
 		}
 		_instance = null;
 		super.destroy();
@@ -328,6 +299,7 @@ class StickerOverlayContainer extends openfl.display.Sprite {
 		stickersCamera.visible = visible;
 		if (!visible)
 			return;
+
 		grpStickers?.update(elapsed);
 		stickersCamera.update(elapsed);
 		stickersCamera?.clearDrawStack();
@@ -349,8 +321,7 @@ class StickerOverlayContainer extends openfl.display.Sprite {
 
 	public function clear():Void {
 		FlxG.signals.preUpdate.remove(tick);
-		if (onResizeHandler != null)
-			FlxG.signals.gameResized.remove(onResizeHandler);
+		FlxG.signals.gameResized.remove(onResizeHandler);
 		FlxG.removeChild(this);
 		visible = false;
 		clearStickers();
@@ -361,8 +332,9 @@ class StickerOverlayContainer extends openfl.display.Sprite {
 	public function onResize():Void {
 		x = y = 0;
 		scaleX = scaleY = 1;
-		if (FlxG.camera != null && FlxG.camera._scrollRect != null && FlxG.camera._scrollRect.scrollRect != null) {
-			__scrollRect.setTo(0, 0, FlxG.camera._scrollRect.scrollRect.width, FlxG.camera._scrollRect.scrollRect.height);
+		if (FlxG.camera?._scrollRect?.scrollRect != null) {
+			var r = FlxG.camera._scrollRect.scrollRect;
+			__scrollRect.setTo(0, 0, r.width, r.height);
 		} else if (FlxG.width > 0) {
 			__scrollRect.setTo(0, 0, FlxG.width, FlxG.height);
 		}
@@ -375,61 +347,44 @@ class StickerOverlayContainer extends openfl.display.Sprite {
 
 	public function clearStickers():Void {
 		cancelDissipation();
-		if (grpStickers != null) {
-			for (s in grpStickers.members) {
-				if (s == null)
-					continue;
-				FlxTween.cancelTweensOf(s);
-				FlxTween.cancelTweensOf(s.scale);
-				s.destroy();
-			}
-			grpStickers.clear();
+		if (grpStickers == null)
+			return;
+		for (s in grpStickers.members) {
+			if (s == null)
+				continue;
+			FlxTween.cancelTweensOf(s);
+			FlxTween.cancelTweensOf(s.scale);
+			s.destroy();
 		}
+		grpStickers.clear();
 	}
 
 	public function degenStickers(pack:StickerPack, onComplete:Void->Void):Void {
 		cancelDissipation();
 
-		if (grpStickers == null || grpStickers.members.length == 0) {
-			if (onComplete != null)
-				onComplete();
-			return;
-		}
-
-		var total = 0;
-		for (s in grpStickers.members)
-			if (s != null && s.exists)
-				total++;
-		if (total == 0) {
+		var activeStickers = [for (s in grpStickers.members) if (s != null && s.exists) s];
+		if (activeStickers.length == 0) {
 			if (onComplete != null)
 				onComplete();
 			return;
 		}
 
 		var done = 0;
+		var total = activeStickers.length;
 
-		for (sticker in grpStickers.members) {
-			if (sticker == null || !sticker.exists)
-				continue;
-
-			var timing:Float = StickerTransition.stickerTimings.exists(sticker) ? StickerTransition.stickerTimings.get(sticker) : 0.0;
-
+		for (sticker in activeStickers) {
+			var timing = StickerTransition.stickerTimings.exists(sticker) ? StickerTransition.stickerTimings.get(sticker) : 0.0;
 			var t = new FlxTimer(StickerTransition.timers);
 			dissipationTimers.push(t);
 
-			var captured = sticker;
-			var capturedTotal = total;
-
-			t.start(timing, function(_:FlxTimer) {
-				if (captured != null && captured.exists)
-					captured.visible = false;
-
+			t.start(timing, _ -> {
+				if (sticker != null && sticker.exists)
+					sticker.visible = false;
 				try {
-					FlxG.sound.play(pack.randomClickSound(), FlxG.random.float(0.9, 1.3));
+					MasterAudio.playSFX(pack.randomClickSound(), FlxG.random.float(0.9, 1.3));
 				} catch (_:Dynamic) {}
 
-				done++;
-				if (done >= capturedTotal && onComplete != null)
+				if (++done >= total && onComplete != null)
 					onComplete();
 			});
 		}

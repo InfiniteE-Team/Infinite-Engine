@@ -1,6 +1,5 @@
 package funkin.compat;
 
-import flixel.FlxG;
 import flixel.input.keyboard.FlxKey;
 
 class FlxCompat {
@@ -26,18 +25,18 @@ class FlxCompat {
 		try
 			state = Reflect.isFunction(next) ? next() : next
 		catch (e:Dynamic) {
-			Console.log('[V-Slice] a script tried to switch to a state the engine can\'t build: $e', true);
+			Console.log('V-Slice: a script tried to switch to a state the engine can\'t build: $e', true);
 			return;
 		}
 		if (state != null)
 			FlxG.switchState(() -> state);
 	}
 
-	// V-Slice plays the instrumental as FlxG.sound.music, here it lives in gameAudio - JloorDev
+	// V-Slice plays the instrumental as FlxG.sound.music, here it lives in songAudio - JloorDev
 	public static var music(get, never):flixel.sound.FlxSound;
 
 	static function get_music():flixel.sound.FlxSound
-		return funkinIE.game.PlayState.instance?.gameAudio?.inst ?? FlxG.sound.music;
+		return funkinIE.game.PlayState.instance?.songAudio?.inst ?? FlxG.sound.music;
 
 	public static function setZIndex(obj:Dynamic, v:Int):Void {
 		if (obj == null)

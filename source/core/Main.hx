@@ -33,7 +33,7 @@ class Main extends Sprite {
 		// Force-kill the game to prevent background processing.
 		openfl.Lib.application.onExit.add((_) -> {
 			// Dispose of cached audio and textures.
-			core.system.Memory.clearGlobalCache();
+			core.system.Memory.clearGlobalCache(true);
 			trace('Exiting game, cleaning up memory...');
 			Sys.exit(0);
 		}, 99);

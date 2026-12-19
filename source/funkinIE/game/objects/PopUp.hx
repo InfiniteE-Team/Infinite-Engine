@@ -18,8 +18,7 @@ class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funk
 	var missPool:Array<FunkinSprite> = [];
 	var poolPaths:Map<FunkinSprite, String> = [];
 
-	public var numberOffsetX:Float = 0;
-	public var numberOffsetY:Float = 0;
+	public var offsets:Array<Float> = [0, 0];
 
 	public var onNoteHitPlayer:Void->Void = () -> {};
 	public var onNoteHitMiss:Void->Void = () -> {};
@@ -84,10 +83,10 @@ class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funk
 				this.x
 				+ (spacing * daLoop)
 				+ (skinDigit != null && skinDigit.offsetX != null ? skinDigit.offsetX : -150)
-				+ numberOffsetX,
+				+ offsets[0],
 				this.y
 				+ (skinDigit != null && skinDigit.offsetY != null ? skinDigit.offsetY : 0)
-				+ numberOffsetY);
+				+ offsets[1]);
 
 			playStandardPopupTween(numScore, false);
 			daLoop++;

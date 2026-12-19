@@ -68,7 +68,7 @@ class StoryMenuState extends MusicBeatState {
 		});
 		#end
 
-		core.audio.MasterAudio.playMenu(Paths.getPath('menus/freakyMenu/freakyMenu', 'music'), 0.6, 102);
+		MasterAudio.playMusic(Paths.getPath('menus/freakyMenu/freakyMenu', 'music'), 0.6, 102);
 
 		loadAllWeeks();
 
@@ -270,10 +270,12 @@ class StoryMenuState extends MusicBeatState {
 			return;
 		}
 
+		#if V_SLICE_SUPPORT
 		if (modding.vslice.VSlice.isActive()) {
 			for (week in modding.vslice.VSliceSongs.weeks())
 				weeks.push(week);
 		} else {
+		#end
 			var resolved = Paths.getPath('menus/storymenu/weeks');
 			if (resolved == null || !Paths.exists(resolved))
 				return;
@@ -285,15 +287,14 @@ class StoryMenuState extends MusicBeatState {
 				if (data != null)
 					weeks.push(data);
 			}
+		#if V_SLICE_SUPPORT
 		}
-
+		#end
 		weeks.sort((a, b) -> a.priority - b.priority);
-
 		#if HSCRIPT_ALLOWED
 		if (script.callCancellable("postLoadAllWeeksCancel", []))
 			return;
 		#end
-
 		weeksCache = weeks.copy();
 	}
 
@@ -450,7 +451,7 @@ class StoryMenuState extends MusicBeatState {
 
 		if (Controls.BACK) {
 			acceptOption = true;
-			FlxG.sound.play(Paths.getPath('menus/cancelMenu', 'sound'));
+			MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
 			modding.scripting.types.ScriptClass.switchState('MainMenuState');
 		}
 
@@ -536,7 +537,7 @@ class StoryMenuState extends MusicBeatState {
 		if (midChar != null && midChar.existsAnim('confirm'))
 			midChar.acceptWeek();
 
-		FlxG.sound.play(Paths.getPath('menus/confirmMenu', 'sound'));
+		MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
 		if (SaveData.data.flashingLights)
 			FlxG.camera.flash(0xFFFFFFFF, 0.4);
 

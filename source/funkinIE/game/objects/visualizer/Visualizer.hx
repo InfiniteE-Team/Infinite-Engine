@@ -1,4 +1,4 @@
-package funkinIE.game.objects;
+package funkinIE.game.objects.visualizer;
 
 import flixel.util.typeLimit.OneOfTwo;
 import funkin.vis.dsp.SpectralAnalyzer;

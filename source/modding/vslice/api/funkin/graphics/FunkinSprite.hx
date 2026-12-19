@@ -40,7 +40,7 @@ class FunkinSprite extends FlxAnimate {
 		if (graphic != null)
 			loadGraphic(graphic);
 		else
-			Console.log('[V-Slice] no image "$key"', true);
+			Console.log('V-Slice: no image "$key"', true);
 		return this;
 	}
 
@@ -54,7 +54,7 @@ class FunkinSprite extends FlxAnimate {
 	public function loadTextureAtlas(key:String, ?library:String, ?settings:Dynamic):FunkinSprite {
 		var dir = funkin.Paths.animateAtlas(key, library);
 		if (dir == null) {
-			Console.log('[V-Slice] no texture atlas "$key"', true);
+			Console.log('V-Slice: no texture atlas "$key"', true);
 			return this;
 		}
 		frames = FlxAnimateFrames.fromAnimate(dir);

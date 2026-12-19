@@ -8,10 +8,10 @@ import modding.vslice.VSlice.*;
 
 class VSliceSongs {
 	public static function metadata(song:String):Dynamic
-		return readMod('data/songs/$song/$song-metadata.json');
+	return readMod(VSlicePaths.rel('metadata', ['id' => song])) ?? readMod(VSlicePaths.rel('metadataNew', ['id' => song]));
 
 	public static function chart(song:String):Dynamic
-		return readMod('data/songs/$song/$song-chart.json');
+		return readMod(VSlicePaths.rel('chart', ['id' => song])) ?? readMod(VSlicePaths.rel('chartNew', ['id' => song]));
 
 	public static function difficulties(song:String):Array<String> {
 		var list:Array<Dynamic> = metadata(song)?.playData?.difficulties;
@@ -21,7 +21,7 @@ class VSliceSongs {
 	public static function albumArt(id:String):Null<String> {
 		if (id == null)
 			return null;
-		var art:String = readMod('data/ui/freeplay/albums/$id.json')?.albumArtAsset;
+		var art:String = readMod(VSlicePaths.rel('albumNew', ['id' => id]))?.albumArtAsset ?? readMod(VSlicePaths.rel('album', ['id' => id]))?.albumArtAsset;
 		if (art == null)
 			return null;
 		art = stripLibrary(art);
@@ -45,8 +45,8 @@ class VSliceSongs {
 
 	public static function weeks():Array<WeekData> {
 		var weeks:Array<WeekData> = [];
-		for (file in sortedJson('data/levels')) {
-			var level:Dynamic = readMod('data/levels/$file');
+		for (file in sortedJson(VSlicePaths.rel('levelsDirNew')) ?? sortedJson(VSlicePaths.rel('levelsDir'))) {
+			var level:Dynamic = readMod(VSlicePaths.rel('levelNew', ['file' => file])) ?? readMod(VSlicePaths.rel('level', ['file' => file]));
 			if (level == null || level.visible == false || level.songs == null)
 				continue;
 

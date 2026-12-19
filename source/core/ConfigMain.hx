@@ -39,6 +39,9 @@ class ConfigMain extends flixel.FlxState {
 		extension.androidtools.Permissions.requestPermissions(['android.permission.MANAGE_EXTERNAL_STORAGE']);
 		#end
 
+		#if V_SLICE_SUPPORT
+		modding.vslice.format.VSliceFormat.init();
+		#end
 		core.assets.Library.initPaths();
 		core.system.Memory.clearCache();
 		core.assets.Library.reloadMods();

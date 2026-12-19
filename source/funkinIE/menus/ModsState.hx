@@ -81,13 +81,19 @@ class ModsState extends MusicBeatState {
 			for (i in 0...ModsRegistry.mods.length) {
 				var modName = ModsRegistry.mods[i];
 				var modsFolder = core.assets.Library.modsFolder;
+				var candidates = ['$modsFolder/$modName/iconMod.png', '$modsFolder/$modName/_polymod_icon.png'];
+				var fallback = Paths.getPath('menus/mods/fallback-icon', 'image');
 
-				var graphic:String = '$modsFolder/$modName/iconMod.png';
-				if (!Paths.exists(graphic)) {
-					graphic = '$modsFolder/$modName/_polymod_icon.png';
+				var graphic:Null<String> = null;
+				for (path in candidates) {
+					if (graphic == null && Paths.exists(path))
+						graphic = path;
+					core.system.Memory.keep(path);
 				}
-				if (!Paths.exists(graphic))
-					graphic = Paths.getPath('menus/mods/fallback-icon', 'image');
+				if (fallback != null)
+					core.system.Memory.keep(fallback);
+
+				graphic ??= fallback;
 
 				var modMeta = modding.mods.ModData.ModConfig.loadForMod(modName);
 				var description:String = modMeta == null ? '(NO META.JSON FOUND)' : (modMeta.description ?? '??');
@@ -134,7 +140,7 @@ class ModsState extends MusicBeatState {
 		if (!FlxG.mouse.visible)
 			FlxG.mouse.visible = true;
 
-		core.audio.MasterAudio.playMenu(Paths.getPath('menus/mods/mod-menu-ambience/mod-menu-ambience', 'music'), 0.8, 67);
+		MasterAudio.playMusic(Paths.getPath('menus/mods/mod-menu-ambience/mod-menu-ambience', 'music'), 0.8, 67);
 
 		camMods = new Camera(BOX_X, BOX_Y, BOX_W, BOX_H);
 		camMods.bgColor = 0x00000000;
@@ -242,7 +248,7 @@ class ModsState extends MusicBeatState {
 		add(toptext);
 
 		dragPlugin = new ModDropPlugin(this, () -> {
-			FlxG.sound.play(Paths.getPath('menus/confirmMenu', 'sound'));
+			MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
 			rebuildModMenu();
 			ModDropPlugin.loadingFile = false;
 		}, camOther);
@@ -319,7 +325,7 @@ class ModsState extends MusicBeatState {
 			deleteFolder(modPath);
 		} catch (e:Dynamic) {
 			trace('Could not delete mod "$modName": $e');
-			FlxG.sound.play(Paths.getPath('menus/cancelMenu', 'sound'));
+			MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
 			pendingDelete = -1;
 			updateDeleteHint();
 			return;
@@ -332,7 +338,7 @@ class ModsState extends MusicBeatState {
 		if (curSelected > 0)
 			curSelected--;
 
-		FlxG.sound.play(Paths.getPath('menus/cancelMenu', 'sound'));
+		MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
 		rebuildModMenu();
 
 		if (wasActive) {
@@ -397,7 +403,7 @@ class ModsState extends MusicBeatState {
 					deleteSelectedMod();
 				} else {
 					pendingDelete = curSelected;
-					FlxG.sound.play(Paths.getPath('menus/cancelMenu', 'sound'));
+					MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
 					updateDeleteHint();
 				}
 			}
@@ -443,7 +449,7 @@ class ModsState extends MusicBeatState {
 			lastClickIndex = index;
 			sinceClick = 0;
 
-			FlxG.sound.play(Paths.getPath('menus/scrollMenu', 'sound'));
+			MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'));
 
 			if (index != curSelected)
 				changeSelection(index - curSelected);
@@ -489,7 +495,7 @@ class ModsState extends MusicBeatState {
 			electrocuted.playAnim('press');
 
 		FlxTimer.wait(2, () -> {
-			FlxG.sound.play(Paths.getPath('menus/mods/smoke-cloud', 'sound'));
+			MasterAudio.playSFX(Paths.getPath('menus/mods/smoke-cloud', 'sound'));
 			camOther.flash(0xFFFFFFFF, 2);
 			acceptOption = false;
 
@@ -550,7 +556,7 @@ class ModsState extends MusicBeatState {
 		SaveData.data.onMod = false;
 		SaveData.flush();
 
-		FlxG.sound.play(Paths.getPath('menus/cancelMenu', 'sound'));
+		MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
 		changeSelection(0);
 		changeMod = true;
 	}

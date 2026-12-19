@@ -1,5 +1,6 @@
 package funkinIE.transitions.loading;
 
+import core.system.Memory;
 import sys.FileSystem;
 import openfl.media.Sound as OflSound;
 import flixel.text.FlxText;
@@ -14,7 +15,7 @@ import core.graphics.shaders.hardcode.VFDOverlay;
 /**
  * Runs immediately after ConfigMain, before the mod's initial state.
  * Scans images, sounds, and music from the active mod and base 
- * assets, then bulk-caches them using `core.system.Memory.cacheAutoAsync` (graphics) 
+ * assets, then bulk-caches them using `Memory.cacheAutoAsync` (graphics) 
  * and `Sound.streamedCache` (audio) so the first state switch is lag-free.
  */
 class FunkinPreloader extends MusicBeatState {
@@ -36,7 +37,7 @@ class FunkinPreloader extends MusicBeatState {
 	var currentStep:FunkinPreloadStep = FunkinPreloadStep.Scanning;
 
 	/**
-	 * Relative image keys collected during the scan step, fed to `core.system.Memory.cacheAutoAsync`.
+	 * Relative image keys collected during the scan step, fed to `Memory.cacheAutoAsync`.
 	 * Example entry: `"characters/boyfriend"`
 	 */
 	var imageQueue:Array<String> = [];
@@ -258,7 +259,8 @@ class FunkinPreloader extends MusicBeatState {
 				scanForAudio(fullPath, rootDir);
 			} else if (item.endsWith('.ogg')) {
 				var absPath = Paths.searchAbsolutePath(fullPath);
-				if (Sound.isStreamable(absPath))
+				// small sounds are decoded and kept, long ones are streamed when they play
+				if (!Memory.shouldCacheSound(absPath))
 					continue;
 
 				if (!Sound.streamedCache.exists(absPath) && !audioQueue.contains(absPath))
@@ -282,14 +284,14 @@ class FunkinPreloader extends MusicBeatState {
 				return;
 			var key = imageQueue[queueIndex++];
 			try {
-				core.system.Memory.cacheAutoAsync(key, function(_):Void {
+				Memory.cacheAutoAsync(key, function(_):Void {
 					loadedImages++;
 					labelGraphics.text = 'Graphics  $loadedImages / $totalImages';
 					spawnNext();
 					checkAllDone();
-				});
+				}, true);
 			} catch (e:Dynamic) {
-				Console.log('[FunkinPreloader]: Error process image/atlas: $key - $e', true);
+				Console.log('FunkinPreloader: Error process image/atlas: $key - $e', true);
 				loadedImages++;
 				spawnNext();
 				checkAllDone();
@@ -316,6 +318,7 @@ class FunkinPreloader extends MusicBeatState {
 		final MAX_THREADS = 4;
 		var queueIndex:Int = 0;
 		var activeThreads:Int = 0;
+		Memory.hookPump();
 
 		function spawnNext():Void {
 			if (queueIndex >= audioQueue.length)
@@ -335,9 +338,10 @@ class FunkinPreloader extends MusicBeatState {
 					#end
 				} catch (e:Dynamic) {}
 
-				haxe.MainLoop.runInMainThread(function():Void {
+				Memory.post(function():Void {
 					if (oflSound != null && !Sound.streamedCache.exists(absPath))
 						Sound.streamedCache.set(absPath, oflSound);
+					Memory.keep(absPath);
 
 					loadedAudio++;
 					activeThreads--;
@@ -433,7 +437,7 @@ enum abstract FunkinPreloadStep(String) to String {
 	public var Scanning;
 
 	/**
-	 * Uploading PNGs to the GPU via `core.system.Memory.cacheAutoAsync`.
+	 * Uploading PNGs to the GPU via `Memory.cacheAutoAsync`.
 	 * Sparrow XML, TexturePacker JSON, LibGDX txt and FlxAnimate folders
 	 * are parsed automatically by that function.
 	 */

@@ -70,7 +70,7 @@ class ScriptHandler {
 			return;
 
 		pendingPaths.push(path);
-		Console.log('[ScriptHandler] find: $path');
+		Console.log('ScriptHandler find: $path');
 	}
 
 	public function executeAll():Void {
@@ -163,7 +163,7 @@ class ScriptHandler {
 		final rawContent = try {
 			sys.io.File.getContent(path);
 		} catch (e) {
-			Console.log('[${Path.withoutDirectory(path)}] Cannot read file: ${e.message}');
+			Console.log('${Path.withoutDirectory(path)} -> Cannot read file: ${e.message}');
 			return null;
 		}
 
@@ -208,7 +208,7 @@ class ScriptHandler {
 		entry.script.start();
 
 		entry.lastModified = newMtime;
-		Console.log('[ScriptHandler] hot-reloaded: ${entry.path}');
+		Console.log('ScriptHandler: hot-reloaded: ${entry.path}');
 	}
 
 	function invalidateCacheForScript(script:Script):Void {

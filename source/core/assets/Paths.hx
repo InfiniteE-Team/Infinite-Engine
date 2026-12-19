@@ -7,6 +7,9 @@ import openfl.utils.Assets;
 import core.util.SpriteUtil;
 import flixel.graphics.FlxGraphic;
 import flixel.graphics.frames.FlxAtlasFrames;
+#if V_SLICE_SUPPORT
+import modding.vslice.VSlicePaths;
+#end
 import flixel.graphics.frames.FlxFramesCollection;
 
 @:nullSafety
@@ -39,7 +42,8 @@ class Paths {
 					var songName = funkinIE.game.PlayState.instance?.songFolder ?? currentSong;
 					Library.findLib('songs/$songName/scripts/$path.hx');
 				case SHADERS:
-					Library.findLib('general/shaders/$path.frag') ?? Library.findLib('shaders/$path.frag');
+					Library.findLib('general/shaders/$path.frag') #if V_SLICE_SUPPORT ?? VSlicePaths.rel('shadersNew',
+						['path' => path]) ?? VSlicePaths.rel('shaders', ['path' => path]) #end;
 				// scripting
 				case STATES:
 					Library.findLib(resolveScript('source/states/$path'));
@@ -92,7 +96,7 @@ class Paths {
 
 	public static function resolveScript(path:Null<String>):String {
 		var extensions = ['.hx', '.hxc'];
-		var skipHxc = modding.vslice.VSlice.isActive();
+		var skipHxc = #if V_SLICE_SUPPORT modding.vslice.VSliceUtil.active()?.skipsHxc() ?? #end false;
 		for (ext in extensions) {
 			if (skipHxc && ext == '.hxc')
 				continue;

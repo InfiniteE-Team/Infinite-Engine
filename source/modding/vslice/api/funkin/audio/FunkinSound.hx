@@ -1,7 +1,7 @@
 package funkin.audio;
 
-import flixel.FlxG;
 import flixel.sound.FlxSound;
+import core.system.Memory;
 
 class FunkinSound {
 	public static function load(path:Dynamic, volume:Float = 1.0, looped:Bool = false, autoDestroy:Bool = false, autoPlay:Bool = false, ?persist:Bool,
@@ -29,6 +29,6 @@ class FunkinSound {
 		if (openfl.utils.Assets.exists(p))
 			return p;
 		var file = Paths.exists(p) ? p : core.assets.Library.findLib(p);
-		return file != null ? openfl.media.Sound.fromFile(file) : null;
+		return file != null ? Memory.getSound(file) : null;
 	}
 }

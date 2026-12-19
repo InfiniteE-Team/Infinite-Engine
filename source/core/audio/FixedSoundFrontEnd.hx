@@ -1,5 +1,6 @@
 package core.audio;
 
+import core.system.Memory;
 import flixel.sound.FlxSound;
 import flixel.sound.FlxSoundGroup;
 
@@ -10,7 +11,9 @@ class FixedSoundFrontEnd extends flixel.system.frontEnds.SoundFrontEnd {
 			if (path != null) {
 				if (Paths.exists(path)) {
 					try {
-						return openfl.media.Sound.fromFile(Paths.searchAbsolutePath(path));
+						var cached = Memory.getSound(path);
+						if (cached != null)
+							return cached;
 					} catch (e:Dynamic) {
 						Console.log("Error loading sound", true);
 					}

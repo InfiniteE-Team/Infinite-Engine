@@ -13,27 +13,31 @@ class VSliceNoteStyles {
 	public static function skinFor(noteStyle:String):Null<String> {
 		if (noteStyle == null || noteStyle == '' || noteStyle == 'funkin')
 			return null;
-		return readMod('data/notestyles/$noteStyle.json') != null ? PREFIX + noteStyle : null;
+		return readMod(VSlicePaths.rel('notestyle', ['id' => noteStyle])) ?? readMod(VSlicePaths.rel('notestyleNew', ['id' => noteStyle])) != null ? PREFIX
+			+ noteStyle : null;
 	}
 
 	public static function list():Array<String>
-		return VSlice.isActive() ? [for (file in sortedJson('data/notestyles')) PREFIX + file.substr(0, file.length - 5)] : [];
+		return VSlice.isActive() ? [
+			for (file in sortedJson(VSlicePaths.rel('notestylesDir')) ?? sortedJson(VSlicePaths.rel('notestylesDirNew')))
+				PREFIX + file.substr(0, file.length - 5)
+		] : [];
 
 	public static function convert(styleId:String, part:String):Dynamic {
-		var style:Dynamic = readMod('data/notestyles/$styleId.json');
+		var style:Dynamic = readMod(VSlicePaths.rel('notestyle', ['id' => styleId]));
 		var assets:Dynamic = style?.assets;
 		if (assets == null)
 			return null;
 		return switch (part) {
-			case 'strumnotes': 
+			case 'strumnotes':
 				strumnotes(assets);
-			case 'splashes': 
+			case 'splashes':
 				splashes(assets.noteSplash);
-			case 'holdsplashes': 
+			case 'holdsplashes':
 				holdsplashes(assets.holdNoteCover);
-			case 'popups': 
+			case 'popups':
 				popups(assets);
-			case 'countdown': 
+			case 'countdown':
 				countdown(assets);
 			default: null;
 		};
@@ -145,7 +149,11 @@ class VSliceNoteStyles {
 				continue;
 			var path = stripLibrary(d.assetPath ?? cover.assetPath);
 			firstPath ??= path;
-			for (stage in [{key: 'start', anim: 'startHold', loop: false}, {key: 'hold', anim: 'loopHold', loop: true}, {key: 'end', anim: 'endHold', loop: false}]) {
+			for (stage in [
+				{key: 'start', anim: 'startHold', loop: false},
+				{key: 'hold', anim: 'loopHold', loop: true},
+				{key: 'end', anim: 'endHold', loop: false}
+			]) {
 				var prefix:String = Reflect.field(d, stage.key)?.prefix;
 				if (prefix == null)
 					continue;
@@ -223,17 +231,19 @@ class VSliceNoteStyles {
 
 	// V-Slice puts the strumline at x 48 and y 24 (the player at half the screen plus 48), this lands our arrows there - JloorDev
 	public static function strumPosition(styleId:String, isPlayer:Bool):Null<Array<Float>> {
-		var strum:Dynamic = readMod('data/notestyles/$styleId.json')?.assets?.noteStrumline;
+		var strum:Dynamic = readMod(VSlicePaths.rel('notestyle',
+			['id' => styleId]))?.assets?.noteStrumline ?? readMod(VSlicePaths.rel('notestyleNew', ['id' => styleId]))?.assets?.noteStrumline;
 		if (strum?.assetPath == null)
 			return null;
 		var scale:Float = strum.scale ?? 0.7;
 		var size = frameSize(stripLibrary(strum.assetPath), prefixOf(strum.data, 'leftStatic')) ?? [154.0, 154.0];
 		var shrink = (1 - scale) / 2;
 		var lineX = 48 + (isPlayer ? flixel.FlxG.width / 2 : 0);
-		return [
-			lineX + 0.275 * 104 + 28 + num(strum.offsets, 0) - size[0] * shrink,
-			24 + 30 + num(strum.offsets, 1) - size[1] * shrink - funkinIE.game.PlayStateConfig.strumLineY
-		];
+		return [lineX + 0.275 * 104 + 28 + num(strum.offsets, 0) - size[0] * shrink,
+			24
+			+ 30
+			+ num(strum.offsets, 1)
+			- size[1] * shrink - funkinIE.game.PlayStateConfig.strumLineY];
 	}
 
 	static function frameSize(path:String, prefix:Null<String>):Null<Array<Float>> {

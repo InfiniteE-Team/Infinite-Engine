@@ -5,7 +5,9 @@ import haxe.macro.Compiler;
 class ImportsMacro {
 	public static function init() {
 		// the V-Slice API is only used by mod scripts, without this the build drops it - JloorDev
+		#if V_SLICE_SUPPORT
 		Compiler.include('funkin', true, ['funkin.vis']);
+		#end
 		for (pack in [
 			'foxlite',
 			'foxlite.animation',

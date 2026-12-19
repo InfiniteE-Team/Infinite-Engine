@@ -15,7 +15,7 @@ class MainMenuState extends ScriptState {
 	override public function create() {
 		super.create();
 
-		MasterAudio.playMenu(Paths.getPath('menus/freakyMenu/freakyMenu', 'music'), 0.6, 102);
+		MasterAudio.playMusic(Paths.getPath('menus/freakyMenu/freakyMenu', 'music'), 0.6, 102, true);
 
 		#if DISCORD_ALLOWED
 		core.api.DiscordAPI.instance.setPresence({
@@ -28,11 +28,17 @@ class MainMenuState extends ScriptState {
 		final bg:FlxSprite = new FlxSprite();
 		bg.loadGraphic(Paths.getPath('menus/menuBG', 'image'));
 		bg.antialiasing = SaveData.data.antialiasing;
+		bg.scale.set(1.125, 1.125);
+
+		final bgScrollDivisor:Float = menuOptions.length > 0 ? menuOptions.length : 1;
+		bg.scrollFactor.y *= (0.5 / bgScrollDivisor);
+
+		bg.updateHitbox();
 		bg.screenCenter();
 		add(bg);
 
 		for (i in 0...menuOptions.length) {
-			var option:FlxSprite = new FlxSprite(0, 100 + (i * 150));
+			var option:FlxSprite = new FlxSprite(0, 100 + (i * 170));
 			option.frames = Paths.getPath('menus/mainmenu/' + menuOptions[i], 'animated');
 			option.animation.addByPrefix('idle', menuOptions[i] + ' idle', 24, true);
 			option.animation.addByPrefix('selected', menuOptions[i] + ' selected', 24, true);
@@ -65,6 +71,13 @@ class MainMenuState extends ScriptState {
 	override public function update(elapsed:Float) {
 		super.update(elapsed);
 
+		var denom:Float = options.length > 1 ? (options.length - 1) : 1;
+		var progress:Float = options.length > 1 ? (curSelected / denom) : 0.5;
+		var anchorRatio:Float = 0.1 + 0.5 * progress;
+		var targetScrollY:Float = curSelected * 200 - FlxG.height * anchorRatio;
+		var lerpFactor:Float = FlxMath.bound(1 - Math.pow(1 - 0.25, elapsed * 60), 0, 1);
+		FlxG.camera.scroll.y = FlxMath.lerp(FlxG.camera.scroll.y, targetScrollY, lerpFactor);
+
 		if (acceptOption)
 			return;
 
@@ -96,7 +109,7 @@ class MainMenuState extends ScriptState {
 			MusicBeatState.switchState(() -> new modding.editors.DebugMenu());
 
 		if (accept) {
-			FlxG.sound.play(Paths.getPath('menus/confirmMenu', 'sound'));
+			MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
 			if (SaveData.data.flashingLights)
 				FlxG.camera.flash(0xFFFFFFFF, 0.4);
 			acceptOption = true;
@@ -130,7 +143,7 @@ class MainMenuState extends ScriptState {
 			curSelected = 0;
 
 		if (changeAmount != 0)
-			FlxG.sound.play(Paths.getPath('menus/scrollMenu', 'sound'));
+			MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'));
 
 		for (i in 0...options.length) {
 			var item:FlxSprite = options[i];

@@ -61,10 +61,10 @@ class VSliceHooks {
 				if (!broken.exists(receiver))
 					broken.set(receiver, []);
 				broken.get(receiver).push(hook);
-				Console.log('[V-Slice] ${nameOf(receiver)}.$hook failed, skipping it from now on: $err', true);
+				Console.log('V-Slice: ${nameOf(receiver)}.$hook failed, skipping it from now on: $err', true);
 				return;
 			}
-			Console.log('[V-Slice] ${nameOf(receiver)}.$hook failed: $err', true);
+			Console.log('V-Slice: ${nameOf(receiver)}.$hook failed: $err', true);
 			if (hook == 'onDestroy' || ps == null)
 				return;
 			try {

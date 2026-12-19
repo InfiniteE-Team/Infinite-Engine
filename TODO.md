@@ -44,7 +44,7 @@
 
 - [x] Audio
     - [x] RhythmCore
-    - [x] GameAudio
+    - [x] SongAudio
     - [x] MusicBeatState
     - [x] MusicBeatSubState
 

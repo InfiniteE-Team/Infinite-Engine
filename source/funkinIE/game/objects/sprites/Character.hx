@@ -1,7 +1,9 @@
 package funkinIE.game.objects.sprites;
 
 import flixel.math.FlxPoint;
+#if V_SLICE_SUPPORT
 import modding.vslice.VSliceHooks;
+#end
 import core.graphics.sprites.FunkinSprite;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import core.schema.data.game.objects.CharacterData;
@@ -17,7 +19,16 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 
 	public var layerMap:Map<String, FunkinSprite> = new Map();
 
-	public var isPlayer:Bool = false;
+	public var isPlayer(default, set):Bool = false;
+
+	function set_isPlayer(v:Bool):Bool {
+		if (isPlayer == v)
+			return v;
+		isPlayer = v;
+		applyPlayerFlip();
+		return v;
+	}
+
 	public var isSing:Bool = false;
 	public var isMiss:Bool = false;
 
@@ -78,7 +89,9 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 		}
 
 		applyPlayerFlip();
+		#if V_SLICE_SUPPORT
 		attachVSlice();
+		#end
 
 		// without a firstAnim the atlas shows its bare frame until the first dance -JloorDev
 		if (layers.length > 0 && (layers[0].currentAnim == null || layers[0].currentAnim == '')) {
@@ -93,9 +106,11 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 	}
 
 	public function applyPlayerFlip():Void {
-		if (isPlayer && characterData?.meta?.flipAsPlayer == true)
-			for (layer in layers)
-				layer.flipX = !layer.flipX;
+		var flipForPlayer = isPlayer && characterData?.meta?.flipAsPlayer == true;
+		for (i in 0...layers.length) {
+			var baseFlip = characterData?.render?.layers[i]?.flipX == true;
+			layers[i].flipX = baseFlip != flipForPlayer;
+		}
 	}
 
 	public function getLayer(name:String):FunkinSprite
@@ -122,6 +137,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 			}
 		}
 
+		#if V_SLICE_SUPPORT
 		if (vslice != null && layers.length > 0) {
 			var cur = layers[0].currentAnim;
 			if (cur != vsliceAnim) {
@@ -133,6 +149,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 				VSliceHooks.call(vslice, 'onAnimationFinished', cur);
 			vsliceFinished = finished;
 		}
+		#end
 
 		if ((isSing || isMiss) && !isSpecial) {
 			singCountTime += elapsed;
@@ -224,6 +241,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 			specialAnimName = null;
 		}
 
+		#if V_SLICE_SUPPORT
 		if (vslice != null && !vsliceBroken.exists('playAnimation')) {
 			vsliceAnim = '';
 			try {
@@ -232,7 +250,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 				vsliceFailed('playAnimation', e);
 				playAnimRaw(name, force);
 			}
-		} else
+		} else #end
 			playAnimRaw(name, force);
 
 		if (special) {
@@ -297,6 +315,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 			return;
 		#end
 
+		#if V_SLICE_SUPPORT
 		if (vslice != null && !vsliceBroken.exists('dance')) {
 			try {
 				vslice.dance(false);
@@ -305,6 +324,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 				vsliceFailed('dance', e);
 			}
 		}
+		#end
 
 		for (layer in characterData.render.layers) {
 			if (layer.bopAnims != null) {
@@ -332,7 +352,9 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 	}
 
 	override public function destroy() {
+		#if V_SLICE_SUPPORT
 		detachVSlice();
+		#end
 		for (layer in layers)
 			layer.destroy();
 		layers = [];
@@ -357,6 +379,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 	public function playAnimation(name:String, restart:Bool = false, ignoreOther:Bool = false, reversed:Bool = false):Void
 		playAnim(name, restart);
 
+	#if V_SLICE_SUPPORT
 	public var vslice:funkin.play.character.BaseCharacter = null;
 
 	var vsliceAnim:String = '';
@@ -364,7 +387,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 
 	function vsliceFailed(method:String, e:Dynamic):Void {
 		vsliceBroken.set(method, true);
-		Console.log('[V-Slice] $curCharacter.$method failed, using the engine one from now on: $e', true);
+		Console.log('V-Slice: $curCharacter.$method failed, using the engine one from now on: $e', true);
 	}
 
 	var vsliceFinished:Bool = false;
@@ -386,6 +409,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 		vslice.host = null;
 		vslice = null;
 	}
+	#end
 
 	//
 }

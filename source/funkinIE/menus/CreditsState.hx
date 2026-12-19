@@ -33,7 +33,7 @@ class CreditsState extends MusicBeatState {
 	override public function create() {
 		super.create();
 
-		MasterAudio.playMenu(Paths.getPath('menus/freeplay/freeplayRandom/freeplayRandom', 'music'), 0.6, 145);
+		MasterAudio.playMusic(Paths.getPath('menus/freeplay/freeplayRandom/freeplayRandom', 'music'), 0.6, 145);
 
 		bg = new flixel.FlxSprite().makeGraphic(FlxG.width, 10, FlxColor.BLACK);
 		bg.scrollFactor.set(1, 1);

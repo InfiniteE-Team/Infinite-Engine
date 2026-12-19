@@ -18,7 +18,7 @@ class ModOptionsLoader {
 		try {
 			file = FormatJson.readJson(path);
 		} catch (e) {
-			Console.log('[ModOptionsLoader] Error parsing options.json: $e', true);
+			Console.log('ModOptionsLoader: Error parsing options.json: $e', true);
 			return result;
 		}
 

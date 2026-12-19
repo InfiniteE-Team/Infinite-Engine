@@ -11,9 +11,9 @@ class SpriteUtil {
 		final imagePath:Null<String> = Paths.getPath(path, IMAGE);
 
 		if (imagePath == null) {
-			final folder = Library.findLib(path) ?? Library.findLib('images/$path');
-			if (folder != null && Paths.exists('$folder/Animation.json'))
-				return Animate(folder);
+			final animJson = Library.findLib('$path/Animation.json') ?? Library.findLib('images/$path/Animation.json');
+			if (animJson != null)
+				return Animate(haxe.io.Path.directory(animJson));
 
 			return null;
 		}

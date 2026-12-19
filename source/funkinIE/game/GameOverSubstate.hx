@@ -50,7 +50,7 @@ class GameOverSubstate extends states.substates.MusicBeatSubstate {
 			var charYep = cast(PlayState.instance.chars.get(data.id));
 
 			if (charYep == null) {
-				trace('[GameOverSubstate] WARNING: char "${data.id}" not found in PlayState.chars');
+				Console.log('GameOverSubstate WARNING: char "${data.id}" not found in PlayState.chars', true);
 				continue;
 			}
 
@@ -93,7 +93,7 @@ class GameOverSubstate extends states.substates.MusicBeatSubstate {
 		PlayState.instance.cameraController.followChar(char);
 
 		var lossSound = suffixed('game/general/sounds/death/default/fnf_loss_sfx', funkin.play.GameOverSubState.blueBallSuffix, 'sound');
-		FlxG.sound.play(lossSound ?? Paths.getPath('game/general/sounds/death/' + sound, 'sound'));
+		MasterAudio.playSFX(lossSound ?? Paths.getPath('game/general/sounds/death/' + sound, 'sound'));
 
 		char.playAnim(deathAnim('firstDeath'));
 
@@ -123,7 +123,7 @@ class GameOverSubstate extends states.substates.MusicBeatSubstate {
 			confirm = true;
 			char.playAnim(deathAnim('deathConfirm'), true);
 			FlxG.sound.music?.stop();
-			FlxG.sound.play(Paths.getPath('game/general/sounds/death/' + endSound, 'music'));
+			MasterAudio.playSFX(Paths.getPath('game/general/sounds/death/' + endSound, 'music'));
 			new flixel.util.FlxTimer().start(0.7, function(_) {
 				FlxG.camera.fade(flixel.util.FlxColor.BLACK, 2, false, function() {
 					close();

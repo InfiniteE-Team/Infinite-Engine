@@ -1,5 +1,7 @@
 package modding;
 
+import core.schema.interfaces.HotReloading;
+
 class HotReloadStates extends flixel.FlxBasic {
 	public static var instance:HotReloadStates;
 
@@ -16,29 +18,38 @@ class HotReloadStates extends flixel.FlxBasic {
 			return;
 
 		var state = FlxG.state;
-		if (state is MusicBeatState)
+		if (state is MusicBeatState) {
 			reload(cast state);
+			return;
+		}
 	}
 
 	public function reload(state:MusicBeatState):Void {
-		if ((state is core.schema.interfaces.HotReloading)) {
-			(cast state : core.schema.interfaces.HotReloading).onHotReload();
+		if ((state is HotReloading)) {
+			(cast state : HotReloading).onHotReload();
 			return;
 		}
+
+		if (state.subState != null)
+			state.closeSubState();
+
 		#if HSCRIPT_ALLOWED
-		@:privateAccess
-		if (state.script != null)
-			state.script.hotReload();
-		core.system.Memory.clearGlobalCache();
 		var name = state.scriptClassName;
 		if (name != null) {
 			MusicBeatState.skipNextTransIn = true;
 			MusicBeatState.skipNextTransOut = true;
+			FlxG.signals.preStateSwitch.addOnce(function() {
+				// core.system.Memory.clearGlobalCache(true);
+				@:privateAccess core.system.Memory.persistentPathCache.clear();
+			});
 			MusicBeatState.switchState(() -> modding.scripting.types.ScriptClass.load(name));
 			return;
 		}
 		#end
-		@:privateAccess core.system.Memory.persistentPathCache.clear();
+
+		FlxG.signals.preStateSwitch.addOnce(function() {
+			@:privateAccess core.system.Memory.persistentPathCache.clear();
+		});
 		MusicBeatState.resetState();
 	}
 }

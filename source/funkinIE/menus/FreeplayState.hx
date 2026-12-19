@@ -91,10 +91,10 @@ class FreeplayState extends MusicBeatState {
 		});
 		#end
 
-		core.audio.MasterAudio.playMenu(Paths.getPath('menus/freakyMenu/freakyMenu', 'music'), 0.6, 102);
+		MasterAudio.playMusic(Paths.getPath('menus/freakyMenu/freakyMenu', 'music'), 0.6, 102);
 
-		freeplayData = modding.vslice.VSlice.isActive() ? modding.vslice.VSliceSongs.freeplay() : FormatJson.readJson(Paths.getPath('game/songs/listSong',
-			'json'));
+		freeplayData = #if V_SLICE_SUPPORT modding.vslice.VSlice.isActive() ? modding.vslice.VSliceSongs.freeplay() : #end
+		FormatJson.readJson(Paths.getPath('game/songs/listSong', 'json'));
 
 		#if HSCRIPT_ALLOWED
 		if (script.callCancellable("onCreateCancel", []))
@@ -126,13 +126,19 @@ class FreeplayState extends MusicBeatState {
 
 		if (hasSongs()) {
 			for (i in 0...freeplayData.songData.length) {
-				var card:CardFreeplay = new CardFreeplay(220 - (i * 60), 30 + (i * 200), i);
-				songs.push(card);
-				add(card);
+				var songEntry = freeplayData.songData[i];
+				if (songEntry == null)
+					continue;
 
-				var iconName:String = freeplayData.songData[i].icon;
-				var charData = charDataCache.get(iconName);
-				if (charData == null) {
+				var card:CardFreeplay = new CardFreeplay(220 - (i * 60), 30 + (i * 200), i);
+				if (card != null) {
+					songs.push(card);
+					add(card);
+				}
+
+				var iconName:String = songEntry.icon;
+				var charData = iconName != null ? charDataCache.get(iconName) : null;
+				if (charData == null && iconName != null) {
 					charData = modding.vslice.VSliceCharacters.readCharacter(Paths.getPath('game/characters/$iconName/$iconName', 'json'));
 					charDataCache.set(iconName, charData);
 				}
@@ -142,14 +148,18 @@ class FreeplayState extends MusicBeatState {
 					icon.scale.set(0.48 * icon.baseScale, 0.48 * icon.baseScale);
 					icon.updateHitbox();
 					icon.alpha = 0.7;
-					icon.x = card.x - icon.width + 165;
-					icon.y = card.y / 2 + 60 + (i * 100);
+					icon.x = (card != null ? card.x : 220 - (i * 60)) - icon.width + 165;
+					icon.y = (card != null ? card.y : 30 + (i * 200)) / 2 + 60 + (i * 100);
+					icon.targetScaleX *= 0.48;
+					icon.targetScaleY *= 0.48;
+					icon.scale.set(icon.targetScaleX, icon.targetScaleY);
 					icon.ID = i;
 					icons.push(icon);
 					add(icon);
 				}
 
-				card.createCard(FlxG.width / 2 + (i * 200), FlxG.height / 2 - 100, SongConfig.getSongName(freeplayData.songData[i].song), i);
+				if (card != null)
+					card.createCard(FlxG.width / 2 + (i * 200), FlxG.height / 2 - 100, SongConfig.getSongName(songEntry.song), i);
 			}
 			charDataCache.clear();
 
@@ -331,13 +341,6 @@ class FreeplayState extends MusicBeatState {
 			modding.scripting.types.ScriptClass.switchState('MainMenuState');
 		}
 
-		for (icon in icons) {
-			if (icon.scale.x > 0.48 * icon.baseScale) {
-				icon.scale.x = FlxMath.lerp(icon.scale.x, 0.48 * icon.baseScale, elapsed * 12);
-				icon.scale.y = FlxMath.lerp(icon.scale.y, 0.48 * icon.baseScale, elapsed * 12);
-			}
-		}
-
 		#if HSCRIPT_ALLOWED
 		if (script.hasScripts)
 			script.call("postUpdate", [elapsed]);
@@ -349,7 +352,7 @@ class FreeplayState extends MusicBeatState {
 			return;
 
 		acceptOption = true;
-		FlxG.sound.play(Paths.getPath('menus/confirmMenu', 'sound'));
+		MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
 		if (SaveData.data.flashingLights)
 			FlxG.camera.flash(0xFFFFFFFF, 0.4);
 
@@ -469,7 +472,7 @@ class FreeplayState extends MusicBeatState {
 
 				var instPath = (diffName != '' && Paths.exists(diffInstPath)) ? diffInstPath : genericInstPath;
 
-				core.audio.MasterAudio.playMenu(instPath, 0.6, bpm);
+				MasterAudio.playMusic(instPath, 0.6, bpm);
 			}
 
 			#if HSCRIPT_ALLOWED
@@ -488,7 +491,7 @@ class FreeplayState extends MusicBeatState {
 
 		curSelected += change;
 
-		FlxG.sound.play(Paths.getPath('menus/scrollMenu', 'sound'));
+		MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'));
 
 		if (curSelected < 0)
 			curSelected = freeplayData.songData.length - 1;
@@ -574,11 +577,8 @@ class FreeplayState extends MusicBeatState {
 	override function beatHit(beat:Float) {
 		super.beatHit(beat);
 		for (icon in icons) {
-			if (icon != null) {
-				if (icon.bumpInBeats && Math.floor(beat % icon.stepTempo) == 0) {
-					icon.scale.set(0.56 * icon.baseScale, 0.56 * icon.baseScale);
-				}
-			}
+			if (icon != null)
+				icon.onBeatHit(beat);
 		}
 	}
 

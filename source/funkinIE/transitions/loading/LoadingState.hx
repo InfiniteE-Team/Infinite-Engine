@@ -26,7 +26,7 @@ class LoadingState extends MusicBeatState {
 	var barStartX:Float = 0;
 
 	// loading more at once spikes the RAM -JloorDev
-	static inline final MAX_LOADING:Int = 6;
+	static inline final MAX_LOADING:Int = 2;
 
 	var loading:Int = 0;
 	var nextImage:Int = 0;
@@ -343,15 +343,16 @@ class LoadingState extends MusicBeatState {
 	}
 
 	function loadAudio(absPath:String) {
+		core.system.Memory.hookPump();
 		sys.thread.Thread.create(function() {
 			var oflSound:openfl.media.Sound = null;
 			try {
 				var buffer = lime.media.AudioBuffer.fromFile(absPath);
 				oflSound = buffer != null ? openfl.media.Sound.fromAudioBuffer(buffer) : null;
 			} catch (e:Dynamic) {
-				Console.log('[LoadingState] could not load "$absPath": $e', true);
+				Console.log('LoadingState: could not load "$absPath": $e', true);
 			}
-			haxe.MainLoop.runInMainThread(function() {
+			core.system.Memory.post(function() {
 				if (oflSound != null && !core.audio.Sound.streamedCache.exists(absPath))
 					core.audio.Sound.streamedCache.set(absPath, oflSound);
 				onAssetLoaded();

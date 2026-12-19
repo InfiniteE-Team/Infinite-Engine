@@ -38,7 +38,7 @@ class SongVideos {
 		video.play();
 		return true;
 		#else
-		Console.log('[SongVideos] this build has no video support', true);
+		Console.log('SongVideos: this build has no video support', true);
 		return false;
 		#end
 	}
@@ -73,7 +73,7 @@ class SongVideos {
 	function prepare(name:String, keep:Bool = true):Null<funkinIE.game.objects.cutscenes.SafeVideoSprite> {
 		var path = Paths.getPath(name, 'videos') ?? Paths.getPath('videos/$name', 'videos');
 		if (path == null) {
-			Console.log('[SongVideos] video "$name" not found in videos/', true);
+			Console.log('SongVideos: video "$name" not found in videos/', true);
 			return null;
 		}
 		var video = new funkinIE.game.objects.cutscenes.SafeVideoSprite();
@@ -90,7 +90,7 @@ class SongVideos {
 		});
 		video.bitmap.onEndReached.add(() -> finish(video));
 		if (!video.load(sys.FileSystem.fullPath(path))) {
-			Console.log('[SongVideos] could not load "$path"', true);
+			Console.log('SongVideos: could not load "$path"', true);
 			video.destroy();
 			return null;
 		}

@@ -372,7 +372,7 @@ class KeybindsMenu extends flixel.group.FlxGroup {
 			if (FlxG.mouse.justPressed) {
 				if (FlxG.mouse.overlaps(resetBtn, contentCam)) {
 					resetToDefault();
-					FlxG.sound.play(Paths.getPath('menus/confirmMenu', 'sound'));
+					MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
 				}
 			}
 	}*/
@@ -437,7 +437,7 @@ class KeybindsMenu extends flixel.group.FlxGroup {
 				curCol = getColCount() - 1;
 			}
 
-			FlxG.sound.play(Paths.getPath('menus/scrollMenu', 'sound'));
+			MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'));
 			refreshVisuals();
 			updateScroll();
 		}
@@ -454,7 +454,7 @@ class KeybindsMenu extends flixel.group.FlxGroup {
 				curCol = getColCount() - 1;
 			}
 
-			FlxG.sound.play(Paths.getPath('menus/scrollMenu', 'sound'));
+			MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'));
 			refreshVisuals();
 			updateScroll();
 		}
@@ -468,7 +468,7 @@ class KeybindsMenu extends flixel.group.FlxGroup {
 			} else {
 				curCol = (curCol - 1 + getColCount()) % getColCount();
 			}
-			FlxG.sound.play(Paths.getPath('menus/scrollMenu', 'sound'));
+			MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'));
 			refreshVisuals();
 		}
 
@@ -481,14 +481,14 @@ class KeybindsMenu extends flixel.group.FlxGroup {
 			} else {
 				curCol = (curCol + 1) % getColCount();
 			}
-			FlxG.sound.play(Paths.getPath('menus/scrollMenu', 'sound'));
+			MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'));
 			refreshVisuals();
 		}
 
 		if (Controls.ACCEPT) {
 			if (curRow == -1) {} else {
 				isListening = true;
-				FlxG.sound.play(Paths.getPath('menus/confirmMenu', 'sound'));
+				MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
 				refreshVisuals();
 			}
 		}

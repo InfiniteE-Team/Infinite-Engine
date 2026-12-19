@@ -1,12 +1,35 @@
 package funkinIE.game.objects.sprites;
 
+import flixel.math.FlxMath;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
 import core.schema.data.game.objects.CharacterData;
 
 class Icon extends modding.scripting.types.sprites.ScriptedSprite {
+	/**
+	 * The size of a non-pixel icon when using the legacy format.
+	 * Remember, modern icons can be any size.
+	 */
+	static inline var HEALTH_ICON_SIZE:Float = 150;
+
 	public var bumpInBeats:Bool = true;
 	public var baseScale:Float = 1;
+	public var targetScaleX:Float = 1;
+	public var targetScaleY:Float = 1;
 	public var stepTempo:Float = 2;
 	public var zIndex:Int = 0;
+
+	public var isPlayer:Bool = false;
+	public var losingThreshold:Float = 0.4;
+	public var healthOffsetX:Float = 0;
+
+	var isLosing:Bool = false;
+	var bopTween:Null<FlxTween> = null;
+
+	/*
+	 * Apply the "bop" animation once every X beats. 
+	 * Defaults to once per beat.
+	 */
 	public var bopEvery(get, set):Int;
 
 	function get_bopEvery():Int
@@ -21,6 +44,8 @@ class Icon extends modding.scripting.types.sprites.ScriptedSprite {
 
 	public function new(isPlayer:Bool, ?characterData:CharacterData, ?sprite:String = 'face') {
 		super();
+		this.isPlayer = isPlayer;
+		healthOffsetX = isPlayer ? 55 : -55;
 		#if HSCRIPT_ALLOWED
 		var iconScriptPath:String = (characterData != null && characterData.icon != null && characterData.icon.props != null) ? characterData.icon.props.name : (sprite ?? 'face');
 		initScript('game/characters/$sprite/$iconScriptPath-icon');
@@ -29,6 +54,9 @@ class Icon extends modding.scripting.types.sprites.ScriptedSprite {
 	}
 
 	public function updateIcon(isPlayer:Bool, characterData:CharacterData, ?sprite:String) {
+		this.isPlayer = isPlayer;
+		healthOffsetX = isPlayer ? 55 : -55;
+
 		#if HSCRIPT_ALLOWED
 		if (script.callCancellable('onCreateSprite', []))
 			return;
@@ -48,18 +76,19 @@ class Icon extends modding.scripting.types.sprites.ScriptedSprite {
 						setPosition(iconData.props.position[0], iconData.props.position[1]);
 						loadProps(iconData.props, 'game/characters/$sprite');
 						if (frameWidth > 0) {
-							if (iconData.size != null) {
+							if (iconData.size != null)
 								baseScale = iconData.size / frameWidth;
-							} else if (iconData.props.scale != null && iconData.props.scale.length > 0) {
+							else if (iconData.props.scale != null && iconData.props.scale.length > 0)
 								baseScale = iconData.props.scale[0];
-							} else {
+							else
 								baseScale = 1.0;
-							}
-							scale.set(baseScale, baseScale);
-							updateHitbox();
+							syncTargetScale();
+							snapToTargetSize();
 						}
 					} else {
 						loadProps(defaultProps(sprite), 'game/characters/$sprite');
+						syncTargetScale();
+						snapToTargetSize();
 					}
 				} else {
 					var defaultData = FormatJson.getIconDataPlaceholder(null);
@@ -68,6 +97,8 @@ class Icon extends modding.scripting.types.sprites.ScriptedSprite {
 					stepTempo = defaultData.stepTempo;
 
 					loadProps(defaultProps(sprite), 'game/characters/$sprite');
+					syncTargetScale();
+					snapToTargetSize();
 				}
 
 				flipX = isPlayer != (characterData?.icon?.props?.flipX == true);
@@ -77,6 +108,72 @@ class Icon extends modding.scripting.types.sprites.ScriptedSprite {
 		#if HSCRIPT_ALLOWED
 		script.call('postCreate', []);
 		#end
+	}
+
+	function syncTargetScale():Void {
+		if (frameWidth > 0 && frameHeight > 0) {
+			var ratio = frameWidth > frameHeight ? (HEALTH_ICON_SIZE / frameWidth) : (HEALTH_ICON_SIZE / frameHeight);
+			targetScaleX = ratio * baseScale;
+			targetScaleY = ratio * baseScale;
+		} else {
+			targetScaleX = baseScale;
+			targetScaleY = baseScale;
+		}
+	}
+
+	public function snapToTargetSize():Void {
+		cancelBopTween();
+		scale.set(targetScaleX, targetScaleY);
+		updateHitbox();
+	}
+
+	public function bump(intensity:Float = 1.2, duration:Float = 0.25):Void {
+		cancelBopTween();
+		scale.set(targetScaleX * intensity, targetScaleY * intensity);
+		bopTween = FlxTween.tween(scale, {x: targetScaleX, y: targetScaleY}, duration, {
+			ease: FlxEase.quadOut,
+			onComplete: _ -> bopTween = null
+		});
+	}
+
+	function cancelBopTween():Void {
+		if (bopTween != null) {
+			bopTween.cancel();
+			bopTween = null;
+		}
+	}
+
+	public function updateState(elapsed:Float, health:Float):Void {
+		var losing = isPlayer ? (health < losingThreshold) : (health > (2.0 - losingThreshold));
+		if (losing != isLosing) {
+			isLosing = losing;
+			playAnim(losing ? 'losing' : 'normal');
+		}
+	}
+
+	public function followHealthBar(centerX:Float, barY:Float, lerpVal:Float, instant:Bool = false):Void {
+		var baseW = frameWidth * targetScaleX;
+		var baseH = frameHeight * targetScaleY;
+		var targetX = centerX - baseW * 0.5 + healthOffsetX;
+		var targetY = barY - baseH * 0.5;
+
+		x = instant ? targetX : FlxMath.lerp(x, targetX, lerpVal);
+		y = targetY;
+	}
+
+	public function onBeatHit(beat:Float, ?danceEveryOverride:Null<Float>, ?beatDuration:Float):Void {
+		if (!bumpInBeats)
+			return;
+		var every = danceEveryOverride != null ? Math.max(1, danceEveryOverride) : stepTempo;
+		if (Math.floor(beat % every) == 0) {
+			var duration = beatDuration != null ? Math.min(0.35, beatDuration * 0.5) : 0.25;
+			bump(1.2, duration);
+		}
+	}
+
+	override public function destroy():Void {
+		cancelBopTween();
+		super.destroy();
 	}
 
 	static function defaultProps(sprite:String):core.schema.data.extensions.SpriteData.ObjectData {

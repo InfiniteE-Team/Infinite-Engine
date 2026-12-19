@@ -7,6 +7,7 @@ import funkinIE.game.objects.PopUp;
 import core.graphics.sprites.FunkinSprite;
 import funkinIE.game.objects.sprites.Icon;
 import funkinIE.game.objects.Scoring;
+import funkinIE.game.controllers.CharacterController;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end
@@ -57,8 +58,8 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 			var char = cast(PlayState.instance.chars.get(charData.id));
 			if (char == null)
 				continue;
-			var isPlayer = funkinIE.game.controllers.CharacterController.namesPlayer.contains(charData.role);
-			var isOpponent = funkinIE.game.controllers.CharacterController.namesOpponent.contains(charData.role);
+			var isPlayer = CharacterController.namesPlayer.contains(charData.role);
+			var isOpponent = CharacterController.namesOpponent.contains(charData.role);
 			if (isPlayer && char.characterData.icon.healthBarColor != null)
 				bfColor = flixel.util.FlxColor.fromString(char.characterData.icon.healthBarColor);
 			if (isOpponent && char.characterData.icon.healthBarColor != null)
@@ -73,11 +74,11 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 			var char = cast(PlayState.instance.chars.get(charData.id));
 			if (char == null)
 				continue;
-			var isPlayer = funkinIE.game.controllers.CharacterController.namesPlayer.contains(charData.role);
-			var isOpponent = funkinIE.game.controllers.CharacterController.namesOpponent.contains(charData.role);
+			var isPlayer = CharacterController.namesPlayer.contains(charData.role);
+			var isOpponent = CharacterController.namesOpponent.contains(charData.role);
 			if (!isPlayer && !isOpponent)
 				continue;
-			var icon = new funkinIE.game.objects.sprites.Icon(isPlayer, char.characterData, char.curCharacter);
+			var icon = new Icon(isPlayer, char.characterData, char.curCharacter);
 			icon.scrollFactor.set(0, 0);
 			add(icon);
 
@@ -104,21 +105,61 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 		if (PlayState.instance == null || PlayState.instance.playStateConfig == null)
 			return;
 
+		var health = PlayState.instance.playStateConfig.health;
 		if (healthBar != null)
-			healthBar.argument = PlayState.instance.playStateConfig.health;
+			healthBar.argument = health;
 
 		if (iconP1 == null && iconP2 == null)
 			return;
 
+		var skipAnimHook = false;
+		#if HSCRIPT_ALLOWED
+		skipAnimHook = scriptHUD.hasScripts && scriptHUD.callCancellable('onIconAnim', []);
+		#end
+
 		for (icon in [iconP1, iconP2]) {
-			if (icon != null && icon.scale.x > icon.baseScale) {
-				icon.scale.x = FlxMath.lerp(icon.scale.x, icon.baseScale, elapsed * 12);
-				icon.scale.y = FlxMath.lerp(icon.scale.y, icon.baseScale, elapsed * 12);
-			}
+			if (icon == null)
+				continue;
+			if (!skipAnimHook)
+				icon.updateState(elapsed, health);
 		}
 
-		updateLosingAnim();
+		#if HSCRIPT_ALLOWED
+		if (!skipAnimHook)
+			scriptHUD.call('postIconAnim', []);
+		#end
+
 		updateIconPositions(elapsed);
+	}
+
+	function updateIconPositions(elapsed:Float = 0.016, instant:Bool = false) {
+		#if HSCRIPT_ALLOWED
+		if (scriptHUD != null && scriptHUD.hasScripts && scriptHUD.callCancellable('onUpdateIconPositions', [elapsed]))
+			return;
+		#end
+
+		if (healthBarBG == null)
+			return;
+
+		var ratio = 1.0 - Math.max(0, Math.min(PlayState.instance.playStateConfig.health / 2.0, 1.0));
+		var centerX = healthBarBG.x + healthBarBG.width * ratio;
+		var lerpVal = instant ? 1.0 : FlxMath.bound(elapsed * 12, 0, 1);
+
+		for (icon in [iconP1, iconP2]) {
+			if (icon != null)
+				icon.followHealthBar(centerX, healthBarBG.y, lerpVal, instant);
+		}
+	}
+
+	public function beatHit(beat:Float) {
+		if (iconP1 == null && iconP2 == null)
+			return;
+		var gf = PlayState.instance?.chars?.gf;
+		var danceEvery = gf != null ? gf.danceEvery : null;
+		for (icon in [iconP1, iconP2]) {
+			if (icon != null)
+				icon.onBeatHit(beat, danceEvery);
+		}
 	}
 
 	public function applyDownscroll(newDownscroll:Bool):Void {
@@ -133,81 +174,6 @@ class HUDController extends flixel.group.FlxSpriteContainer {
 		#if HSCRIPT_ALLOWED
 		scriptHUD.call("postApplyDownscrollHUD", [newDownscroll]);
 		#end
-	}
-
-	var p1Losing:Bool = false;
-	var p2Losing:Bool = false;
-
-	function updateLosingAnim():Null<Dynamic> {
-		#if HSCRIPT_ALLOWED
-		if (scriptHUD.hasScripts && scriptHUD.callCancellable('onIconAnim', []))
-			return null;
-		#end
-
-		if (iconP1 != null) {
-			var losing = PlayState.instance.playStateConfig.health < 0.4;
-			if (losing != p1Losing) {
-				p1Losing = losing;
-				iconP1.playAnim(losing ? 'losing' : 'normal');
-			}
-		}
-
-		if (iconP2 != null) {
-			var losing = PlayState.instance.playStateConfig.health > 1.6;
-			if (losing != p2Losing) {
-				p2Losing = losing;
-				iconP2.playAnim(losing ? 'losing' : 'normal');
-			}
-		}
-
-		#if HSCRIPT_ALLOWED
-		scriptHUD.call("postIconAnim", []);
-		#end
-
-		return null;
-	}
-
-	function updateIconPositions(elapsed:Float = 0.016, instant:Bool = false) {
-		#if HSCRIPT_ALLOWED
-		if (scriptHUD != null && scriptHUD.hasScripts && scriptHUD.callCancellable('onUpdateIconPositions', [elapsed]))
-			return;
-		#end
-
-		if (healthBarBG == null)
-			return;
-
-		var ratio = 1.0 - Math.max(0, Math.min(PlayState.instance.playStateConfig.health / 2.0, 1.0));
-		var centerX = healthBarBG.x + healthBarBG.width * ratio;
-		var lerpVal = instant ? 1.0 : Math.max(0, Math.min(1, elapsed * 12));
-
-		var icons = [iconP1, iconP2];
-		var offsets = [55, -55];
-
-		for (i in 0...icons.length) {
-			var icon = icons[i];
-			if (icon == null)
-				continue;
-
-			var targetX = centerX - icon.width * 0.5 + offsets[i];
-			var targetY = healthBarBG.y - icon.height * 0.5;
-
-			icon.x = instant ? targetX : FlxMath.lerp(icon.x, targetX, lerpVal);
-			icon.y = targetY;
-		}
-	}
-
-	public function beatHit(beat:Float) {
-		if (iconP1 == null && iconP2 == null)
-			return;
-		var gf = PlayState.instance?.chars?.gf;
-		for (icon in [iconP1, iconP2]) {
-			if (icon == null || !icon.bumpInBeats)
-				continue;
-			// with a gf the icons bop with her dance -JloorDev
-			var every = gf != null ? Math.max(1, gf.danceEvery) : icon.stepTempo;
-			if (Math.floor(beat % every) == 0)
-				icon.scale.set(1.2 * icon.baseScale, 1.2 * icon.baseScale);
-		}
 	}
 
 	override function destroy() {
