@@ -5,6 +5,7 @@ import core.schema.data.song.SongConfig;
 import core.schema.data.game.objects.*;
 import funkinIE.menus.objects.FunkinLoadingCharacter;
 import core.schema.data.menus.loading.LoadingCharacterData;
+import funkinIE.game.objects.sprites.notes.NoteSkins;
 
 class LoadingState extends MusicBeatState {
 	public var onQueueCollect:Null<LoadingState->Void>;
@@ -227,13 +228,13 @@ class LoadingState extends MusicBeatState {
 
 	function collectCountdownAssets(countdownName:String, noteSkin:String) {
 		var imageFolder = 'game/ui/countdown/$countdownName';
-		var countData:core.schema.data.game.objects.CountdownData = null;
+		var countData:CountdownData = null;
 
 		if (countdownName == 'default') {
-			var fromSkin:core.schema.data.game.objects.CountdownData = funkinIE.game.objects.sprites.notes.NoteSkins.read(noteSkin, 'countdown');
+			var fromSkin:CountdownData = NoteSkins.read(noteSkin, 'countdown');
 			if (fromSkin != null) {
 				countData = fromSkin;
-				var folder = funkinIE.game.objects.sprites.notes.NoteSkins.imageFolder(noteSkin, 'countdown');
+				var folder = NoteSkins.imageFolder(noteSkin, 'countdown');
 				imageFolder = StringTools.endsWith(folder, '/') ? folder.substr(0, folder.length - 1) : folder;
 			}
 		}
@@ -275,7 +276,7 @@ class LoadingState extends MusicBeatState {
 	}
 
 	function collectStageAssets(stageName:String) {
-		var stageData:Null<StageData> = modding.vslice.VSliceStages.readStage(Paths.getPath('game/stages/$stageName/$stageName', 'json'));
+		var stageData:Null<StageData> = StageData.StageDataConfig.parseStageData(stageName);
 		if (stageData == null || stageData.elements == null)
 			return;
 
@@ -293,7 +294,7 @@ class LoadingState extends MusicBeatState {
 	}
 
 	function collectCharAssets(charName:String) {
-		var charData:Null<CharacterData> = modding.vslice.VSliceCharacters.readCharacter(Paths.getPath('game/characters/$charName/$charName', 'json'));
+		var charData:Null<CharacterData> = CharacterData.CharacterDataConfig.parseCharacterData(charName);
 		if (charData == null || charData.render == null || charData.render.layers == null)
 			return;
 
@@ -318,7 +319,7 @@ class LoadingState extends MusicBeatState {
 	}
 
 	function collectNoteSkinAssets(skinName:String) {
-		var noteSkinData:Null<NoteSkinData> = funkinIE.game.objects.sprites.notes.NoteSkins.read(skinName, 'strumnotes');
+		var noteSkinData:Null<NoteSkinData> = NoteSkins.read(skinName, 'strumnotes');
 		if (noteSkinData != null && noteSkinData.props != null && noteSkinData.props.path != null) {
 			var folder = noteSkinData.props.folder;
 			enqueue(folder != null

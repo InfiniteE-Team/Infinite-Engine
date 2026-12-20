@@ -4,8 +4,11 @@ import flixel.util.FlxTimer;
 import flixel.tweens.FlxTween;
 import core.graphics.sprites.FunkinSprite;
 import core.schema.data.game.objects.CountdownData;
+import funkinIE.game.objects.sprites.notes.NoteSkins;
+import flixel.group.FlxSpriteContainer;
+import core.schema.data.extensions.AudioData;
 
-class Countdown extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<FunkinSprite> {
+class Countdown extends FlxTypedSpriteContainer<FunkinSprite> {
 	public var skipCountdown:Bool = false;
 	public var curCountdown:String = 'default';
 	public var countData:CountdownData;
@@ -30,11 +33,11 @@ class Countdown extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<
 		imageFolder = 'game/ui/countdown/$curCountdown';
 		var skin = PlayState.instance?.noteController?.noteSkin;
 		if (curCountdown == 'default' && skin != null) {
-			var fromSkin:CountdownData = funkinIE.game.objects.sprites.notes.NoteSkins.read(skin, 'countdown');
+			var fromSkin:CountdownData = NoteSkins.read(skin, 'countdown');
 			if (fromSkin != null) {
 				countData = fromSkin;
 				countData.soundFolder ??= 'game/ui/countdown/default/';
-				var folder = funkinIE.game.objects.sprites.notes.NoteSkins.imageFolder(skin, 'countdown');
+				var folder = NoteSkins.imageFolder(skin, 'countdown');
 				imageFolder = StringTools.endsWith(folder, '/') ? folder.substr(0, folder.length - 1) : folder;
 				return;
 			}
@@ -66,7 +69,7 @@ class Countdown extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<
 			return;
 
 		if (countStep.sound != null && countStep.sound.path != null)
-			activeSound = core.schema.data.extensions.AudioData.AudioConfig.playElementAudio(countStep.sound, countData.soundFolder ?? 'game/ui/countdown/$curCountdown/');
+			activeSound = AudioConfig.playElementAudio(countStep.sound, countData.soundFolder ?? 'game/ui/countdown/$curCountdown/');
 
 		if (countStep.props != null && countStep.props.path != null) {
 			var sprite:FunkinSprite = new FunkinSprite(0, 0, true);

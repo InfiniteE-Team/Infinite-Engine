@@ -16,6 +16,8 @@ class NoteSustain extends Note {
 
 	public var isSustainEnd:Bool = false;
 
+	public var bodyHeight(default, null):Float = 0;
+
 	var baseScaleX:Float = 1.0;
 	var baseScaleY:Float = 1.0;
 
@@ -42,7 +44,6 @@ class NoteSustain extends Note {
 		mustPress = false;
 		tooLate = false;
 		wasMissed = false;
-		missAnimPlayed = false;
 		rating = 'sick';
 		strum = null;
 		noteControl = null;
@@ -84,4 +85,42 @@ class NoteSustain extends Note {
 		baseScaleX = scale.x;
 		baseScaleY = scale.y;
 	}
+
+	public function updateBody(songTime:Float):Void {
+		var scx = strum.x - strum.offset.x + strum.frameWidth * strum.scale.x * 0.5;
+		x = scx - frameWidth * scale.x * 0.5;
+		var strumMid = strum.y + (strum.frameHeight * 0.5) - (strum.offset.y * 1.45);
+
+		if (isHeld && strumTime <= songTime) {
+			bodyHeight = Math.max(0, (strumTime + length) - songTime) * scrollMult;
+			scale.y = bodyHeight / frameHeight;
+			y = noteDownscroll ? (strumMid - bodyHeight) : strumMid;
+		} else {
+			bodyHeight = length * scrollMult;
+			scale.y = bodyHeight / frameHeight;
+			var td = strumTime - songTime;
+			var sy = noteDownscroll ? (strum.y - (td * scrollMult)) : (strum.y + (td * scrollMult));
+			y = noteDownscroll ? (sy + strum.frameHeight * 0.5 - bodyHeight) : (sy + strum.frameHeight * 0.5);
+		}
+		offset.y = 0;
+		clipRect = null;
+	}
+
+	public function updateEnd(body:NoteSustain):Void {
+		x = body.x;
+		origin.y = 0;
+		flipY = noteDownscroll;
+		var endH = frameHeight * scale.y;
+		y = noteDownscroll ? body.y - endH : body.y + (body.frameHeight * body.scale.y);
+
+		var strumMid = strum.y + (strum.frameHeight * 0.5) - strum.offset.y;
+		var passed = noteDownscroll ? y >= strumMid : y <= strumMid;
+		alpha = (passed ? 0.0 : 1.0) * (strumline?.alpha ?? 1.0);
+	}
+
+	public inline function hasEnded(songTime:Float):Bool
+		return strumTime + length < songTime;
+
+	override public function isOffscreen():Bool
+		return noteDownscroll ? (y - offset.y > FlxG.height) : (y + bodyHeight < 0);
 }

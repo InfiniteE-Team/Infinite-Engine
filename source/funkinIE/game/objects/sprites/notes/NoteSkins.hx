@@ -3,7 +3,9 @@ package funkinIE.game.objects.sprites.notes;
 import sys.FileSystem;
 import core.assets.Library;
 import modding.mods.ModsRegistry;
+#if V_SLICE_SUPPORT
 import modding.vslice.VSliceNoteStyles;
+#end
 
 // Note skins as one package per name: game/noteskins/<skin>/ holds strumnotes, splashes, holdsplashes and, optional,
 // popups (rating and combo images) and countdown. A "vslice-<id>" skin is a V-Slice notestyle converted on read -JloorDev
@@ -12,9 +14,10 @@ class NoteSkins {
 
 	static var converted:Map<String, Dynamic> = new Map();
 
-	public static function read(skin:String, part:String):Dynamic {
+	public static function read<T>(skin:String, part:String):Null<T> {
 		if (skin == null || skin == '')
 			skin = DEFAULT;
+
 		#if V_SLICE_SUPPORT
 		if (StringTools.startsWith(skin, VSliceNoteStyles.PREFIX)) {
 			var key = '${ModsRegistry.currentMod}|$skin|$part';
@@ -38,7 +41,9 @@ class NoteSkins {
 		var folders = ['${Library.baseFolder}/game/noteskins'];
 		if (ModsRegistry.onMod && ModsRegistry.currentMod != null && ModsRegistry.currentMod != '')
 			folders.push('${Library.modsFolder}/${ModsRegistry.currentMod}/game/noteskins');
+
 		var names:Array<String> = [];
+
 		for (folder in folders) {
 			if (!Paths.exists(folder) || !FileSystem.isDirectory(folder))
 				continue;
@@ -46,10 +51,10 @@ class NoteSkins {
 				if (!names.contains(name) && Paths.exists('$folder/$name/strumnotes.json'))
 					names.push(name);
 		}
+
 		names.sort(Reflect.compare);
 		#if V_SLICE_SUPPORT
-		for (name in VSliceNoteStyles.list())
-			names.push(name);
+		names = names.concat(VSliceNoteStyles.list());
 		#end
 		return names;
 	}

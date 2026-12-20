@@ -1,4 +1,4 @@
-package funkinIE.game.controllers;
+package funkinIE.game.controllers.notes;
 
 import funkinIE.game.objects.sprites.notes.Note;
 import modding.scripting.ScriptHandler;

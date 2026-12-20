@@ -2,7 +2,7 @@ package funkinIE.game.controllers;
 
 import core.schema.enums.InputType;
 import funkinIE.game.audio.SongAudio;
-import funkinIE.game.controllers.NoteController;
+import funkinIE.game.controllers.notes.NoteController;
 import funkinIE.game.objects.sprites.notes.Note;
 import funkinIE.game.objects.sprites.notes.StrumNote;
 import funkinIE.game.objects.sprites.notes.NoteSustain;

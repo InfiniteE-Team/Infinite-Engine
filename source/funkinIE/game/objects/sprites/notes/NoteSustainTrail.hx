@@ -21,7 +21,7 @@ class NoteSustainTrail extends NoteSustain {
 	public var meshOffsetX:Float = 20;
 	public var meshOffsetY:Float = 50;
 
-	public var noteTrailControl:funkinIE.game.controllers.NoteController = null;
+	public var noteTrailControl:funkinIE.game.controllers.notes.NoteController = null;
 
 	public function new(strumTime:Float, keys:Int, x:Float, y:Float, noteSkinData:NoteSkinData, noteSkin:String, direction:Int = 0, length:Float,
 			?noteType:String = 'normal', isSustainEnd:Bool = false) {

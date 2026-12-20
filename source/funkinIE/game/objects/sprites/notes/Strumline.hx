@@ -56,8 +56,8 @@ class Strumline {
 
 	public var input:funkinIE.game.controllers.InputController;
 
-	@:allow(funkinIE.game.controllers.NoteController)
-	var noteController:funkinIE.game.controllers.NoteController;
+	@:allow(funkinIE.game.controllers.notes.NoteController)
+	var noteController:funkinIE.game.controllers.notes.NoteController;
 
 	#if HSCRIPT_ALLOWED
 	var script:ScriptHandler;

@@ -11,7 +11,6 @@ enum abstract AssetType(String) from String to String {
     var SONG_AUDIO = "songAudio";
     var ANIMATED = "animated";
     var XML = "xml";
-    var SONG_SCRIPT = "songScript";
     var SHADERS = "shaders";
     var STATES = "states";
     var SUBSTATES = "substates";

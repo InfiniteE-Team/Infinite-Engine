@@ -3,7 +3,7 @@ package funkinIE.game.modchart;
 // credits to OG Framework - https://github.com/Slushi-Github/SL_ALEModchartFramework by Slushi
 import flixel.FlxBasic;
 import flixel.tweens.FlxEase;
-import funkinIE.game.controllers.NoteController;
+import funkinIE.game.controllers.notes.NoteController;
 import funkinIE.game.objects.sprites.notes.StrumNote;
 import funkinIE.game.modchart.BaseModifier.ModResult;
 

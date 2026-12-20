@@ -4,7 +4,7 @@ import funkinIE.game.PlayState;
 import funkinIE.game.PlayStateConfig;
 import funkinIE.game.objects.sprites.Character;
 import core.graphics.sprites.FunkinSpriteRegistry;
-import funkinIE.game.controllers.NoteController;
+import funkinIE.game.controllers.notes.NoteController;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import funkinIE.game.audio.SongAudio;
 #if HSCRIPT_ALLOWED
@@ -285,9 +285,8 @@ class CharacterController extends FunkinSpriteRegistry {
 
 	public function getCharMiss(char:Character, noteController:NoteController, strums, i:Int):Void {
 		for (note in noteController.notes.members) {
-			if (note == null || !note.alive || !note.wasMissed || note.wasGoodHit || note.missAnimPlayed || note.strum != strums[i])
+			if (note == null || !note.alive || !note.wasMissed || note.wasGoodHit || note.strum != strums[i])
 				continue;
-			note.missAnimPlayed = true;
 			if (rating != null)
 				rating.onNoteHitMiss();
 			#if V_SLICE_SUPPORT

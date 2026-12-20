@@ -10,11 +10,13 @@ import flixel.graphics.frames.FlxAtlasFrames;
 #if V_SLICE_SUPPORT
 import modding.vslice.VSlicePaths;
 #end
-import flixel.graphics.frames.FlxFramesCollection;
 
 @:nullSafety
 class Paths {
 	public static var currentSong:String = "";
+
+	static inline function song():String
+		return funkinIE.game.PlayState.instance?.songFolder ?? currentSong;
 
 	public static function getPath(path:String, ?type:core.schema.enums.AssetType = DEFAULT):Dynamic {
 		try {
@@ -32,15 +34,11 @@ class Paths {
 				case VIDEOS:
 					Library.findLib("general/videos/" + path + '.mp4');
 				case SONG_AUDIO:
-					var songName = funkinIE.game.PlayState.instance?.songFolder ?? currentSong;
-					Library.findLib('game/songs/$songName/audio/$path.ogg') ?? Library.findLib('songs/$songName/$path.ogg');
+					Library.findLib('game/songs/${song()}/audio/$path.ogg') ?? Library.findLib('songs/${song()}/$path.ogg');
 				case ANIMATED:
 					getAnimated(path);
 				case XML:
 					Library.findLib(path + '.xml');
-				case SONG_SCRIPT:
-					var songName = funkinIE.game.PlayState.instance?.songFolder ?? currentSong;
-					Library.findLib('songs/$songName/scripts/$path.hx');
 				case SHADERS:
 					Library.findLib('general/shaders/$path.frag') #if V_SLICE_SUPPORT ?? VSlicePaths.rel('shadersNew',
 						['path' => path]) ?? VSlicePaths.rel('shaders', ['path' => path]) #end;
@@ -71,14 +69,9 @@ class Paths {
 		if (path == null || StringTools.trim(path) == "")
 			return false;
 		try {
-			if (Assets.exists(path))
-				return true;
-			if (FileSystem.exists(Path.normalize(path)))
-				return true;
-		} catch (e:Dynamic) {
+			return Assets.exists(path) || FileSystem.exists(Path.normalize(path));
+		} catch (e:haxe.Exception)
 			return false;
-		}
-		return false;
 	}
 
 	public static function searchAbsolutePath(path:String):Null<String> {
@@ -95,15 +88,12 @@ class Paths {
 	}
 
 	public static function resolveScript(path:Null<String>):String {
-		var extensions = ['.hx', '.hxc'];
-		var skipHxc = #if V_SLICE_SUPPORT modding.vslice.VSliceUtil.active()?.skipsHxc() ?? #end false;
-		for (ext in extensions) {
-			if (skipHxc && ext == '.hxc')
-				continue;
-			if (exists(Library.findLib('$path$ext')))
-				return path + ext;
-		}
-		return path + '.hx';
+		if (exists(Library.findLib('$path.hx')))
+			return '$path.hx';
+		var skipHxc = #if V_SLICE_SUPPORT modding.vslice.VSliceUtil.active()?.skipsHxc() ?? #end
+		false;
+
+		return !skipHxc && exists(Library.findLib('$path.hxc')) ? '$path.hxc' : '$path.hx';
 	}
 
 	public static function getAnimated(path:Null<String>):Dynamic {

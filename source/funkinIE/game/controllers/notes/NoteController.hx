@@ -1,13 +1,23 @@
-package funkinIE.game.controllers;
+package funkinIE.game.controllers.notes;
 
-import funkinIE.game.objects.sprites.notes.NoteSkins;
-import funkinIE.game.PlayStateConfig;
-import core.schema.data.song.SongData.NoteData;
+import flixel.util.FlxDestroyUtil;
+// song
+import core.schema.data.song.SongData;
 import core.schema.data.song.SongConfig;
-import core.schema.data.game.objects.RatingData;
+import funkinIE.game.audio.SongAudio;
+import funkinIE.game.PlayStateConfig;
+// note
 import core.schema.data.game.objects.NoteSkinData;
 import funkinIE.game.objects.sprites.notes.*;
+// rating
+import funkinIE.game.controllers.RatingJudge;
+import core.schema.data.game.objects.RatingData;
+// controllers
+import funkinIE.game.controllers.CharacterController;
+import funkinIE.game.controllers.InputController;
+// flixel idk
 import flixel.group.FlxGroup.FlxTypedGroup;
+// modding
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end
@@ -34,19 +44,32 @@ class NoteController {
 	public var splashesSkinData:NoteSkinData;
 	public var holdSkinData:NoteSkinData;
 	public var popupsData:Dynamic = null;
-	public var noteType:String = 'normal';
-	public var ratingData:RatingData;
-	public var worstWindow:Float = 166.0;
 
-	var skinParts:Map<String, Dynamic> = new Map();
-	var cachedRatings:Array<Dynamic> = [];
-	var cachedMissHealth:Float = -0.04;
-	var cachedMissScore:Int = -10;
+	public var judge:RatingJudge;
+
+	public var worstWindow(get, never):Float;
+
+	inline function get_worstWindow()
+		return judge.worstWindow;
+
+	public var ratingData(get, never):RatingData;
+
+	inline function get_ratingData()
+		return judge.data;
+
+	public inline function getRatingForDiff(d:Float)
+		return judge.getRatingForDiff(d);
+
+	public inline function getHealthDrain(n:Note)
+		return judge.getHealthDrain(n);
+
+	public inline function getMissScore()
+		return judge.getMissScore();
+
 	var noteTypeCache:Map<String, core.schema.data.game.objects.NoteTypeData> = new Map();
 
 	var daSong:SongConfig = new SongConfig();
-	var globalData:GlobalConfig;
-	var charMap:Map<String, Dynamic> = new Map();
+	var charMap:Map<String, CharDataJson> = new Map();
 
 	var rawNotes:Array<NoteData> = [];
 	var rawNoteIndex:Int = 0;
@@ -74,13 +97,8 @@ class NoteController {
 	public var songAudio:funkinIE.game.audio.SongAudio;
 	public var isGhostTapping:Bool = false;
 
-	public var isMiss:Bool = false;
-
-	final POOL_LENGTH:Int = 48;
 	var confirmAnims:Array<String> = [];
 	var staticAnims:Array<String> = [];
-
-	var strumsGlobalOffset:Map<Strumline, Int> = new Map();
 
 	#if HSCRIPT_ALLOWED
 	var scriptNC:ScriptHandler;
@@ -106,11 +124,14 @@ class NoteController {
 		scriptNC = script;
 		#end
 
+		judge = new RatingJudge(#if HSCRIPT_ALLOWED scriptNC #end);
+
 		loadJson();
 		#if HSCRIPT_ALLOWED
 		scriptNC.loadFolder('scripts/noteskins/$noteSkin');
 		scriptNC.executeAll();
 		#end
+
 		var globalOffset = 0;
 		for (i in 0...daSong.chars.length) {
 			var charData = daSong.chars[i];
@@ -125,7 +146,6 @@ class NoteController {
 
 			// compat maps
 			charStrumOffsets.set(charData.id, globalOffset);
-			strumsGlobalOffset.set(strums, globalOffset);
 			globalOffset += keys;
 
 			var bg = bglaneBackdrop(strumPos != null ? strumPos[0] : 0);
@@ -168,7 +188,6 @@ class NoteController {
 		var globalOffset = strums.length;
 		var strums = buildStrumline(charId, isPlayer);
 		charStrumOffsets.set(charId, globalOffset);
-		strumsGlobalOffset.set(strums, globalOffset);
 		strums.generateStrums(x, y, daSong, isDownscroll, isMiddlescroll);
 		for (s in strums.strums.members)
 			if (s != null)
@@ -195,25 +214,8 @@ class NoteController {
 		strumlines.remove(strums);
 		strumsByChar.remove(charId);
 		charStrumOffsets.remove(charId);
-		strumsGlobalOffset.remove(strums);
 		strums.destroy();
 		return true;
-	}
-
-	public function skinPart(skin:String, part:String):Dynamic {
-		var key = '$skin|$part';
-		if (!skinParts.exists(key)) {
-			var data = NoteSkins.read(skin, part);
-			data ??= skin != noteSkin ? skinPart(noteSkin, part) : (skin != NoteSkins.DEFAULT ? NoteSkins.read(NoteSkins.DEFAULT, part) : null);
-			skinParts.set(key, data);
-		}
-		return skinParts.get(key);
-	}
-
-	public function charSkin(charId:String):String {
-		var c = Lambda.find(daSong.chars, c -> c.id == charId);
-		var skin:String = c?.strums?.noteSkin;
-		return skin != null && skin != '' ? skin : noteSkin;
 	}
 
 	public function changeCharSkin(charId:String, skin:String):Bool {
@@ -223,6 +225,7 @@ class NoteController {
 			return false;
 		if (charData.strums == null)
 			charData.strums = {};
+
 		charData.strums.noteSkin = skin;
 		var data:NoteSkinData = skinPart(skin, 'strumnotes');
 		strums.applySkin(skin, data);
@@ -249,55 +252,25 @@ class NoteController {
 		return true;
 	}
 
-	public function popupImage(kind:String, key:String):Dynamic {
-		var group:Dynamic = popupsData != null ? Reflect.field(popupsData, kind) : null;
-		var entry:Dynamic = group != null ? Reflect.field(group, key) : null;
-		if (entry?.path == null)
-			return null;
-		var folder:String = popupsData.folder ?? NoteSkins.imageFolder(noteSkin, 'popups');
-		var path = Paths.getPath(folder + entry.path, 'image');
-		return path != null ? {path: path, scale: entry.scale ?? 1.0, pixel: entry.pixel == true} : null;
-	}
+	public inline function skinPart(skin:String, part:String):Null<NoteSkinData>
+		return NoteSkinDataConfig.parseNoteSkinData(skin, part, noteSkin);
+
+	public inline function charSkin(charId:String):String
+		return NoteSkinDataConfig.parseCharSkin(daSong, charId, noteSkin);
+
+	public inline function popupImage(kind:String, key:String):Dynamic
+		return NoteSkinDataConfig.parsePopupImage(popupsData, noteSkin, kind, key);
 
 	public function loadJson():Void {
-		globalData = core.ConfigMain.globalData;
-		var player = daSong != null ? Lambda.find(daSong.chars, c -> CharacterController.namesPlayer.contains(c.role)) : null;
-		if (player?.strums?.noteSkin != null && player.strums.noteSkin != '')
-			noteSkin = player.strums.noteSkin;
-		else if (daSong?.noteSkin != null)
-			noteSkin = daSong.noteSkin;
-		else if (globalData != null)
-			noteSkin = globalData.noteSkin;
-		if (!NoteSkins.exists(noteSkin)) {
-			Console.log('NoteController: note skin "$noteSkin" not found, using ${NoteSkins.DEFAULT}', true);
-			noteSkin = NoteSkins.DEFAULT;
-		}
+		noteSkin = NoteSkinDataConfig.resolveName(daSong);
 		noteSkinData = skinPart(noteSkin, 'strumnotes');
 		splashesSkinData = skinPart(noteSkin, 'splashes');
 		holdSkinData = skinPart(noteSkin, 'holdsplashes');
 		popupsData = NoteSkins.read(noteSkin, 'popups');
 
-		var ratingPath = Paths.getPath('game/ui/popup/${funkinIE.game.PlayStateConfig.comboSkin}/${funkinIE.game.PlayStateConfig.comboSkin}', 'json');
-		ratingData = FormatJson.readJson(ratingPath);
-		if (ratingData == null || ratingData.ratings == null) {
-			trace('WARNING: ${funkinIE.game.PlayStateConfig.comboSkin}.json not found or invalid');
-		} else {
-			var best = 0.0;
-			cachedRatings = [];
-			for (rating in ratingData.ratings) {
-				if (rating.window != null && rating.window > best)
-					best = rating.window;
-				if (rating.window != null)
-					cachedRatings.push(rating);
-				else if (rating.miss == true) {
-					cachedMissHealth = rating.health;
-					cachedMissScore = rating.score;
-				}
-			}
-			cachedRatings.sort((a, b) -> (a.window < b.window) ? -1 : (a.window > b.window ? 1 : 0));
-			worstWindow = best > 0 ? best : 166.0;
-		}
-		keys = noteSkinData.keys ?? 4;
+		judge.load(PlayStateConfig.comboSkin);
+
+		keys = noteSkinData?.keys ?? 4;
 		scrollSpeed = daSong.speed ?? 1.2;
 		targetScrollSpeed = scrollSpeed;
 		Console.log("Note Skin JSON loaded");
@@ -430,27 +403,9 @@ class NoteController {
 		var globalLane = (charStrumOffsets.get(charData.id) ?? 0) + data.lane;
 		var scrollM = 0.45 * strums.scrollSpeed;
 
-		var note:Note;
-		if (strums.notePool.length > 0) {
-			note = strums.notePool.pop();
-			note.revive();
-			note.reinit(data.time, keys, strum.x, 0, effectiveSkin, skinForChar, data.lane);
-		} else {
-			note = new Note(data.time, keys, strum.x, 0, effectiveSkin, skinForChar, data.lane, data.type);
-		}
-		note.ID = globalLane;
-		note.alpha = strums.alpha;
-		note.direction = globalLane;
-		note.localLane = data.lane;
-		note.strumTime = data.time;
-		note.mustPress = CharacterController.namesPlayer.contains(charData.role);
-		note.visible = strums.notesVisible;
-		note.strum = strum;
-		note.noteControl = this;
-		note.noteType = data.type ?? 'normal';
-		note.strumline = strums;
-		note.scrollMult = scrollM;
-		note.noteDownscroll = strums.isDownscroll;
+		var mustPress = CharacterController.namesPlayer.contains(charData.role);
+		var note = makeNote(strums, strum, data, effectiveSkin, skinForChar);
+		initLane(note, data, strum, strums, globalLane, scrollM, mustPress);
 
 		#if HSCRIPT_ALLOWED
 		scriptNC.call("onGenerateNote", [note]);
@@ -458,65 +413,63 @@ class NoteController {
 		#end
 
 		if (data.length > 0) {
-			var sustain:NoteSustain;
-			if (strums.sustainPool.length > 0) {
-				sustain = strums.sustainPool.pop();
-				sustain.revive();
-				sustain.reinitSustain(data.time, keys, strum.x, 0, charSkinData, skinForChar, data.lane, data.length, data.type, false);
-			} else {
-				sustain = new NoteSustain(data.time, keys, strum.x, 0, charSkinData, skinForChar, data.lane, data.length, data.type, false);
-				// sustain = new NoteSustainTrail(data.time, keys, strum.x, 0, charSkinData, skinForChar, data.lane, data.length, data.type, false);
-			}
-			sustain.ID = globalLane;
-			sustain.direction = globalLane;
-			sustain.localLane = data.lane;
-			sustain.strumTime = data.time;
-			sustain.mustPress = note.mustPress;
-			sustain.noteControl = this;
-			sustain.strum = strum;
-			sustain.alpha = strums.alpha;
-			sustain.noteType = data.type ?? 'normal';
-			sustain.flipY = strums.isDownscroll;
-			sustain.visible = strums.notesVisible;
-			sustain.origin.y = 0;
-			sustain.strumline = strums;
-			sustain.scrollMult = scrollM;
-			sustain.noteDownscroll = strums.isDownscroll;
+			var sustain = makeSustain(strums, strum, data, data.time, data.length, false, charSkinData, skinForChar);
+			initLane(sustain, data, strum, strums, globalLane, scrollM, mustPress);
 			#if HSCRIPT_ALLOWED
 			scriptNC.call("onGenerateSustain", [sustain]);
 			#end
 			unspawnNotes.push(sustain);
 
-			var sustainEnd:NoteSustain;
-			if (strums.sustainPool.length > 0) {
-				sustainEnd = strums.sustainPool.pop();
-				sustainEnd.revive();
-				sustainEnd.reinitSustain(data.time + data.length, keys, strum.x, 0, charSkinData, skinForChar, data.lane, 0, data.type, true);
-			} else {
-				sustainEnd = new NoteSustain(data.time + data.length, keys, strum.x, 0, charSkinData, skinForChar, data.lane, 0, data.type, true);
-			}
-			sustainEnd.ID = globalLane;
-			sustainEnd.direction = globalLane;
-			sustainEnd.localLane = data.lane;
-			sustainEnd.strumTime = data.time;
-			sustainEnd.mustPress = note.mustPress;
-			sustainEnd.noteControl = this;
-			sustainEnd.strum = strum;
-			sustainEnd.alpha = strums.alpha;
-			sustainEnd.parentNote = sustain;
-			sustainEnd.noteType = data.type ?? 'normal';
-			sustainEnd.flipY = strums.isDownscroll;
-			sustainEnd.visible = strums.notesVisible;
-			sustainEnd.origin.y = 0;
-			sustainEnd.strumline = strums;
-			sustainEnd.scrollMult = scrollM;
-			sustainEnd.noteDownscroll = strums.isDownscroll;
+			var end = makeSustain(strums, strum, data, data.time + data.length, 0, true, charSkinData, skinForChar);
+			initLane(end, data, strum, strums, globalLane, scrollM, mustPress);
+			end.parentNote = sustain;
 			#if HSCRIPT_ALLOWED
-			scriptNC.call("onGenerateEndSustain", [sustainEnd]);
+			scriptNC.call("onGenerateEndSustain", [end]);
 			#end
-			unspawnNotes.push(sustainEnd);
+			unspawnNotes.push(end);
 		}
 		unspawnNotes.push(note);
+	}
+
+	function initLane(note:Note, data:NoteData, strum:StrumNote, strums:Strumline, globalLane:Int, scrollM:Float, mustPress:Bool):Void {
+		note.ID = globalLane;
+		note.direction = globalLane;
+		note.localLane = data.lane;
+		note.strumTime = data.time;
+		note.mustPress = mustPress;
+		note.noteControl = this;
+		note.strum = strum;
+		note.strumline = strums;
+		note.alpha = strums.alpha;
+		note.visible = strums.notesVisible;
+		note.noteType = data.type ?? 'normal';
+		note.scrollMult = scrollM;
+		note.noteDownscroll = strums.isDownscroll;
+	}
+
+	function makeNote(strums:Strumline, strum:StrumNote, data:NoteData, skinData:NoteSkinData, skinName:String):Note {
+		var note:Note;
+		if (strums.notePool.length > 0) {
+			note = strums.notePool.pop();
+			note.revive();
+			note.reinit(data.time, keys, strum.x, 0, skinData, skinName, data.lane);
+		} else
+			note = new Note(data.time, keys, strum.x, 0, skinData, skinName, data.lane, data.type);
+		return note;
+	}
+
+	function makeSustain(strums:Strumline, strum:StrumNote, data:NoteData, time:Float, length:Float, isEnd:Bool, skinData:NoteSkinData,
+			skinName:String):NoteSustain {
+		var sustain:NoteSustain;
+		if (strums.sustainPool.length > 0) {
+			sustain = strums.sustainPool.pop();
+			sustain.revive();
+			sustain.reinitSustain(time, keys, strum.x, 0, skinData, skinName, data.lane, length, data.type, isEnd);
+		} else
+			sustain = new NoteSustain(time, keys, strum.x, 0, skinData, skinName, data.lane, length, data.type, isEnd);
+		sustain.flipY = strums.isDownscroll;
+		sustain.origin.y = 0;
+		return sustain;
 	}
 
 	public function update(songTime:Float):Void {
@@ -579,53 +532,22 @@ class NoteController {
 		for (note in notes.members) {
 			if (note == null)
 				continue;
-			var downscroll = note.noteDownscroll;
-			var sm = note.scrollMult;
-			note.x = note.strum.x;
-			var timeDiff = note.strumTime - songTime;
-			note.y = downscroll ? note.strum.y - (timeDiff * sm) : note.strum.y + (timeDiff * sm);
+			note.updatePosition(songTime);
 
 			#if HSCRIPT_ALLOWED
 			if (scriptNC.hasScripts)
 				scriptNC.call("onNoteMovement", [note, songTime]);
 			#end
 
-			if (note.tooLate && !note.wasMissed && !note.wasGoodHit) {
-				note.wasMissed = true;
-				note.alpha = 0.4;
-				if (charController != null)
-					charController.playMissAnim(note.direction);
-				note.strumline?.input.applyMiss(playStateConfig, this, songAudio);
-			}
-			if (!note.mustPress && note.wasGoodHit && !note.alive) {
-				toDestroySet.set(note, true);
-				toDestroyList.push(note);
-			}
+			if (note.tooLate)
+				markMissed(note);
+			if (!note.mustPress && note.wasGoodHit && !note.alive)
+				queueDestroy(note);
 
-			if (!downscroll && note.y + note.frameHeight * note.scale.y < 0) {
-				if (note.mustPress && !note.wasGoodHit && !note.wasMissed) {
-					note.wasMissed = true;
-					note.alpha = 0.4;
-					if (charController != null)
-						charController.playMissAnim(note.direction);
-					note.strumline?.input.applyMiss(playStateConfig, this, songAudio);
-				}
-				if (!toDestroySet.exists(note)) {
-					toDestroySet.set(note, true);
-					toDestroyList.push(note);
-				}
-			} else if (downscroll && note.y > FlxG.height) {
-				if (note.mustPress && !note.wasGoodHit && !note.wasMissed) {
-					note.wasMissed = true;
-					note.alpha = 0.4;
-					if (charController != null)
-						charController.playMissAnim(note.direction);
-					note.strumline?.input.applyMiss(playStateConfig, this, songAudio);
-				}
-				if (!toDestroySet.exists(note)) {
-					toDestroySet.set(note, true);
-					toDestroyList.push(note);
-				}
+			if (note.isOffscreen()) {
+				if (note.mustPress)
+					markMissed(note);
+				queueDestroy(note);
 			}
 		}
 
@@ -633,90 +555,33 @@ class NoteController {
 		for (sustain in sustains.members) {
 			if (sustain == null)
 				continue;
-			var lane = sustain.direction;
-			var strums = sustain.strumline;
-			var downscroll = sustain.noteDownscroll;
-			var sm = sustain.scrollMult;
 			var lk = sustain.localLane;
 
 			// CPU hold splashes
-			if (!isMiddlescroll && !sustain.mustPress && !sustain.isSustainEnd) {
-				var inHold = songTime >= sustain.strumTime && songTime <= (sustain.strumTime + sustain.length);
-				if (inHold) {
-					if (!sustain.isHeld) {
-						sustain.isHeld = true;
-						spawnHoldSplash(sustain.strum, lk, sustain.noteType);
-						syncHoldSplashToGlobal(strums);
-					}
-					sustain.strum.playAnim('confirm$lk', false);
-					if (strums != null) {
-						strums.activeOpponentHolds.set(lk, true);
-						activeOpponentHolds.set(lane, true);
-					}
-				} else if (sustain.isHeld) {
-					sustain.isHeld = false;
-					stopHoldSplash(sustain.strum);
-					sustain.strum.playAnim('static$lk', true);
-					if (strums != null) {
-						strums.activeOpponentHolds.remove(lk);
-						activeOpponentHolds.remove(lane);
-					}
-				}
+			if (!sustain.isSustainEnd) {
+				if (!isMiddlescroll && !sustain.mustPress)
+					updateHold(sustain, songTime, confirmAnims[lk], staticAnims[lk], false);
+				else if (sustain.mustPress && playStateConfig.botplayOn)
+					updateHold(sustain, songTime, confirmAnims[lk], staticAnims[lk], true);
 			}
-			if (sustain.mustPress && playStateConfig.botplayOn && !sustain.isSustainEnd) {
-				var inHold = songTime >= sustain.strumTime && songTime <= (sustain.strumTime + sustain.length);
-				if (inHold) {
-					sustain.wasNoteHit = true;
-					if (!sustain.isHeld) {
-						sustain.isHeld = true;
-						spawnHoldSplash(sustain.strum, lk, sustain.noteType);
-						syncHoldSplashToGlobal(strums);
-					}
-					if (strums != null) {
-						strums.activeOpponentHolds.set(lk, true);
-						activeOpponentHolds.set(lane, true);
-					}
-					sustain.strum.playAnim(confirmAnims[lk], false);
-				} else if (sustain.isHeld) {
-					sustain.isHeld = false;
-					stopHoldSplash(sustain.strum);
-					sustain.strum.playAnim(staticAnims[lk], true);
-					if (strums != null) {
-						strums.activeOpponentHolds.remove(lk);
-						activeOpponentHolds.remove(lane);
-					}
-				}
-			}
-
-			// sustain end
-			if (sustain.isSustainEnd) {
+			else // sustain end
+			{
 				#if HSCRIPT_ALLOWED
 				if (scriptNC.callCancellable('onEndSustainMovementCancel', []))
 					continue;
 				#end
 				var body = sustain.parentNote;
 				if (body == null) {
-					toDestroySet.set(sustain, true);
-					toDestroyList.push(sustain);
+					queueDestroy(sustain);
 					continue;
 				}
 				if (!body.alive)
 					continue;
 				if (toDestroySet.exists(body)) {
-					toDestroySet.set(sustain, true);
-					toDestroyList.push(sustain);
+					queueDestroy(sustain);
 					continue;
 				}
-				sustain.x = body.x;
-				sustain.origin.y = 0;
-				var endH = sustain.frameHeight * sustain.scale.y;
-				sustain.flipY = downscroll;
-				sustain.y = downscroll ? body.y - endH : body.y + (body.frameHeight * body.scale.y);
-				var strumMid = sustain.strum.y + (sustain.strum.frameHeight * 0.5) - sustain.strum.offset.y;
-
-				var strumAlpha = sustain.strumline?.alpha ?? 1.0;
-				var posAlpha = downscroll ? (sustain.y >= strumMid ? 0.0 : 1.0) : (sustain.y <= strumMid ? 0.0 : 1.0);
-				sustain.alpha = posAlpha * strumAlpha;
+				sustain.updateEnd(body);
 				#if HSCRIPT_ALLOWED
 				if (scriptNC.hasScripts)
 					scriptNC.call("onEndSustainMovement", [songTime]);
@@ -729,49 +594,22 @@ class NoteController {
 			if (scriptNC.hasScripts && scriptNC.callCancellable('onSustainMovementCancel', []))
 				continue;
 			#end
-			var scx = sustain.strum.x - sustain.strum.offset.x + sustain.strum.frameWidth * sustain.strum.scale.x * 0.5;
-			sustain.x = scx - sustain.frameWidth * sustain.scale.x * 0.5;
-			var strumMid = sustain.strum.y + (sustain.strum.frameHeight * 0.5) - (sustain.strum.offset.y * 1.45);
 
-			// var _isTrail = (sustain is NoteSustainTrail);
+			sustain.updateBody(songTime);
 
-			var scaledH:Float;
-			if (sustain.isHeld && sustain.strumTime <= songTime) {
-				var rem = Math.max(0, (sustain.strumTime + sustain.length) - songTime);
-				scaledH = rem * sm;
-				sustain.scale.y = scaledH / sustain.frameHeight;
-				sustain.y = downscroll ? (strumMid - scaledH) : strumMid;
-			} else {
-				scaledH = sustain.length * sm;
-				sustain.scale.y = scaledH / sustain.frameHeight;
-				var td = sustain.strumTime - songTime;
-				var sy = downscroll ? (sustain.strum.y - (td * sm)) : (sustain.strum.y + (td * sm));
-				sustain.y = downscroll ? (sy + sustain.strum.frameHeight * 0.5 - scaledH) : (sy + sustain.strum.frameHeight * 0.5);
-			}
-			sustain.offset.y = 0;
-			sustain.clipRect = null;
-			/*
-				if (_isTrail)
-					cast(sustain, NoteSustainTrail).rebuildMesh(sustain.x, sustain.y, scaledH, downscroll,
-						songTime, sm, funkinIE.game.PlayState.instance?.modchartSystem, lk, RhythmCore.crochet); */
 			#if HSCRIPT_ALLOWED
 			if (scriptNC.hasScripts)
 				scriptNC.call("onSustainMovement", [sustain, songTime]);
 			#end
-			if (sustain.strumTime + sustain.length < songTime) {
+
+			if (sustain.hasEnded(songTime)) {
 				if (sustain.isHeld) {
 					sustain.isHeld = false;
 					stopHoldSplash(sustain.strum);
 				}
-				toDestroySet.set(sustain, true);
-				toDestroyList.push(sustain);
-			} else if (!downscroll && sustain.y + scaledH < 0) {
-				toDestroySet.set(sustain, true);
-				toDestroyList.push(sustain);
-			} else if (downscroll && sustain.y - sustain.offset.y > FlxG.height) {
-				toDestroySet.set(sustain, true);
-				toDestroyList.push(sustain);
-			}
+				queueDestroy(sustain);
+			} else if (sustain.isOffscreen())
+				queueDestroy(sustain);
 		}
 
 		for (strums in strumlines) {
@@ -791,6 +629,34 @@ class NoteController {
 		#if HSCRIPT_ALLOWED
 		scriptNC.call("postNoteUpdate", [songTime]);
 		#end
+	}
+
+	function updateHold(sustain:NoteSustain, songTime:Float, confirm:String, stat:String, botHit:Bool):Void {
+		var lk = sustain.localLane;
+		var strums = sustain.strumline;
+		var inHold = songTime >= sustain.strumTime && songTime <= sustain.strumTime + sustain.length;
+		if (inHold) {
+			if (botHit)
+				sustain.wasNoteHit = true;
+			if (!sustain.isHeld) {
+				sustain.isHeld = true;
+				spawnHoldSplash(sustain.strum, lk, sustain.noteType);
+				syncHoldSplashToGlobal(strums);
+			}
+			sustain.strum.playAnim(confirm, false);
+			if (strums != null) {
+				strums.activeOpponentHolds.set(lk, true);
+				activeOpponentHolds.set(sustain.direction, true);
+			}
+		} else if (sustain.isHeld) {
+			sustain.isHeld = false;
+			stopHoldSplash(sustain.strum);
+			sustain.strum.playAnim(stat, true);
+			if (strums != null) {
+				strums.activeOpponentHolds.remove(lk);
+				activeOpponentHolds.remove(sustain.direction);
+			}
+		}
 	}
 
 	var globalHoldSet:Map<HoldSplash, Bool> = new Map();
@@ -859,36 +725,6 @@ class NoteController {
 		return strums?.getHittableNote(dir, mustPress);
 	}
 
-	public function getHealthDrain(note:Note):Float {
-		#if HSCRIPT_ALLOWED
-		if (scriptNC.callCancellable('onHealthDrainCancel', []))
-			return 0.0;
-		#end
-		return cachedMissHealth;
-	}
-
-	public function getMissScore():Int {
-		#if HSCRIPT_ALLOWED
-		if (scriptNC.callCancellable('onMissScoreCancel', []))
-			return 0;
-		#end
-		return cachedMissScore;
-	}
-
-	public function getRatingForDiff(diff:Float):Null<Dynamic> {
-		if (cachedRatings.length == 0)
-			return null;
-		#if HSCRIPT_ALLOWED
-		if (scriptNC.callCancellable('onRatingDiffCancel', []))
-			return null;
-		#end
-		var absDiff = Math.abs(diff);
-		for (r in cachedRatings)
-			if (absDiff <= r.window)
-				return r;
-		return null;
-	}
-
 	public function getCharStrums(charId:String):Array<StrumNote> {
 		#if HSCRIPT_ALLOWED
 		if (scriptNC.callCancellable('onGetCharStrumsCancel', []))
@@ -918,24 +754,43 @@ class NoteController {
 		return data;
 	}
 
+	inline function queueDestroy(n:Note):Void {
+		if (toDestroySet.exists(n))
+			return;
+		toDestroySet.set(n, true);
+		toDestroyList.push(n);
+	}
+
+	inline function markMissed(note:Note):Void {
+		if (note.wasMissed || note.wasGoodHit)
+			return;
+		note.wasMissed = true;
+		note.alpha = 0.4;
+		charController?.playMissAnim(note.direction);
+		note.strumline?.input.applyMiss(playStateConfig, this, songAudio);
+	}
+
 	public function destroy():Void {
 		rawNotes = null;
 		charMap = null;
-		cachedRatings = null;
+
+		NoteSkinDataConfig.clearCache();
+
 		noteTypeCache = null;
+		judge = null;
+
 		for (strums in strumlines)
 			strums.destroy();
 		strumlines = null;
 		strumsByChar = null;
-		strumsGlobalOffset = null;
 		charStrumOffsets = null;
 		activeOpponentHolds = null;
 		strums.destroy();
 		strums = null;
-		notes.destroy();
-		notes = null;
-		sustains.destroy();
-		sustains = null;
+
+		notes = FlxDestroyUtil.destroy(notes);
+		sustains = FlxDestroyUtil.destroy(sustains);
+
 		splashes.destroy();
 		splashes = null;
 		holdsplashes.destroy();

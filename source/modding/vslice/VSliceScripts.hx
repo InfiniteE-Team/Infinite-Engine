@@ -239,8 +239,9 @@ class VSliceScripts {
 		return modules;
 	}
 
-	static function ensurePlayState():Void
-		funkin.play.PlayState.instance ??= new funkin.play.PlayState(null, funkinIE.game.PlayState.instance?.songFolder ?? Paths.currentSong);
+	static function ensurePlayState():Void {
+		funkin.play.PlayState.instance ??= new funkin.play.PlayState(null, @:privateAccess Paths.song());
+	}
 
 	public static function loadStageScript(host:funkinIE.game.objects.sprites.Stage, stageId:String):Null<funkin.play.stage.Stage> {
 		var stage:funkin.play.stage.Stage = load('stage', stageId, funkin.play.stage.Stage);

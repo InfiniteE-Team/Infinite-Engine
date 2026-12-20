@@ -2,7 +2,7 @@ package funkinIE.game.objects.sprites.notes;
 
 import core.schema.data.extensions.SpriteData.ObjectData;
 import core.graphics.sprites.FunkinSprite;
-import funkinIE.game.controllers.NoteController;
+import funkinIE.game.controllers.notes.NoteController;
 import core.graphics.shaders.hardcode.RGBShader;
 import core.schema.data.game.objects.NoteSkinData;
 
@@ -34,9 +34,8 @@ class Note extends FunkinSprite {
 	private var noteSkinData:NoteSkinData = null;
 
 	public var wasMissed:Bool = false;
-	public var missAnimPlayed:Bool = false;
 
-	var _lastAnimForShader:String = '';
+	var lastAnimForShader:String = '';
 
 	public function new(strumTime:Float, keys:Int, x:Float, y:Float, noteSkinData:NoteSkinData, noteSkin:String, direction:Int = 0,
 			?noteType:String = 'normal') {
@@ -66,7 +65,6 @@ class Note extends FunkinSprite {
 		mustPress = false;
 		tooLate = false;
 		wasMissed = false;
-		missAnimPlayed = false;
 		rating = 'sick';
 		strum = null;
 		noteControl = null;
@@ -92,9 +90,9 @@ class Note extends FunkinSprite {
 	override function update(elapsed:Float) {
 		super.update(elapsed);
 
-		if (currentAnim != null && currentAnim != '' && currentAnim != _lastAnimForShader) {
+		if (currentAnim != null && currentAnim != '' && currentAnim != lastAnimForShader) {
 			RGBShader.applyByAnimation(this, noteSkinData, currentAnim);
-			_lastAnimForShader = currentAnim;
+			lastAnimForShader = currentAnim;
 		}
 
 		if (wasMissed) {
@@ -114,4 +112,13 @@ class Note extends FunkinSprite {
 				tooLate = true;
 		}
 	}
+
+	public function updatePosition(songTime:Float):Void {
+		x = strum.x;
+		var timeDiff = (strumTime - songTime) * scrollMult;
+		y = noteDownscroll ? strum.y - timeDiff : strum.y + timeDiff;
+	}
+
+	public function isOffscreen():Bool
+		return noteDownscroll ? y > FlxG.height : y + frameHeight * scale.y < 0;
 }

@@ -4,7 +4,7 @@ package funkinIE.game;
 import core.graphics.Camera;
 import funkinIE.game.controllers.CameraController;
 // notes
-import funkinIE.game.controllers.NoteController;
+import funkinIE.game.controllers.notes.NoteController;
 // visuals
 import core.graphics.sprites.FunkinSprite;
 import funkinIE.game.controllers.CharacterController;
