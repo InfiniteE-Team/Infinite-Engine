@@ -45,7 +45,7 @@ class WeekCharacter extends core.graphics.sprites.FunkinSprite {
 		if (character == '')
 			return;
 
-		wCharacterData = FormatJson.readJson(Paths.getPath('menus/storymenu/chars/$character', 'json'));
+		wCharacterData = FormatJson.readJson(Paths.json('menus/storymenu/chars/$character'));
 	}
 
 	public function acceptWeek() {

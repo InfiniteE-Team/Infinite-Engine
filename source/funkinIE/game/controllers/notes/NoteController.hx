@@ -748,7 +748,7 @@ class NoteController {
 			return null;
 		if (noteTypeCache.exists(noteType))
 			return noteTypeCache.get(noteType);
-		var path = Paths.getPath('game/notetypes/$noteType', 'json');
+		var path = Paths.json('game/notetypes/$noteType');
 		var data:core.schema.data.game.objects.NoteTypeData = path != null ? FormatJson.readJson(path) : null;
 		noteTypeCache.set(noteType, data);
 		return data;

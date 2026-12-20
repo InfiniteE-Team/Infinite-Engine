@@ -127,11 +127,11 @@ class FunkinPreloader extends MusicBeatState {
 		var audioBarY:Float = barY + BAR_HEIGHT + BAR_GAP;
 
 		statusText = new FlxText(barX, barY - 60, BAR_WIDTH, '');
-		statusText.setFormat(Paths.getPath('DS-Digital.ttf', 'font'), 30, core.system.EngineData.COLOR_PRELOADER_BAR, LEFT);
+		statusText.setFormat(Paths.font('DS-Digital.ttf'), 30, core.system.EngineData.COLOR_PRELOADER_BAR, LEFT);
 		add(statusText);
 
 		stepText = new FlxText(barX, barY - 30, BAR_WIDTH, '');
-		stepText.setFormat(Paths.getPath('DS-Digital.ttf', 'font'), 14, core.system.EngineData.COLOR_PRELOADER_BAR, LEFT);
+		stepText.setFormat(Paths.font('DS-Digital.ttf'), 14, core.system.EngineData.COLOR_PRELOADER_BAR, LEFT);
 		add(stepText);
 
 		barBgGraphics = new FlxSprite(barX, barY).makeGraphic(BAR_WIDTH, BAR_HEIGHT, 0xFF222222);
@@ -142,7 +142,7 @@ class FunkinPreloader extends MusicBeatState {
 		add(barGraphics);
 
 		labelGraphics = new FlxText(barX, barY + BAR_HEIGHT + 10, BAR_WIDTH, 'Graphics  0 / 0');
-		labelGraphics.setFormat(Paths.getPath('DS-Digital.ttf', 'font'), 12, 0xFF666666, LEFT);
+		labelGraphics.setFormat(Paths.font('DS-Digital.ttf'), 12, 0xFF666666, LEFT);
 		add(labelGraphics);
 
 		barBgAudio = new FlxSprite(barX, audioBarY).makeGraphic(BAR_WIDTH, BAR_HEIGHT, 0xFF222222);
@@ -153,7 +153,7 @@ class FunkinPreloader extends MusicBeatState {
 		add(barAudio);
 
 		labelAudio = new FlxText(barX, audioBarY + BAR_HEIGHT + 5, BAR_WIDTH, 'Audio  0 / 0');
-		labelAudio.setFormat(Paths.getPath('DS-Digital.ttf', 'font'), 12, 0xFF666666, LEFT);
+		labelAudio.setFormat(Paths.font('DS-Digital.ttf'), 12, 0xFF666666, LEFT);
 		add(labelAudio);
 
 		progressLines = new FlxSprite(0, FlxG.height * 0.67);

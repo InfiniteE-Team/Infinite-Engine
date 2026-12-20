@@ -48,7 +48,7 @@ class ModDropPlugin {
 		parentState.add(bg);
 
 		dropIndicator = new core.graphics.sprites.FunkinSprite(0, 0, true);
-		dropIndicator.loadGraphic(Paths.getPath('menus/mods/drop-hover', 'image'));
+		dropIndicator.loadGraphic(Paths.image('menus/mods/drop-hover'));
 		dropIndicator.visible = false;
 		dropIndicator.scale.set(0.95, 0.95);
 		dropIndicator.updateHitbox();
@@ -69,7 +69,7 @@ class ModDropPlugin {
 		parentState.add(progressBar);
 
 		progressLabel = new flixel.text.FlxText(0, BAR_Y + BAR_H + 8, FlxG.width, '');
-		progressLabel.setFormat(Paths.getPath('Funkin.otf', 'font'), 22, 0xFFFFFFFF, "center");
+		progressLabel.setFormat(Paths.font('Funkin.otf'), 22, 0xFFFFFFFF, "center");
 		progressLabel.antialiasing = SaveData.data.antialiasing;
 		progressLabel.scrollFactor.set(0, 0);
 		progressLabel.visible = false;
@@ -318,7 +318,7 @@ class ModDropPlugin {
 			setDone(true);
 		} catch (e:Dynamic) {
 			Console.log("Error extracting, the half-installed mod was removed: " + e, true);
-			MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
+			MasterAudio.playSFX(Paths.sound('menus/cancelMenu'));
 			cleanup(destination, created);
 			setDone(false);
 		}
@@ -371,12 +371,12 @@ class ModDropPlugin {
 
 	function rejectInstall(modName:String):Void {
 		trace('Mod "$modName" is already installed, nothing was copied. Delete it first (Delete key in the mods menu) if you want to install it again.');
-		MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
+		MasterAudio.playSFX(Paths.sound('menus/cancelMenu'));
 	}
 
 	function rejectUnsafe(entryName:String):Void {
 		trace('Zip rejected, nothing was extracted. It contains an unsafe path: "$entryName"');
-		MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
+		MasterAudio.playSFX(Paths.sound('menus/cancelMenu'));
 	}
 
 	static function isSafeZipPath(name:String):Bool {

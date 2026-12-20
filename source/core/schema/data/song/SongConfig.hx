@@ -45,7 +45,7 @@ class SongConfig {
 		}
 
 		if (songData == null) {
-			var raw:Dynamic = FormatJson.readJson(Paths.getPath(baseFile, 'json'));
+			var raw:Dynamic = FormatJson.readJson(Paths.json(baseFile));
 			var meta:Dynamic = null;
 
 			if (raw == null && VSliceUtil.active() != null) {

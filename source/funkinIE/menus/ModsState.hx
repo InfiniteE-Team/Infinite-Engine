@@ -82,7 +82,7 @@ class ModsState extends MusicBeatState {
 				var modName = ModsRegistry.mods[i];
 				var modsFolder = core.assets.Library.modsFolder;
 				var candidates = ['$modsFolder/$modName/iconMod.png', '$modsFolder/$modName/_polymod_icon.png'];
-				var fallback = Paths.getPath('menus/mods/fallback-icon', 'image');
+				var fallback = Paths.image('menus/mods/fallback-icon');
 
 				var graphic:Null<String> = null;
 				for (path in candidates) {
@@ -109,14 +109,14 @@ class ModsState extends MusicBeatState {
 				add(image);
 
 				var mod:FlxText = new FlxText(160, itemY + 10, FlxG.width, '');
-				mod.setFormat(Paths.getPath('Funkin.otf', 'font'), 32, 0xFFFFFFFF, "left");
+				mod.setFormat(Paths.font('Funkin.otf'), 32, 0xFFFFFFFF, "left");
 				fitText(mod, modName.toUpperCase(), TITLE_MAX_WIDTH);
 				mod.antialiasing = SaveData.data.antialiasing;
 				mod.cameras = [camMods];
 				add(mod);
 
 				var modDesc:FlxText = new FlxText(160, itemY + 40, FlxG.width, '');
-				modDesc.setFormat(Paths.getPath('Funkin.otf', 'font'), DESC_SIZE, 0xFFFFFFFF, "left");
+				modDesc.setFormat(Paths.font('Funkin.otf'), DESC_SIZE, 0xFFFFFFFF, "left");
 				fitText(modDesc, description, DESC_MAX_WIDTH);
 				modDesc.antialiasing = SaveData.data.antialiasing;
 				modDesc.cameras = [camMods];
@@ -140,7 +140,7 @@ class ModsState extends MusicBeatState {
 		if (!FlxG.mouse.visible)
 			FlxG.mouse.visible = true;
 
-		MasterAudio.playMusic(Paths.getPath('menus/mods/mod-menu-ambience/mod-menu-ambience', 'music'), 0.8, 67);
+		MasterAudio.playMusic(Paths.music('menus/mods/mod-menu-ambience/mod-menu-ambience'), 0.8, 67);
 
 		camMods = new Camera(BOX_X, BOX_Y, BOX_W, BOX_H);
 		camMods.bgColor = 0x00000000;
@@ -151,7 +151,7 @@ class ModsState extends MusicBeatState {
 		FlxG.cameras.add(camOther, false);
 
 		var bg:FunkinSprite = new FunkinSprite(0, 0, true);
-		bg.loadGraphic(Paths.getPath('menus/mods/bg', 'image'));
+		bg.loadGraphic(Paths.image('menus/mods/bg'));
 		bg.scale.set(0.665, 0.665);
 		bg.updateHitbox();
 		bg.antialiasing = SaveData.data.antialiasing;
@@ -159,14 +159,14 @@ class ModsState extends MusicBeatState {
 		add(bg);
 
 		var bgwires:FunkinSprite = new FunkinSprite(1030, 260, true);
-		bgwires.loadGraphic(Paths.getPath('menus/mods/bgwires', 'image'));
+		bgwires.loadGraphic(Paths.image('menus/mods/bgwires'));
 		bgwires.scale.set(0.72, 0.72);
 		bgwires.updateHitbox();
 		bgwires.antialiasing = SaveData.data.antialiasing;
 		add(bgwires);
 
 		carbattery = new FunkinSprite(970, 100, true);
-		carbattery.frames = Paths.getPath('menus/mods/carbattery', 'animated');
+		carbattery.frames = Paths.animated('menus/mods/carbattery');
 		carbattery.addAnim('idle', 'idle', 24, false, [0]);
 		carbattery.addAnim('press', 'idle', 24, true);
 		carbattery.antialiasing = SaveData.data.antialiasing;
@@ -176,7 +176,7 @@ class ModsState extends MusicBeatState {
 		add(carbattery);
 
 		var box:FunkinSprite = new FunkinSprite(140, 150, true);
-		box.loadGraphic(Paths.getPath('menus/mods/box', 'image'));
+		box.loadGraphic(Paths.image('menus/mods/box'));
 		box.antialiasing = SaveData.data.antialiasing;
 		box.scrollFactor.set(0, 0);
 		box.scale.set(0.9, 0.6);
@@ -219,7 +219,7 @@ class ModsState extends MusicBeatState {
 		gf.offsets.set('crispy', {x: 0, y: -200});
 
 		var foregrounds1:FunkinSprite = new FunkinSprite(687, 50, true);
-		foregrounds1.frames = Paths.getPath('menus/mods/foreground-wires', 'animated');
+		foregrounds1.frames = Paths.animated('menus/mods/foreground-wires');
 		foregrounds1.addAnim('idle', 'idle', 24, true);
 		foregrounds1.antialiasing = SaveData.data.antialiasing;
 		foregrounds1.playAnim('idle');
@@ -228,27 +228,27 @@ class ModsState extends MusicBeatState {
 		add(foregrounds1);
 
 		var dragPacksDesc:FlxText = new FlxText(140, 100, FlxG.width, 'DRAG PACKS ONTO THIS WINDOW TO ADD NEW STUFF');
-		dragPacksDesc.setFormat(Paths.getPath('Funkin.otf', 'font'), 32, 0xFFFFFFFF, "left");
+		dragPacksDesc.setFormat(Paths.font('Funkin.otf'), 32, 0xFFFFFFFF, "left");
 		dragPacksDesc.antialiasing = SaveData.data.antialiasing;
 		dragPacksDesc.scrollFactor.set(0, 0);
 		add(dragPacksDesc);
 
 		deleteHint = new FlxText(141, 585, FlxG.width, '');
-		deleteHint.setFormat(Paths.getPath('Funkin.otf', 'font'), 24, 0xFFFFFFFF, "left");
+		deleteHint.setFormat(Paths.font('Funkin.otf'), 24, 0xFFFFFFFF, "left");
 		deleteHint.antialiasing = SaveData.data.antialiasing;
 		deleteHint.scrollFactor.set(0, 0);
 		add(deleteHint);
 		updateDeleteHint();
 
 		var toptext:FunkinSprite = new FunkinSprite(325, 32, true);
-		toptext.loadGraphic(Paths.getPath('menus/mods/top-text', 'image'));
+		toptext.loadGraphic(Paths.image('menus/mods/top-text'));
 		toptext.antialiasing = SaveData.data.antialiasing;
 		toptext.scale.set(0.7, 0.7);
 		toptext.updateHitbox();
 		add(toptext);
 
 		dragPlugin = new ModDropPlugin(this, () -> {
-			MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
+			MasterAudio.playSFX(Paths.sound('menus/confirmMenu'));
 			rebuildModMenu();
 			ModDropPlugin.loadingFile = false;
 		}, camOther);
@@ -269,7 +269,7 @@ class ModsState extends MusicBeatState {
 
 	function showNoModsText():Void {
 		noModsText = new FlxText(0, FlxG.height * 0.45, FlxG.width, "NO MODS FOUND");
-		noModsText.setFormat(Paths.getPath('Funkin.otf', 'font'), 42, 0xFFFFFFFF, "center");
+		noModsText.setFormat(Paths.font('Funkin.otf'), 42, 0xFFFFFFFF, "center");
 		noModsText.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 3, 1);
 		noModsText.antialiasing = SaveData.data.antialiasing;
 		noModsText.scrollFactor.set(0, 0);
@@ -325,7 +325,7 @@ class ModsState extends MusicBeatState {
 			deleteFolder(modPath);
 		} catch (e:Dynamic) {
 			trace('Could not delete mod "$modName": $e');
-			MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
+			MasterAudio.playSFX(Paths.sound('menus/cancelMenu'));
 			pendingDelete = -1;
 			updateDeleteHint();
 			return;
@@ -338,7 +338,7 @@ class ModsState extends MusicBeatState {
 		if (curSelected > 0)
 			curSelected--;
 
-		MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
+		MasterAudio.playSFX(Paths.sound('menus/cancelMenu'));
 		rebuildModMenu();
 
 		if (wasActive) {
@@ -374,7 +374,7 @@ class ModsState extends MusicBeatState {
 
 	function createChars(x:Float, y:Float, char:String):FunkinSprite {
 		var spr = new FunkinSprite(x, y, true);
-		spr.frames = Paths.getPath('menus/mods/' + char, 'animated');
+		spr.frames = Paths.animated('menus/mods/' + char);
 		spr.antialiasing = SaveData.data.antialiasing;
 		spr.scale.set(0.72, 0.72);
 		spr.updateHitbox();
@@ -403,7 +403,7 @@ class ModsState extends MusicBeatState {
 					deleteSelectedMod();
 				} else {
 					pendingDelete = curSelected;
-					MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
+					MasterAudio.playSFX(Paths.sound('menus/cancelMenu'));
 					updateDeleteHint();
 				}
 			}
@@ -449,7 +449,7 @@ class ModsState extends MusicBeatState {
 			lastClickIndex = index;
 			sinceClick = 0;
 
-			MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'));
+			MasterAudio.playSFX(Paths.sound('menus/scrollMenu'));
 
 			if (index != curSelected)
 				changeSelection(index - curSelected);
@@ -495,7 +495,7 @@ class ModsState extends MusicBeatState {
 			electrocuted.playAnim('press');
 
 		FlxTimer.wait(2, () -> {
-			MasterAudio.playSFX(Paths.getPath('menus/mods/smoke-cloud', 'sound'));
+			MasterAudio.playSFX(Paths.sound('menus/mods/smoke-cloud'));
 			camOther.flash(0xFFFFFFFF, 2);
 			acceptOption = false;
 
@@ -556,7 +556,7 @@ class ModsState extends MusicBeatState {
 		SaveData.data.onMod = false;
 		SaveData.flush();
 
-		MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
+		MasterAudio.playSFX(Paths.sound('menus/cancelMenu'));
 		changeSelection(0);
 		changeMod = true;
 	}

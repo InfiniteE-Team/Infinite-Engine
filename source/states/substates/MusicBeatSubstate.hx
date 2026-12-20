@@ -33,7 +33,7 @@ class MusicBeatSubstate extends Substate {
 	function initScript() {
 		var className = Type.getClassName(Type.getClass(this)).split('.').pop();
 		script = new ScriptHandler(this);
-		script.load(Paths.getPath(className, 'substates'));
+		script.load(Paths.substateScript(className));
 		script.executeAll();
 	}
 	#end

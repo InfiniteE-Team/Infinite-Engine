@@ -46,7 +46,7 @@ class VoicesPack {
 					if (candidate == null || candidate == '')
 						continue;
 					var file = 'Voices-' + candidate;
-					if (Paths.getPath(file, 'songAudio') != null && !used.contains(file)) {
+					if (Paths.songAudio(file) != null && !used.contains(file)) {
 						used.push(file);
 						stems.push({id: char.id, file: file});
 						break;
@@ -58,7 +58,7 @@ class VoicesPack {
 			stems.push({id: 'default', file: 'Voices' + (SONG.vocPrefix ?? '')});
 
 		for (s in stems) {
-			var p = Paths.getPath(s.file, 'songAudio');
+			var p = Paths.songAudio(s.file);
 			if (p == null) {
 				Console.log('Voices: not exist ${s.file}', true);
 				continue;
@@ -117,7 +117,7 @@ class VoicesPack {
 
 	function resolveVoiceStem(stem:String):String {
 		var name = stem;
-		while (Paths.getPath(name, 'songAudio') == null && name.lastIndexOf('-') > 0)
+		while (Paths.songAudio(name) == null && name.lastIndexOf('-') > 0)
 			name = name.substr(0, name.lastIndexOf('-'));
 		return name;
 	}

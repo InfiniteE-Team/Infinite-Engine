@@ -15,7 +15,7 @@ class MainMenuState extends ScriptState {
 	override public function create() {
 		super.create();
 
-		MasterAudio.playMusic(Paths.getPath('menus/freakyMenu/freakyMenu', 'music'), 0.6, 102, true);
+		MasterAudio.playMusic(Paths.music('menus/freakyMenu/freakyMenu'), 0.6, 102, true);
 
 		#if DISCORD_ALLOWED
 		core.api.DiscordAPI.instance.setPresence({
@@ -26,7 +26,7 @@ class MainMenuState extends ScriptState {
 		#end
 
 		final bg:FlxSprite = new FlxSprite();
-		bg.loadGraphic(Paths.getPath('menus/menuBG', 'image'));
+		bg.loadGraphic(Paths.image('menus/menuBG'));
 		bg.antialiasing = SaveData.data.antialiasing;
 		bg.scale.set(1.125, 1.125);
 
@@ -39,7 +39,7 @@ class MainMenuState extends ScriptState {
 
 		for (i in 0...menuOptions.length) {
 			var option:FlxSprite = new FlxSprite(0, 100 + (i * 170));
-			option.frames = Paths.getPath('menus/mainmenu/' + menuOptions[i], 'animated');
+			option.frames = Paths.animated('menus/mainmenu/' + menuOptions[i]);
 			option.animation.addByPrefix('idle', menuOptions[i] + ' idle', 24, true);
 			option.animation.addByPrefix('selected', menuOptions[i] + ' selected', 24, true);
 			option.antialiasing = SaveData.data.antialiasing;
@@ -52,14 +52,14 @@ class MainMenuState extends ScriptState {
 		}
 
 		var game:FlxText = new FlxText(FlxG.width * 0.01, FlxG.height * 0.95, FlxG.width, 'Infinite Engine v' + EngineData.version);
-		game.setFormat(Paths.getPath('Funkin.otf', 'font'), 24, 0xFFFFFFFF, "left");
+		game.setFormat(Paths.font('Funkin.otf'), 24, 0xFFFFFFFF, "left");
 		game.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 2, 1);
 		game.antialiasing = SaveData.data.antialiasing;
 		game.scrollFactor.set(0, 0);
 		add(game);
 
 		var modsText:FlxText = new FlxText(FlxG.width * 0.01, FlxG.height * 0.91, FlxG.width, 'Press Tab - Mods Menu');
-		modsText.setFormat(Paths.getPath('Funkin.otf', 'font'), 24, 0xFFFFFFFF, "left");
+		modsText.setFormat(Paths.font('Funkin.otf'), 24, 0xFFFFFFFF, "left");
 		modsText.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 2, 1);
 		modsText.antialiasing = SaveData.data.antialiasing;
 		modsText.scrollFactor.set(0, 0);
@@ -109,7 +109,7 @@ class MainMenuState extends ScriptState {
 			MusicBeatState.switchState(() -> new modding.editors.DebugMenu());
 
 		if (accept) {
-			MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
+			MasterAudio.playSFX(Paths.sound('menus/confirmMenu'));
 			if (SaveData.data.flashingLights)
 				FlxG.camera.flash(0xFFFFFFFF, 0.4);
 			acceptOption = true;
@@ -143,7 +143,7 @@ class MainMenuState extends ScriptState {
 			curSelected = 0;
 
 		if (changeAmount != 0)
-			MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'));
+			MasterAudio.playSFX(Paths.sound('menus/scrollMenu'));
 
 		for (i in 0...options.length) {
 			var item:FlxSprite = options[i];

@@ -23,7 +23,7 @@ class AudioConfig {
 		if (audio == null)
 			return null;
 
-		var path = Paths.getPath(folder + audio.path, audio.channel == 'music' ? MUSIC : SOUND);
+		var path = audio.channel == 'music' ? Paths.music(folder + audio.path) : Paths.sound(folder + audio.path);
 		if (path == null) {
 			trace('AudioConfig: path not found for ${audio.path}');
 			return null;

@@ -2,10 +2,11 @@ package funkinIE.menus.objects;
 
 import openfl.filters.GlowFilter;
 import openfl.filters.BitmapFilterQuality;
+import core.graphics.sprites.FunkinSprite;
 
 class CardFreeplay extends flixel.group.FlxSpriteContainer {
-	public var card:core.graphics.sprites.FunkinSprite;
-	public var black:core.graphics.sprites.FunkinSprite;
+	public var card:FunkinSprite;
+	public var black:FunkinSprite;
 	public var songText:flixel.text.FlxText;
 
 	var songStartX:Float = 0;
@@ -24,8 +25,8 @@ class CardFreeplay extends flixel.group.FlxSpriteContainer {
 
 		this.ID = ID;
 
-		black = new core.graphics.sprites.FunkinSprite(60, 30, true);
-		black.frames = Paths.getPath('menus/freeplay/Screen', 'animated');
+		black = new FunkinSprite(60, 30, true);
+		black.frames = Paths.animated('menus/freeplay/Screen');
 		black.addAnim('idle', 'idle', 24, false);
 		black.addAnim('selected', 'selected', 12, true);
 		black.antialiasing = SaveData.data.antialiasing;
@@ -39,7 +40,7 @@ class CardFreeplay extends flixel.group.FlxSpriteContainer {
 
 	public function createCard(x:Float, y:Float, songName:String, ID:Int) {
 		songText = new flixel.text.FlxText(windowX, 65, 0, songName);
-		songText.setFormat(Paths.getPath('5by7.ttf', 'font'), 38, 0xFFFFFFFF);
+		songText.setFormat(Paths.font('5by7.ttf'), 38, 0xFFFFFFFF);
 		@:privateAccess songText.textField.filters = [
 			new GlowFilter(flixel.util.FlxColor.fromString('#001b3a'), 1.0, 10, 10, 100, BitmapFilterQuality.MEDIUM)
 		];
@@ -48,8 +49,8 @@ class CardFreeplay extends flixel.group.FlxSpriteContainer {
 		songText.ID = ID;
 		add(songText);
 
-		card = new core.graphics.sprites.FunkinSprite(0, 0, true);
-		card.frames = Paths.getPath('menus/freeplay/Song Select', 'animated');
+		card = new FunkinSprite(0, 0, true);
+		card.frames = Paths.animated('menus/freeplay/Song Select');
 		card.animation.addByPrefix('idle', 'idle', 24, false);
 		card.animation.addByPrefix('selected', 'selected', 24, true);
 		card.antialiasing = SaveData.data.antialiasing;

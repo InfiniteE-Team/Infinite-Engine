@@ -16,7 +16,7 @@ class CheckBox extends FlxText {
 		this.title = title;
 		this.cam = cam;
 		this.onToggle = onToggle;
-		setFormat(Paths.getPath('Funkin.otf', 'font'), 14, FlxColor.WHITE, 'left');
+		setFormat(Paths.font('Funkin.otf'), 14, FlxColor.WHITE, 'left');
 		setChecked(checked);
 	}
 

@@ -4,6 +4,7 @@ import flixel.math.FlxMath;
 import core.graphics.Camera;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
+import flixel.FlxSprite;
 import core.graphics.sprites.FunkinSprite;
 import funkinIE.game.objects.sprites.Character;
 import modding.editors.ui.SelectionObj;
@@ -69,8 +70,8 @@ class CharacterEditor extends MusicBeatState {
 	var advertency:FlxText;
 
 	var previewIcon:funkinIE.game.objects.sprites.Icon = null;
-	var previewBarBG:flixel.FlxSprite = null;
-	var previewBar:flixel.FlxSprite = null;
+	var previewBarBG:FlxSprite = null;
+	var previewBar:FlxSprite = null;
 	var previewBarContainer:flixel.group.FlxGroup = null;
 
 	var iconPathInput:flixel.text.FlxInputText;
@@ -103,7 +104,7 @@ class CharacterEditor extends MusicBeatState {
 		if (FlxG.mouse != null)
 			FlxG.mouse.visible = true;
 
-		MasterAudio.playMusic(Paths.getPath('menus/editors/artistic-expression/artistic-expression', 'music'), 0.6, 137);
+		MasterAudio.playMusic(Paths.music('menus/editors/artistic-expression/artistic-expression'), 0.6, 137);
 
 		createCameras();
 
@@ -111,7 +112,7 @@ class CharacterEditor extends MusicBeatState {
 			core.ui.FPSCounter.instance.visible = false;
 
 		final tile = FlxGridOverlay.createGrid(32, 32, FlxG.width * 5, FlxG.height * 5, true, 0xFF2C2C2C, 0xFF1F1F1F);
-		final grid = new flixel.FlxSprite(-(FlxG.width * 5) * 0.32, -(FlxG.height * 5) * 0.3);
+		final grid = new FlxSprite(-(FlxG.width * 5) * 0.32, -(FlxG.height * 5) * 0.3);
 		grid.loadGraphic(tile);
 		grid.scrollFactor.set(0, 0);
 		add(grid);
@@ -199,14 +200,14 @@ class CharacterEditor extends MusicBeatState {
 		add(tabAnimGroup);
 		add(tabLayersGroup);
 
-		scrollTrack = new flixel.FlxSprite(278, LIST_TOP).loadGraphic(Paths.getPath('menus/editors/ui/slidebar', 'image'));
+		scrollTrack = new FlxSprite(278, LIST_TOP).loadGraphic(Paths.image('menus/editors/ui/slidebar'));
 		scrollTrack.setGraphicSize(scrollTrack.width, LIST_BOTTOM - LIST_TOP);
 		scrollTrack.updateHitbox();
 		scrollTrack.alpha = 0.35;
 		scrollTrack.cameras = [camHud];
 		add(scrollTrack);
 
-		scrollThumb = new flixel.FlxSprite(278, LIST_TOP).loadGraphic(Paths.getPath('menus/editors/ui/slidebar', 'image'));
+		scrollThumb = new FlxSprite(278, LIST_TOP).loadGraphic(Paths.image('menus/editors/ui/slidebar'));
 		scrollThumb.color = 0xFFCC0040;
 		scrollThumb.cameras = [camHud];
 		add(scrollThumb);
@@ -224,7 +225,7 @@ class CharacterEditor extends MusicBeatState {
 
 		tabRight();
 
-		final path = Paths.getPath('game/characters');
+		final path = Paths.raw('game/characters');
 		var chars:Array<String> = [];
 
 		if (Paths.exists(path) && sys.FileSystem.isDirectory(path)) {
@@ -296,7 +297,7 @@ class CharacterEditor extends MusicBeatState {
 		add(dd2);
 
 		final watermark = new FlxText(0, FlxG.height * 0.94, 0, 'Character Editor (PROTOTYPE)');
-		watermark.setFormat(Paths.getPath('Funkin.otf', 'font'), 24, FlxColor.WHITE, 'right');
+		watermark.setFormat(Paths.font('Funkin.otf'), 24, FlxColor.WHITE, 'right');
 		watermark.setBorderStyle(FlxTextBorderStyle.OUTLINE, FlxColor.BLACK, 1);
 		watermark.scrollFactor.set(0, 0);
 		watermark.x = FlxG.width - watermark.width;
@@ -304,7 +305,7 @@ class CharacterEditor extends MusicBeatState {
 		add(watermark);
 
 		advertency = new FlxText(20, FlxG.height * 0.9, 0, 'Unsaved Changes (${DesktopAPI.commandKey}+S to save)');
-		advertency.setFormat(Paths.getPath('Funkin.otf', 'font'), 24, FlxColor.RED, 'left');
+		advertency.setFormat(Paths.font('Funkin.otf'), 24, FlxColor.RED, 'left');
 		advertency.setBorderStyle(FlxTextBorderStyle.OUTLINE, FlxColor.BLACK, 1);
 		advertency.scrollFactor.set(0, 0);
 		advertency.visible = false;
@@ -324,7 +325,7 @@ class CharacterEditor extends MusicBeatState {
 	}
 
 	function buildAnimTab() {
-		final pan:flixel.FlxSprite = new flixel.FlxSprite();
+		final pan:FlxSprite = new FlxSprite();
 		pan.loadGraphic(modding.editors.ui.Utils.roundGraphic(261.6, 49.8));
 		pan.scrollFactor.set(0, 0);
 		pan.antialiasing = SaveData.data.antialiasing;
@@ -333,7 +334,7 @@ class CharacterEditor extends MusicBeatState {
 		tab2.addItem(pan, 5, 50);
 
 		infoAnim = new FlxText(30, 95, FlxG.width, "Idle [0/0]\nOffset: [0, 0]");
-		infoAnim.setFormat(Paths.getPath('Funkin.otf', 'font'), 20, 0xFF181818, 'left');
+		infoAnim.setFormat(Paths.font('Funkin.otf'), 20, 0xFF181818, 'left');
 		infoAnim.scrollFactor.set(0, 0);
 		infoAnim.cameras = [camHud];
 		tabAnimGroup.add(infoAnim);
@@ -355,7 +356,7 @@ class CharacterEditor extends MusicBeatState {
 
 	function buildLayersTab() {
 		info = new FlxText(30, 95, FlxG.width, "char x: \nchar y: ");
-		info.setFormat(Paths.getPath('Funkin.otf', 'font'), 20, 0xFF181818, 'left');
+		info.setFormat(Paths.font('Funkin.otf'), 20, 0xFF181818, 'left');
 		info.scrollFactor.set(0, 0);
 		info.cameras = [camHud];
 		tabLayersGroup.add(info);
@@ -386,8 +387,8 @@ class CharacterEditor extends MusicBeatState {
 	static final ROW:Float = 40;
 
 	var listScroll:Float = 0;
-	var scrollTrack:flixel.FlxSprite;
-	var scrollThumb:flixel.FlxSprite;
+	var scrollTrack:FlxSprite;
+	var scrollThumb:FlxSprite;
 	var draggingThumb:Bool = false;
 	var animNameInput:flixel.text.FlxInputText;
 	var animPrefixInput:flixel.text.FlxInputText;
@@ -428,9 +429,9 @@ class CharacterEditor extends MusicBeatState {
 		buildAnimProps(px, py + 75);
 		buildIconProps(px, py + 320);
 
-		importErrorText = new flixel.text.FlxText(px + 10, py + 340, 270, '');
-		importErrorText.setFormat(Paths.getPath('Funkin.otf', 'font'), 20, flixel.util.FlxColor.RED, 'left');
-		importErrorText.setBorderStyle(flixel.text.FlxText.FlxTextBorderStyle.OUTLINE, flixel.util.FlxColor.BLACK, 1);
+		importErrorText = new FlxText(px + 10, py + 340, 270, '');
+		importErrorText.setFormat(Paths.font('Funkin.otf'), 20, flixel.util.FlxColor.RED, 'left');
+		importErrorText.setBorderStyle(FlxTextBorderStyle.OUTLINE, flixel.util.FlxColor.BLACK, 1);
 		importErrorText.scrollFactor.set(0, 0);
 		importErrorText.visible = false;
 		importErrorText.cameras = [camHud];
@@ -519,13 +520,13 @@ class CharacterEditor extends MusicBeatState {
 	function buildPreviewBar() {
 		previewBarContainer = new flixel.group.FlxGroup();
 
-		previewBarBG = new flixel.FlxSprite(0, 0);
-		previewBarBG.loadGraphic(Paths.getPath('game/ui/healthBar', 'image'));
+		previewBarBG = new FlxSprite(0, 0);
+		previewBarBG.loadGraphic(Paths.image('game/ui/healthBar'));
 		previewBarBG.scrollFactor.set(0, 0);
 		previewBarBG.cameras = [camHud];
 		previewBarContainer.add(previewBarBG);
 
-		previewBar = new flixel.FlxSprite(0, 0);
+		previewBar = new FlxSprite(0, 0);
 		previewBar.makeGraphic(1, 1, FlxColor.WHITE);
 		previewBar.scrollFactor.set(0, 0);
 		previewBar.cameras = [camHud];
@@ -601,7 +602,7 @@ class CharacterEditor extends MusicBeatState {
 
 	function label(group:flixel.group.FlxGroup, x:Float, y:Float, text:String):FlxText {
 		var t = new FlxText(x, y, 0, text);
-		t.setFormat(Paths.getPath('Funkin.otf', 'font'), 14, FlxColor.WHITE, 'left');
+		t.setFormat(Paths.font('Funkin.otf'), 14, FlxColor.WHITE, 'left');
 		t.cameras = [camHud];
 		if (group != null)
 			group.add(t);
@@ -639,12 +640,12 @@ class CharacterEditor extends MusicBeatState {
 		g.add(importButton);
 
 		filesText = new FlxText(col1, y + 50, 160, '');
-		filesText.setFormat(Paths.getPath('Funkin.otf', 'font'), 14, FlxColor.WHITE, 'left');
+		filesText.setFormat(Paths.font('Funkin.otf'), 14, FlxColor.WHITE, 'left');
 		filesText.cameras = [camHud];
 		g.add(filesText);
 
 		label(g, col2 + 60, y, 'Game Over:');
-		final inputBg = new flixel.FlxSprite(col2 + 60, y + 20).loadGraphic(Paths.getPath('menus/editors/ui/inputText', 'image'));
+		final inputBg = new FlxSprite(col2 + 60, y + 20).loadGraphic(Paths.font('menus/editors/ui/inputText'));
 		inputBg.scale.set(0.6, 0.6);
 		inputBg.updateHitbox();
 		inputBg.cameras = [camHud];
@@ -691,7 +692,7 @@ class CharacterEditor extends MusicBeatState {
 		sizeStepper.x += 18;
 
 		label(null, col1, rows + 160, 'Bar Color:');
-		final colorInputBg = new flixel.FlxSprite(col1, rows + 176).loadGraphic(Paths.getPath('menus/editors/ui/inputText', 'image'));
+		final colorInputBg = new FlxSprite(col1, rows + 176).loadGraphic(Paths.image('menus/editors/ui/inputText'));
 		colorInputBg.scale.set(0.6, 0.6);
 		colorInputBg.updateHitbox();
 		colorInputBg.cameras = [camHud];
@@ -730,7 +731,7 @@ class CharacterEditor extends MusicBeatState {
 	}
 
 	function input(group:flixel.group.FlxGroup, x:Float, y:Float):flixel.text.FlxInputText {
-		final bg = new flixel.FlxSprite(x, y).loadGraphic(Paths.getPath('menus/editors/ui/inputText', 'image'));
+		final bg = new FlxSprite(x, y).loadGraphic(Paths.image('menus/editors/ui/inputText'));
 		bg.scale.set(0.6, 0.6);
 		bg.updateHitbox();
 		bg.cameras = [camHud];
@@ -1267,7 +1268,7 @@ class CharacterEditor extends MusicBeatState {
 		return btn;
 	}
 
-	function placeRow(btn:flixel.FlxSprite, index:Int, height:Float = 32) {
+	function placeRow(btn:FlxSprite, index:Int, height:Float = 32) {
 		var y = LIST_TOP + index * ROW - listScroll;
 		if (Std.isOfType(btn, StatsButton))
 			cast(btn, StatsButton).setBaseY(y);
@@ -1673,7 +1674,7 @@ class CharacterEditor extends MusicBeatState {
 			}
 		}
 
-		var path = Paths.getPath('game/characters/$curCharacter/$curCharacter', 'json');
+		var path = Paths.json('game/characters/$curCharacter/$curCharacter');
 
 		var directory = haxe.io.Path.directory(path);
 		if (!Paths.exists(directory))

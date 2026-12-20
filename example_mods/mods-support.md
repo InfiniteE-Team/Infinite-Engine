@@ -320,4 +320,4 @@ Supported patch operations: `add`, `replace`, `remove` (standard JSON Patch / RF
 - Use `trace()` or `Console.log()` to print debug messages to the console.
 - Scripts that fail to parse or crash at runtime are skipped — the rest of the game keeps running.
 - You can read and write files from scripts using `FileSystem` and `File`, but keep paths relative to the game folder.
-- `Paths.getPath(name, type)` resolves asset paths through the mod system automatically.
+- `Paths.@type(name)` resolves asset paths through the mod system automatically.

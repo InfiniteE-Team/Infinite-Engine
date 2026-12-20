@@ -36,7 +36,7 @@ class StatsButton extends Button {
 		label.destroy();
 
 		bg = new FlxSprite();
-		bg.frames = Paths.getPath('menus/editors/ui/cells', 'animated');
+		bg.frames = Paths.animated('menus/editors/ui/cells');
 		bg.animation.addByPrefix('idle', 'Cel0', 24, false);
 		bg.animation.play('idle');
 		bg.scale.set(0.6, 0.6);
@@ -45,7 +45,7 @@ class StatsButton extends Button {
 
 		var labelOffsetX = 6;
 		label = new FlxText(labelOffsetX, 0, bg.width - labelOffsetX - 60, text);
-		label.setFormat(Paths.getPath('Funkin.otf', 'font'), 24, flixel.util.FlxColor.WHITE, 'left');
+		label.setFormat(Paths.font('Funkin.otf'), 24, flixel.util.FlxColor.WHITE, 'left');
 		label.y = (bg.height / 2) - (label.height / 2);
 		add(label);
 
@@ -53,7 +53,7 @@ class StatsButton extends Button {
 			onDragCallback = onDrag;
 
 			dragHandle = new FlxSprite();
-			dragHandle.loadGraphic(Paths.getPath('menus/editors/ui/barsContent', 'image'));
+			dragHandle.loadGraphic(Paths.image('menus/editors/ui/barsContent'));
 			dragHandle.scale.set(0.6, 0.6);
 			dragHandle.updateHitbox();
 			dragHandle.x = bg.width - dragHandle.width - 6;
@@ -65,7 +65,7 @@ class StatsButton extends Button {
 			onVisibleCallback = onVisible;
 
 			visibleHandle = new FlxSprite();
-			visibleHandle.loadGraphic(Paths.getPath('menus/editors/ui/show', 'image'));
+			visibleHandle.loadGraphic(Paths.image('menus/editors/ui/show'));
 			visibleHandle.scale.set(0.6, 0.6);
 			visibleHandle.updateHitbox();
 			visibleHandle.x = bg.width - visibleHandle.width - 6;
@@ -77,7 +77,7 @@ class StatsButton extends Button {
 			onDeleteCallback = onDelete;
 
 			deleteButton = new FlxText(0, 0, 0, 'X');
-			deleteButton.setFormat(Paths.getPath('Funkin.otf', 'font'), 28, 0xFFFFFFFF, 'center');
+			deleteButton.setFormat(Paths.font('Funkin.otf'), 28, 0xFFFFFFFF, 'center');
 			if (dragHandle != null)
 				deleteButton.x = dragHandle.x - deleteButton.width - 30;
 			else if (visibleHandle != null)

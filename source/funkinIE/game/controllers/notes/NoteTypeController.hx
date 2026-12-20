@@ -16,7 +16,7 @@ class NoteTypeController {
 			if (type == 'normal' || type == '' || handlers.exists(type))
 				continue;
 
-			var path = Paths.getPath('notetypes/$type', 'script');
+			var path = Paths.script('notetypes/$type');
 			if (path == null || !Paths.exists(path))
 				continue;
 

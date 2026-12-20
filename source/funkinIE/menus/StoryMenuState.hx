@@ -68,7 +68,7 @@ class StoryMenuState extends MusicBeatState {
 		});
 		#end
 
-		MasterAudio.playMusic(Paths.getPath('menus/freakyMenu/freakyMenu', 'music'), 0.6, 102);
+		MasterAudio.playMusic(Paths.music('menus/freakyMenu/freakyMenu'), 0.6, 102);
 
 		loadAllWeeks();
 
@@ -122,13 +122,13 @@ class StoryMenuState extends MusicBeatState {
 			return;
 		#end
 		scoreText = new FlxText(10, 17, FlxG.width * 0.5, "LEVEL SCORE: 0");
-		scoreText.setFormat(Paths.getPath('vcr.ttf', 'font'), 40, FlxColor.WHITE, "left");
+		scoreText.setFormat(Paths.font('vcr.ttf'), 40, FlxColor.WHITE, "left");
 		scoreText.antialiasing = SaveData.data.antialiasing;
 		scoreText.scrollFactor.set(0, 0);
 		add(scoreText);
 
 		descriptionText = new FlxText(0, 17, FlxG.width - 10, "");
-		descriptionText.setFormat(Paths.getPath('vcr.ttf', 'font'), 40, 0xFF878787, "right");
+		descriptionText.setFormat(Paths.font('vcr.ttf'), 40, 0xFF878787, "right");
 		descriptionText.antialiasing = SaveData.data.antialiasing;
 		descriptionText.scrollFactor.set(0, 0);
 		add(descriptionText);
@@ -161,7 +161,7 @@ class StoryMenuState extends MusicBeatState {
 			return;
 		#end
 		tracksTitleText = new FlxText(-470, FlxG.height * 0.725, FlxG.width, "TRACKS");
-		tracksTitleText.setFormat(Paths.getPath('vcr.ttf', 'font'), 30, 0xFFD93939, "center");
+		tracksTitleText.setFormat(Paths.font('vcr.ttf'), 30, 0xFFD93939, "center");
 		tracksTitleText.antialiasing = SaveData.data.antialiasing;
 		tracksTitleText.scrollFactor.set(0, 0);
 		add(tracksTitleText);
@@ -169,7 +169,7 @@ class StoryMenuState extends MusicBeatState {
 		tracksGroup = new FlxTypedGroup<FlxText>();
 		for (i in 0...10) {
 			var t = new FlxText(-470, 0, FlxG.width, "");
-			t.setFormat(Paths.getPath('vcr.ttf', 'font'), 22, 0xFFD93939, "center");
+			t.setFormat(Paths.font('vcr.ttf'), 22, 0xFFD93939, "center");
 			t.antialiasing = SaveData.data.antialiasing;
 			t.scrollFactor.set(0, 0);
 			t.visible = false;
@@ -185,7 +185,7 @@ class StoryMenuState extends MusicBeatState {
 		#end
 
 		arrowLeft = new FunkinSprite(0, 0, true);
-		arrowLeft.frames = Paths.getPath('menus/storymenu/ui/arrows', 'animated');
+		arrowLeft.frames = Paths.animated('menus/storymenu/ui/arrows');
 		arrowLeft.addAnim('idle', 'leftIdle', 24, true);
 		arrowLeft.addAnim('confirm', 'leftConfirm', 24, false);
 		arrowLeft.playAnim('idle');
@@ -198,7 +198,7 @@ class StoryMenuState extends MusicBeatState {
 		add(arrowLeft);
 
 		arrowRight = new FunkinSprite(0, 0, true);
-		arrowRight.frames = Paths.getPath('menus/storymenu/ui/arrows', 'animated');
+		arrowRight.frames = Paths.animated('menus/storymenu/ui/arrows');
 		arrowRight.addAnim('idle', 'rightIdle', 24, true);
 		arrowRight.addAnim('confirm', 'rightConfirm', 24, false);
 		arrowRight.playAnim('idle');
@@ -225,7 +225,7 @@ class StoryMenuState extends MusicBeatState {
 		#end
 
 		diffLeft = new FunkinSprite(0, 0, true);
-		diffLeft.frames = Paths.getPath('menus/storymenu/ui/arrows', 'animated');
+		diffLeft.frames = Paths.animated('menus/storymenu/ui/arrows');
 		diffLeft.addAnim('idle', 'leftIdle', 24, true);
 		diffLeft.addAnim('confirm', 'leftConfirm', 24, false);
 		diffLeft.playAnim('idle');
@@ -241,7 +241,7 @@ class StoryMenuState extends MusicBeatState {
 		add(diffSprite);
 
 		diffRight = new FunkinSprite(0, 0, true);
-		diffRight.frames = Paths.getPath('menus/storymenu/ui/arrows', 'animated');
+		diffRight.frames = Paths.animated('menus/storymenu/ui/arrows');
 		diffRight.addAnim('idle', 'rightIdle', 24, true);
 		diffRight.addAnim('confirm', 'rightConfirm', 24, false);
 		diffRight.playAnim('idle');
@@ -254,7 +254,7 @@ class StoryMenuState extends MusicBeatState {
 
 	function buildNoWeeksWarning() {
 		noWeeksText = new FlxText(0, FlxG.height / 2 - 35, FlxG.width, "¡Not exists weeks! — Create your data in 'menus/storymenu/weeks/'");
-		noWeeksText.setFormat(Paths.getPath('5by7_b.ttf', 'font'), 24, 0xFFFFB2B2, "center");
+		noWeeksText.setFormat(Paths.font('5by7_b.ttf'), 24, 0xFFFFB2B2, "center");
 		noWeeksText.setBorderStyle(FlxTextBorderStyle.OUTLINE, FlxColor.BLACK, 2, 1);
 		noWeeksText.antialiasing = SaveData.data.antialiasing;
 		noWeeksText.alpha = 0;
@@ -276,14 +276,14 @@ class StoryMenuState extends MusicBeatState {
 				weeks.push(week);
 		} else {
 		#end
-			var resolved = Paths.getPath('menus/storymenu/weeks');
+			var resolved = Paths.raw('menus/storymenu/weeks');
 			if (resolved == null || !Paths.exists(resolved))
 				return;
 
 			for (file in FileSystem.readDirectory(resolved)) {
 				if (!file.endsWith('.json'))
 					continue;
-				var data:core.schema.data.menus.storymenu.WeekData = FormatJson.readJson(Paths.getPath('menus/storymenu/weeks/$file'));
+				var data:core.schema.data.menus.storymenu.WeekData = FormatJson.readJson(Paths.raw('menus/storymenu/weeks/$file'));
 				if (data != null)
 					weeks.push(data);
 			}
@@ -343,14 +343,14 @@ class StoryMenuState extends MusicBeatState {
 		}
 
 		if (data.weekGraphic != null && data.weekGraphic != "") {
-			var bannerPath = Paths.getPath('menus/storymenu/weeks/' + data.weekGraphic, 'image') ?? Paths.getPath(data.weekGraphic, 'image');
+			var bannerPath = Paths.image('menus/storymenu/weeks/' + data.weekGraphic) ?? Paths.image(data.weekGraphic);
 			if (bannerPath != null && Paths.exists(bannerPath)) {
 				weekBanner.loadGraphic(bannerPath);
 			} else {
-				weekBanner.loadGraphic(Paths.getPath('menus/storymenu/weeks/week1', 'image'));
+				weekBanner.loadGraphic(Paths.image('menus/storymenu/weeks/week1'));
 			}
 		} else {
-			weekBanner.loadGraphic(Paths.getPath('menus/storymenu/weeks/week1', 'image'));
+			weekBanner.loadGraphic(Paths.image('menus/storymenu/weeks/week1'));
 		}
 		weekBanner.screenCenter(X);
 		weekBanner.y = FlxG.height / 2 + 150;
@@ -401,7 +401,7 @@ class StoryMenuState extends MusicBeatState {
 			curDiff = 0;
 
 		var diffName = DiffsUtils.difficulties[curDiff].toLowerCase();
-		var diffPath = Paths.getPath('menus/storymenu/difficulties/$diffName', 'image');
+		var diffPath = Paths.image('menus/storymenu/difficulties/$diffName');
 		if (diffPath != null && Paths.exists(diffPath))
 			diffSprite.loadGraphic(diffPath);
 		else
@@ -451,7 +451,7 @@ class StoryMenuState extends MusicBeatState {
 
 		if (Controls.BACK) {
 			acceptOption = true;
-			MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
+			MasterAudio.playSFX(Paths.sound('menus/cancelMenu'));
 			modding.scripting.types.ScriptClass.switchState('MainMenuState');
 		}
 
@@ -537,7 +537,7 @@ class StoryMenuState extends MusicBeatState {
 		if (midChar != null && midChar.existsAnim('confirm'))
 			midChar.acceptWeek();
 
-		MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
+		MasterAudio.playSFX(Paths.sound('menus/confirmMenu'));
 		if (SaveData.data.flashingLights)
 			FlxG.camera.flash(0xFFFFFFFF, 0.4);
 

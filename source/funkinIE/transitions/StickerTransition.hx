@@ -121,7 +121,7 @@ class StickerTransition extends flixel.FlxBasic {
 			xPos += s.frameWidth * 0.7;
 			if (xPos >= FlxG.width && yPos <= FlxG.height) {
 				xPos = -100;
-				yPos += FlxG.random.float(80, 150);
+				yPos += FlxG.random.float(70, 150);
 			}
 		}
 

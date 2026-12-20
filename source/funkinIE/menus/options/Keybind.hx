@@ -8,7 +8,7 @@ class Keybind extends core.graphics.sprites.FunkinSprite {
 		this.x = x;
 		this.y = y;
 		keyLabel = new flixel.text.FlxText(0, -20, 60, '', 38);
-		keyLabel.setFormat(Paths.getPath('Funkin.otf', 'font'), 38, 0xFF000000, 'center');
+		keyLabel.setFormat(Paths.font('Funkin.otf'), 38, 0xFF000000, 'center');
 		keyLabel.antialiasing = SaveData.data.antialiasing;
 		loadSprite(keybind);
 	}
@@ -22,7 +22,7 @@ class Keybind extends core.graphics.sprites.FunkinSprite {
 		if (animation.curAnim?.name == keybind)
 			return;
 		if (frames == null)
-			frames = Paths.getPath('menus/options/keybinds/KEYBINDS', 'animated');
+			frames = Paths.animated('menus/options/keybinds/KEYBINDS');
 		if (animation.getByName(keybind) == null)
 			addAnim(keybind, keybind + '0000', 24, false);
 		playAnim(keybind);

@@ -12,6 +12,8 @@ import funkinIE.game.objects.sprites.Icon;
 import flixel.addons.display.FlxBackdrop;
 import funkinIE.menus.objects.CardFreeplay;
 import core.schema.data.song.SongConfig;
+import core.schema.data.menus.FreeplayData;
+import core.schema.data.game.objects.CharacterData;
 
 class FreeplayState extends MusicBeatState {
 	public static var curSelected:Int = 0;
@@ -23,7 +25,7 @@ class FreeplayState extends MusicBeatState {
 
 	var songs:Array<CardFreeplay> = [];
 	var icons:Array<Icon> = [];
-	var freeplayData:core.schema.data.menus.FreeplayData;
+	var freeplayData:FreeplayData;
 
 	var album:FunkinSprite;
 
@@ -91,17 +93,16 @@ class FreeplayState extends MusicBeatState {
 		});
 		#end
 
-		MasterAudio.playMusic(Paths.getPath('menus/freakyMenu/freakyMenu', 'music'), 0.6, 102);
+		MasterAudio.playMusic(Paths.music('menus/freakyMenu/freakyMenu'), 0.6, 102);
 
-		freeplayData = #if V_SLICE_SUPPORT modding.vslice.VSlice.isActive() ? modding.vslice.VSliceSongs.freeplay() : #end
-		FormatJson.readJson(Paths.getPath('game/songs/listSong', 'json'));
+		freeplayData = FreeplayDataConfig.parseFreeplayData();
 
 		#if HSCRIPT_ALLOWED
 		if (script.callCancellable("onCreateCancel", []))
 			return;
 		#end
 
-		bg = new FlxBackdrop(Paths.getPath('menus/freeplay/bg', 'image'), flixel.util.FlxAxes.X);
+		bg = new FlxBackdrop(Paths.image('menus/freeplay/bg'), flixel.util.FlxAxes.X);
 		bg.antialiasing = SaveData.data.antialiasing;
 		bg.scale.set(0.25, 0.25);
 		bg.scrollFactor.set(0, 0);
@@ -115,7 +116,7 @@ class FreeplayState extends MusicBeatState {
 
 		FlxG.camera.follow(camFollow, flixel.FlxCamera.FlxCameraFollowStyle.LOCKON, 0.08);
 
-		buildings = new FlxBackdrop(Paths.getPath('menus/freeplay/buildings', 'image'), flixel.util.FlxAxes.X);
+		buildings = new FlxBackdrop(Paths.image('menus/freeplay/buildings'), flixel.util.FlxAxes.X);
 		buildings.antialiasing = SaveData.data.antialiasing;
 		buildings.scale.set(0.25, 0.25);
 		buildings.scrollFactor.set(0, 0);
@@ -136,10 +137,10 @@ class FreeplayState extends MusicBeatState {
 					add(card);
 				}
 
-				var iconName:String = songEntry.icon;
-				var charData = iconName != null ? charDataCache.get(iconName) : null;
-				if (charData == null && iconName != null) {
-					charData = modding.vslice.VSliceCharacters.readCharacter(Paths.getPath('game/characters/$iconName/$iconName', 'json'));
+				var iconName:Null<String> = songEntry.icon;
+				var charData = (iconName != null && iconName != '') ? charDataCache.get(iconName) : null;
+				if (charData == null && iconName != null && iconName != '') {
+					charData = CharacterDataConfig.parseCharacterData(iconName);
 					charDataCache.set(iconName, charData);
 				}
 
@@ -163,19 +164,19 @@ class FreeplayState extends MusicBeatState {
 			}
 			charDataCache.clear();
 
-			box = new FlxSprite(700, 0).loadGraphic(Paths.getPath('menus/freeplay/leftBarBFGF', 'image'));
+			box = new FlxSprite(700, 0).loadGraphic(Paths.image('menus/freeplay/leftBarBFGF'));
 			box.scrollFactor.set(0, 0);
 			add(box);
 
 			artistTxt = new FlxText(0, 0, 590, '??');
-			artistTxt.setFormat(Paths.getPath('Funkin.otf', 'font'), 42, 0xFFFFE7E7, "center");
+			artistTxt.setFormat(Paths.font('Funkin.otf'), 42, 0xFFFFE7E7, "center");
 			artistTxt.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 3, 1);
 			artistTxt.antialiasing = SaveData.data.antialiasing;
 			artistTxt.scrollFactor.set(0, 0);
 			add(artistTxt);
 
 			artistSprite = new FlxSprite(910, 459);
-			artistSprite.frames = Paths.getPath('menus/freeplay/Artist', 'animated');
+			artistSprite.frames = Paths.animated('menus/freeplay/Artist');
 			artistSprite.animation.addByPrefix('idle', 'idle', 24, true);
 			artistSprite.animation.play('idle');
 			artistSprite.scrollFactor.set(0, 0);
@@ -185,14 +186,14 @@ class FreeplayState extends MusicBeatState {
 			add(artistSprite);
 
 			scoreTxt = new FlxText(0, 10, 0, '0');
-			scoreTxt.setFormat(Paths.getPath('Funkin.otf', 'font'), 42, 0xFFFFE7E7, "center");
+			scoreTxt.setFormat(Paths.font('Funkin.otf'), 42, 0xFFFFE7E7, "center");
 			scoreTxt.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 3, 1);
 			scoreTxt.antialiasing = SaveData.data.antialiasing;
 			scoreTxt.scrollFactor.set(0, 0);
 			add(scoreTxt);
 
 			scoreSprite = new FlxSprite(910, 519);
-			scoreSprite.frames = Paths.getPath('menus/freeplay/Score Free Play', 'animated');
+			scoreSprite.frames = Paths.animated('menus/freeplay/Score Free Play');
 			scoreSprite.animation.addByPrefix('idle', 'idle', 24, true);
 			scoreSprite.animation.play('idle');
 			scoreSprite.scrollFactor.set(0, 0);
@@ -202,7 +203,7 @@ class FreeplayState extends MusicBeatState {
 			add(scoreSprite);
 
 			diffTxt = new FlxSprite(950, scoreTxt.y + scoreTxt.height);
-			diffTxt.frames = Paths.getPath('menus/freeplay/diffs/hard', 'animated');
+			diffTxt.frames = Paths.animated('menus/freeplay/diffs/hard');
 			diffTxt.animation.addByPrefix('idle', 'idle', 24, true);
 			diffTxt.animation.play('idle');
 			diffTxt.scale.set(0.25, 0.25);
@@ -212,7 +213,7 @@ class FreeplayState extends MusicBeatState {
 			add(diffTxt);
 
 			leftArrow = new FlxSprite();
-			leftArrow.frames = Paths.getPath('menus/freeplay/Arrow Left', 'animated');
+			leftArrow.frames = Paths.animated('menus/freeplay/Arrow Left');
 			leftArrow.animation.addByPrefix('idle', 'idle', 24, true);
 			leftArrow.animation.play('idle');
 			leftArrow.scale.set(0.5, 0.5);
@@ -222,7 +223,7 @@ class FreeplayState extends MusicBeatState {
 			add(leftArrow);
 
 			rightArrow = new FlxSprite();
-			rightArrow.frames = Paths.getPath('menus/freeplay/Arrow Right', 'animated');
+			rightArrow.frames = Paths.animated('menus/freeplay/Arrow Right');
 			rightArrow.animation.addByPrefix('idle', 'idle', 24, true);
 			rightArrow.animation.play('idle');
 			rightArrow.scale.set(0.5, 0.5);
@@ -243,7 +244,7 @@ class FreeplayState extends MusicBeatState {
 			diffTxt.y = 40;
 
 			album = new FunkinSprite(0, 140, true);
-			album.loadGraphic(Paths.getPath('menus/freeplay/albums/placeholder', 'image'));
+			album.loadGraphic(Paths.image('menus/freeplay/albums/placeholder'));
 			album.antialiasing = SaveData.data.antialiasing;
 			album.scrollFactor.set(0, 0);
 			album.scale.set(1.2, 1.2);
@@ -251,7 +252,7 @@ class FreeplayState extends MusicBeatState {
 			add(album);
 
 			disk = new FunkinSprite(0, 100, true);
-			disk.loadGraphic(Paths.getPath('menus/freeplay/OST SUPPORT', 'image'));
+			disk.loadGraphic(Paths.image('menus/freeplay/OST SUPPORT'));
 			disk.antialiasing = SaveData.data.antialiasing;
 			disk.scrollFactor.set(0, 0);
 			disk.scale.set(0.5, 0.5);
@@ -266,7 +267,7 @@ class FreeplayState extends MusicBeatState {
 				curSelected = 0;
 		} else {
 			var noExists = new FlxText(0, FlxG.height / 2 - 35, FlxG.width, "There are no songs! - Create your music list in 'game/songs/listSong.json'");
-			noExists.setFormat(Paths.getPath('5by7_b.ttf', 'font'), 24, 0xFFFFB2B2, "center");
+			noExists.setFormat(Paths.font('5by7_b.ttf'), 24, 0xFFFFB2B2, "center");
 			noExists.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 2, 1);
 			noExists.antialiasing = SaveData.data.antialiasing;
 			noExists.alpha = 0;
@@ -352,7 +353,7 @@ class FreeplayState extends MusicBeatState {
 			return;
 
 		acceptOption = true;
-		MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
+		MasterAudio.playSFX(Paths.sound('menus/confirmMenu'));
 		if (SaveData.data.flashingLights)
 			FlxG.camera.flash(0xFFFFFFFF, 0.4);
 
@@ -426,7 +427,7 @@ class FreeplayState extends MusicBeatState {
 		curDiff = flixel.math.FlxMath.minInt(curDiff, DiffsUtils.difficulties.length - 1);
 
 		if (diffTxt != null) {
-			diffTxt.frames = Paths.getPath('menus/freeplay/diffs/' + DiffsUtils.difficulties[curDiff], 'animated');
+			diffTxt.frames = Paths.animated('menus/freeplay/diffs/' + DiffsUtils.difficulties[curDiff]);
 			diffTxt.x = FlxG.width - diffTxt.width / 2 - 60;
 			diffTxt.animation.addByPrefix('idle', 'idle', 24, true);
 			diffTxt.animation.play('idle');
@@ -466,9 +467,8 @@ class FreeplayState extends MusicBeatState {
 			var bpm:Float = freeplayData.songData[curSelected].bpm;
 			var diffName:String = DiffsUtils.difficulties.length > 0 ? DiffsUtils.difficulties[curDiff] : '';
 			if (songSelected != null) {
-				var diffInstPath = Paths.getPath('game/songs/$songSelected/audio/Inst-$diffName',
-					'music') ?? Paths.getPath('songs/$songSelected/Inst-$diffName.ogg');
-				var genericInstPath = Paths.getPath('game/songs/$songSelected/audio/Inst.ogg') ?? Paths.getPath('songs/$songSelected/Inst.ogg');
+				var diffInstPath = Paths.music('game/songs/$songSelected/audio/Inst-$diffName') ?? Paths.raw('songs/$songSelected/Inst-$diffName.ogg');
+				var genericInstPath = Paths.raw('game/songs/$songSelected/audio/Inst.ogg') ?? Paths.raw('songs/$songSelected/Inst.ogg');
 
 				var instPath = (diffName != '' && Paths.exists(diffInstPath)) ? diffInstPath : genericInstPath;
 
@@ -491,7 +491,7 @@ class FreeplayState extends MusicBeatState {
 
 		curSelected += change;
 
-		MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'));
+		MasterAudio.playSFX(Paths.sound('menus/scrollMenu'));
 
 		if (curSelected < 0)
 			curSelected = freeplayData.songData.length - 1;
@@ -528,9 +528,9 @@ class FreeplayState extends MusicBeatState {
 
 		if (album != null) {
 			var albumName = freeplayData.songData[curSelected].album;
-			var albumPath = albumName == null ? null : Paths.getPath(albumName.indexOf('/') >= 0 ? albumName : 'menus/freeplay/albums/' + albumName, 'image');
+			var albumPath = albumName == null ? null : Paths.image(albumName.indexOf('/') >= 0 ? albumName : 'menus/freeplay/albums/' + albumName);
 			if (albumPath == null)
-				albumPath = Paths.getPath('menus/freeplay/albums/placeholder', 'image');
+				albumPath = Paths.image('menus/freeplay/albums/placeholder');
 			if (albumPath != currentAlbumPath) {
 				currentAlbumPath = albumPath;
 				album.loadGraphic(albumPath);

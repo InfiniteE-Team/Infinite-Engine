@@ -26,7 +26,7 @@ class Button extends flixel.group.FlxSpriteContainer {
 		add(bg);
 
 		label = new FlxText(0, 0, bg.width, text);
-		label.setFormat(Paths.getPath('Funkin.otf', 'font'), 18, FlxColor.WHITE, 'center');
+		label.setFormat(Paths.font('Funkin.otf'), 18, FlxColor.WHITE, 'center');
 		label.y = (bg.height / 2) - (label.height / 2);
 		add(label);
 

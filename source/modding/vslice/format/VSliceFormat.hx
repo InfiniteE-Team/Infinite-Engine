@@ -41,7 +41,7 @@ class VSliceFormat implements InterfaceFormat {
 
 	public function baseMetadata(song:String, diff:String):Dynamic {
 		var diffMeta:String = (diff != 'easy' && diff != 'normal' && diff != 'hard') ? '-$diff' : '';
-		var path = Paths.getPath('songs/$song/$song-metadata$diffMeta', 'json') ?? Paths.getPath('game/songs/$song/$song-metadata$diffMeta', 'json');
+		var path = Paths.json('songs/$song/$song-metadata$diffMeta') ?? Paths.json('game/songs/$song/$song-metadata$diffMeta');
 		if (path != null && Paths.exists(path)) {
 			var meta:Dynamic = FormatJson.readJson(path);
 			if (meta != null) {

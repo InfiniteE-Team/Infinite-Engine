@@ -55,7 +55,7 @@ class SectionTab extends flixel.group.FlxSpriteContainer {
 
 	function build(tabs:Array<TabEntry>) {
 		var dis = new FunkinSprite(0, 0, true);
-		dis.frames = Paths.getPath('menus/editors/ui/cells', 'animated');
+		dis.frames = Paths.animated('menus/editors/ui/cells');
 		dis.animation.addByNames('show', ['Cel DIS0000'], 1, false);
 		dis.animation.play('show');
 		dis.scale.x = (totalWidth / dis.frameWidth);
@@ -67,7 +67,7 @@ class SectionTab extends flixel.group.FlxSpriteContainer {
 		add(dis);
 
 		activeSprite = new FunkinSprite(0, 0, true);
-		activeSprite.frames = Paths.getPath('menus/editors/ui/cells', 'animated');
+		activeSprite.frames = Paths.animated('menus/editors/ui/cells');
 		activeSprite.animation.addByNames('show', ['Cel0000'], 1, false);
 		activeSprite.animation.play('show');
 		activeSprite.scale.x = (tabW / activeSprite.frameWidth) - 0.02;
@@ -82,7 +82,7 @@ class SectionTab extends flixel.group.FlxSpriteContainer {
 
 		for (i in 0...tabs.length) {
 			var lbl = new FlxText(getTabStartX(i), 0, tabW, tabs[i].label);
-			lbl.setFormat(Paths.getPath('Funkin.otf', 'font'), 14, FlxColor.WHITE, 'center');
+			lbl.setFormat(Paths.font('Funkin.otf'), 14, FlxColor.WHITE, 'center');
 			lbl.y = (tabH - lbl.height) * 0.5;
 			lbl.scrollFactor.set(0, 0);
 			lbl.cameras = [cam];

@@ -23,7 +23,7 @@ class Alphabet extends core.graphics.sprites.FunkinSprite {
 	}
 
 	function loadChar(char:String, style:AlphabetStyle):Void {
-		frames = Paths.getPath("general/alphabet", 'animated');
+		frames = Paths.animated("general/alphabet");
 
 		var xmlChar = charToXmlName(char, style);
 		var prefix = '$xmlChar $style instance ';

@@ -206,7 +206,7 @@ class VSliceNoteStyles {
 		var keys = ['countdownThree', 'countdownTwo', 'countdownOne', 'countdownGo'];
 		var modSounds = Lambda.foreach(keys, k -> {
 			var a:Dynamic = Reflect.field(assets, k);
-			return a?.data?.audioPath != null && Paths.getPath(stripLibrary(a.data.audioPath), 'sound') != null;
+			return a?.data?.audioPath != null && Paths.sound(stripLibrary(a.data.audioPath)) != null;
 		});
 		var steps:Array<Dynamic> = [];
 		for (i in 0...4) {

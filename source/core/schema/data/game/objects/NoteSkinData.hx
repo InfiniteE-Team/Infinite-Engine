@@ -78,7 +78,7 @@ class NoteSkinDataConfig {
 		if (entry?.path == null)
 			return null;
 		var folder:String = popups.folder ?? NoteSkins.imageFolder(skin, 'popups');
-		var path = Paths.getPath(folder + entry.path, 'image');
+		var path = Paths.image(folder + entry.path);
 
 		return path != null ? {path: path, scale: entry.scale ?? 1.0, pixel: entry.pixel == true} : null;
 	}

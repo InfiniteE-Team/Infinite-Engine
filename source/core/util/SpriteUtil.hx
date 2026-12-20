@@ -8,7 +8,7 @@ class SpriteUtil {
 		if (path == null || StringTools.trim(path) == "")
 			return null;
 
-		final imagePath:Null<String> = Paths.getPath(path, IMAGE);
+		final imagePath:Null<String> = Paths.image(path);
 
 		if (imagePath == null) {
 			final animJson = Library.findLib('$path/Animation.json') ?? Library.findLib('images/$path/Animation.json');

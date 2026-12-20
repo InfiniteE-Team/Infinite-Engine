@@ -125,12 +125,12 @@ class Cutscene {
 		if (local != null)
 			return local;
 
-		var global = core.assets.Paths.getPath('$songFolder/$slot', core.schema.enums.AssetType.VIDEOS);
+		var global = Paths.video('$songFolder/$slot');
 		if (global != null)
 			return global;
 
 		if (slot == 'intro') {
-			var bare = core.assets.Paths.getPath(songFolder, core.schema.enums.AssetType.VIDEOS);
+			var bare = Paths.video(songFolder);
 			if (bare != null)
 				return bare;
 		}

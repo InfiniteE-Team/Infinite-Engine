@@ -26,7 +26,7 @@ class NoteSkins {
 			return converted.get(key);
 		}
 		#end
-		return FormatJson.readJson(Paths.getPath('game/noteskins/$skin/$part/$part', 'json'));
+		return FormatJson.readJson(Paths.json('game/noteskins/$skin/$part/$part'));
 	}
 
 	public static function exists(skin:String):Bool

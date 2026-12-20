@@ -14,7 +14,7 @@ class CursorConfig extends FunkinSprite {
 	}
 
 	public function loadCursor() {
-		cursorProps = FormatJson.readJson(Paths.getPath('general/cursor/cursor', "json"));
+		cursorProps = FormatJson.readJson(Paths.json('general/cursor/cursor'));
 		loadProps(cursorProps, 'general/cursor');
 
 		var file = core.assets.Library.findLib('general/cursor/${cursorProps.path}.png');

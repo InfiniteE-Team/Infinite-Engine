@@ -22,7 +22,7 @@ class GlobalConfig {
 	public function new() {}
 
 	public function configGlobal() {
-		globalData = FormatJson.readJson(Paths.getPath('general/global', 'json'));
+		globalData = FormatJson.readJson(Paths.json('general/global'));
 		if (globalData == null)
 			return;
 

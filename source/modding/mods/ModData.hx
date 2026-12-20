@@ -62,11 +62,11 @@ class ModConfig {
 
 	private static function get_appIconPath():String {
 		if (modData != null && modData.appIcon != null && modData.appIcon != "") {
-			var modIcon = Paths.getPath(modData.appIcon + '.png');
+			var modIcon = Paths.raw(modData.appIcon + '.png');
 			if (Paths.exists(modIcon))
 				return modIcon;
 		}
-		return Paths.getPath(core.system.EngineData.DEFAULT_ICON + '.png');
+		return Paths.raw(core.system.EngineData.DEFAULT_ICON + '.png');
 	}
 
 	public static function loadForMod(modName:String):ModData {

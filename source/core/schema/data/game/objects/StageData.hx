@@ -49,7 +49,7 @@ class StageDataConfig {
 		final path = if (Paths.exists(Library.findLib('$newPath.json'))) newPath; else if (Paths.exists(Library.findLib('$basePath.json'))) basePath; else
 			oldPath;
 
-		var stageData:Null<StageData> = VSliceStages.readStage(Paths.getPath(path, JSON));
+		var stageData:Null<StageData> = VSliceStages.readStage(Paths.json(path));
 
 		if (stageData == null || stageData.elements == null) {
 			Console.log('Stage: WARNING: "$stageId" is not a stage format the engine reads, using stage', true);

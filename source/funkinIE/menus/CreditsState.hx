@@ -33,7 +33,7 @@ class CreditsState extends MusicBeatState {
 	override public function create() {
 		super.create();
 
-		MasterAudio.playMusic(Paths.getPath('menus/freeplay/freeplayRandom/freeplayRandom', 'music'), 0.6, 145);
+		MasterAudio.playMusic(Paths.music('menus/freeplay/freeplayRandom/freeplayRandom'), 0.6, 145);
 
 		bg = new flixel.FlxSprite().makeGraphic(FlxG.width, 10, FlxColor.BLACK);
 		bg.scrollFactor.set(1, 1);
@@ -49,7 +49,7 @@ class CreditsState extends MusicBeatState {
 	}
 
 	function buildCredits() {
-		var creditsData:CreditEntry = FormatJson.readJson(Paths.getPath('menus/credits/credits', 'json'));
+		var creditsData:CreditEntry = FormatJson.readJson(Paths.json('menus/credits/credits'));
 
 		var curY:Float = FlxG.height * 0.35 + GAP_AFTER_SECTION * 2;
 
@@ -78,8 +78,8 @@ class CreditsState extends MusicBeatState {
 
 	function makeText(x:Float, y:Float, text:String, size:Int, color:FlxColor, ?align:FlxTextAlign):FlxText {
 		var t = new FlxText(x, y, 0, text);
-		t.font = Paths.getPath('FunkinLingLong.otf', 'font');
-		t.setFormat(Paths.getPath('FunkinLingLong.otf', 'font'), size, color, align ?? FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK, true);
+		t.font = Paths.font('FunkinLingLong.otf');
+		t.setFormat(Paths.font('FunkinLingLong.otf'), size, color, align ?? FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK, true);
 		t.fieldWidth = FlxG.width * (1 - PADDING_X * 2);
 		t.antialiasing = SaveData.data.antialiasing;
 		t.scrollFactor.set(1, 1);

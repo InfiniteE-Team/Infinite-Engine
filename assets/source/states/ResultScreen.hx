@@ -45,14 +45,14 @@ class ResultScreen extends ScriptState {
 	override public function create() {
 		super.create();
 
-		MasterAudio.playMusic(Paths.getPath('menus/resultScreen/$ratingPath/results-intro', 'music'), 0.6, 126);
+		MasterAudio.playMusic(Paths.music('menus/resultScreen/$ratingPath/results-intro'), 0.6, 126);
 
 		var bg:FlxSprite = FlxGradient.createGradientFlxSprite(FlxG.width, FlxG.height, [0xFFFECC5C, 0xFFFDC05C], 90);
 		bg.scrollFactor.set();
 		add(bg);
 
 		var soundSystem:FunkinSprite = new FunkinSprite(-15, -200, true);
-		soundSystem.frames = Paths.getPath('menus/resultScreen/sound-system', 'animated');
+		soundSystem.frames = Paths.animated('menus/resultScreen/sound-system');
 		soundSystem.antialiasing = SaveData.data.antialiasing;
 		soundSystem.scrollFactor.set();
 		soundSystem.addAnim('sound system', 'sound system', 24, false);
@@ -68,7 +68,7 @@ class ResultScreen extends ScriptState {
 		add(blackTopBar);
 
 		results = new FunkinSprite(-95, 0, true);
-		results.frames = Paths.getPath('menus/resultScreen/results', 'animated');
+		results.frames = Paths.animated('menus/resultScreen/results');
 		results.antialiasing = SaveData.data.antialiasing;
 		results.scrollFactor.set();
 		results.addAnim('results', 'results', 24, false);
@@ -78,7 +78,7 @@ class ResultScreen extends ScriptState {
 		add(results);
 
 		rating = new FlxSprite(-450, 100);
-		rating.loadGraphic(Paths.getPath('menus/resultScreen/ratings/' + ratingPath, 'image'));
+		rating.loadGraphic(Paths.image('menus/resultScreen/ratings/' + ratingPath));
 		rating.antialiasing = SaveData.data.antialiasing;
 		rating.scale.set(0.27, 0.27);
 		rating.updateHitbox();
@@ -86,7 +86,7 @@ class ResultScreen extends ScriptState {
 		add(rating);
 
 		scorePopin = new FunkinSprite(-125, FlxG.height * 0.72, true);
-		scorePopin.frames = Paths.getPath('menus/resultScreen/score-popin', 'animated');
+		scorePopin.frames = Paths.animated('menus/resultScreen/score-popin');
 		scorePopin.antialiasing = SaveData.data.antialiasing;
 		scorePopin.scrollFactor.set();
 		scorePopin.addAnim('tally score', 'tally score', 24, false);
@@ -103,7 +103,7 @@ class ResultScreen extends ScriptState {
 		newHighScore = PlayStateConfig.score > highScore;
 
 		if (newHighScore) {
-			highscoreSprite.frames = Paths.getPath('menus/resultScreen/highscoreNew', 'animated');
+			highscoreSprite.frames = Paths.animated('menus/resultScreen/highscoreNew');
 			highscoreSprite.antialiasing = SaveData.data.antialiasing;
 			highscoreSprite.scrollFactor.set();
 			highscoreSprite.addAnim('highscoreAnim', 'highscoreAnim', 24, false);
@@ -142,11 +142,11 @@ class ResultScreen extends ScriptState {
 	var tickSound:flixel.system.FlxSound;
 
 	function buildScoreDisplay() {
-		tickSound = FlxG.sound.load(Paths.getPath('menus/scrollMenu', 'sound'));
+		tickSound = FlxG.sound.load(Paths.sound('menus/scrollMenu'));
 
 		for (i in 0...10) {
 			var digit = new FunkinSprite(100 + i * 60, FlxG.height * 0.83, true);
-			digit.frames = Paths.getPath('menus/resultScreen/score-digital-numbers', 'animated');
+			digit.frames = Paths.animated('menus/resultScreen/score-digital-numbers');
 			digit.antialiasing = SaveData.data.antialiasing;
 			digit.scrollFactor.set();
 			digit.scale.set(0.9, 0.9);
@@ -277,11 +277,11 @@ class ResultScreen extends ScriptState {
 		animateScore(PlayStateConfig.score);
 
 		new FlxTimer().start(3.687, function(_) {
-			MasterAudio.playMusic(Paths.getPath('menus/resultScreen/$ratingPath/results', 'music'), 0.6, 126);
+			MasterAudio.playMusic(Paths.music('menus/resultScreen/$ratingPath/results'), 0.6, 126);
 			new FlxTimer().start(0.3, function(_) {
 				FlxTween.tween(rating, {x: FlxG.width * 0.6}, 0.6, {ease: FlxEase.elasticInOut});
 				new FlxTimer().start(0.4, function(_) {
-					FlxG.sound.play(Paths.getPath('menus/confirmMenu', 'sound'));
+					FlxG.sound.play(Paths.sound('menus/confirmMenu'));
 					if (SaveData.data.flashingLights)
 						FlxG.camera.flash(0xFFFFFFFF, 0.4);
 				});

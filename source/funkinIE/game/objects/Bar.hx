@@ -43,7 +43,7 @@ class Bar extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funkin
 		for (i in 0...numberBars) {
 			var bar:FunkinSprite = new FunkinSprite(0, 0, true);
 			if (isSpriteSheet)
-				bar.loadGraphic(Paths.getPath(spriteSheetPath, 'image'));
+				bar.loadGraphic(Paths.image(spriteSheetPath));
 			else
 				bar.makeGraphic(592, 11, FlxColor.WHITE);
 			bar.ID = i;

@@ -110,12 +110,12 @@ class VSliceCharacters {
 			VSlicePaths.rel('icon', ['id' => id]),
 			VSlicePaths.rel('iconNew', ['id' => id]),
 			VSlicePaths.rel('iconBase', ['id' => id])
-		], p -> Paths.getPath(p, 'image') != null);
+		], p -> Paths.image(p) != null);
 		if (path == null)
 			return null;
 
-		var sparrow = Paths.getPath('images/$path', 'xml') != null;
-		var dims = sparrow ? null : pngSize(Paths.getPath(path, 'image'));
+		var sparrow = Paths.xml('images/$path') != null;
+		var dims = sparrow ? null : pngSize(Paths.image(path));
 		var size = dims != null ? dims[1] : 0;
 		if (!sparrow && size <= 0)
 			return null;

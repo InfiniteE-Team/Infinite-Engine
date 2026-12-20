@@ -16,16 +16,16 @@ class DebugMenu extends MusicBeatState {
 
 		inDebugMenu = true;
 
-		MasterAudio.playMusic(Paths.getPath('menus/editors/artistic-expression/artistic-expression', 'music'), 0.6, 137);
+		MasterAudio.playMusic(Paths.music('menus/editors/artistic-expression/artistic-expression'), 0.6, 137);
 
-		final bg:flixel.FlxSprite = new flixel.FlxSprite().loadGraphic(Paths.getPath('menus/menuBG2', 'image'));
+		final bg:flixel.FlxSprite = new flixel.FlxSprite().loadGraphic(Paths.image('menus/menuBG2'));
 		bg.antialiasing = SaveData.data.antialiasing;
 		bg.screenCenter();
 		add(bg);
 
 		for (i in 0...optionsText.length) {
 			var option = new FlxText(0, 120 + i * 70, FlxG.width, optionsText[i]);
-			option.setFormat(Paths.getPath('Funkin.otf', 'font'), 42, 0xFFFFFFFF, 'center');
+			option.setFormat(Paths.font('Funkin.otf'), 42, 0xFFFFFFFF, 'center');
 			option.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 2, 1);
 			add(option);
 			options.push(option);

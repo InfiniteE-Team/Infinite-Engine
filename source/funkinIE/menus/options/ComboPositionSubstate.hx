@@ -43,27 +43,27 @@ class ComboPositionSubstate extends states.substates.MusicBeatSubstate {
 		add(bg);
 
 		previewCombo = new FunkinSprite(0, 0, true);
-		previewCombo.loadGraphic(Paths.getPath('game/ui/popup/default/sick', 'image'));
+		previewCombo.loadGraphic(Paths.image('game/ui/popup/default/sick'));
 		previewCombo.setGraphicSize(Std.int(previewCombo.width * 0.7));
 		previewCombo.updateHitbox();
 		previewCombo.scrollFactor.set(0, 0);
 		add(previewCombo);
 
 		previewNum = new FunkinSprite(0, 0, true);
-		previewNum.loadGraphic(Paths.getPath('game/ui/popup/default/nums/digit-0', 'image'));
+		previewNum.loadGraphic(Paths.image('game/ui/popup/default/nums/digit-0'));
 		previewNum.setGraphicSize(Std.int(previewNum.width * 0.38));
 		previewNum.updateHitbox();
 		previewNum.scrollFactor.set(0, 0);
 		add(previewNum);
 
 		posText = new FlxText(10, FlxG.height - 40, 0, '');
-		posText.setFormat(Paths.getPath('Funkin.otf', 'font'), 20, 0xFFFFFFFF, 'left');
+		posText.setFormat(Paths.font('Funkin.otf'), 20, 0xFFFFFFFF, 'left');
 		posText.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 1.5, 1);
 		posText.scrollFactor.set(0, 0);
 		add(posText);
 
 		hintText = new FlxText(0, FlxG.height - 40, FlxG.width, 'Click and drag to move  -  ENTER to save  -  BACK to cancel');
-		hintText.setFormat(Paths.getPath('Funkin.otf', 'font'), 18, 0xFFFFFFFF, 'center');
+		hintText.setFormat(Paths.font('Funkin.otf'), 18, 0xFFFFFFFF, 'center');
 		hintText.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 1.5, 1);
 		hintText.scrollFactor.set(0, 0);
 		add(hintText);

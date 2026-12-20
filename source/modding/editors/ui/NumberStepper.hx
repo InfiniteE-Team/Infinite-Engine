@@ -40,7 +40,7 @@ class NumberStepper extends flixel.group.FlxSpriteContainer {
 		plus.x = box.x + box.width;
 
 		valueText = new FlxText(box.x, 0, box.width, '');
-		valueText.setFormat(Paths.getPath('Funkin.otf', 'font'), 16, FlxColor.BLACK, 'center');
+		valueText.setFormat(Paths.font('Funkin.otf'), 16, FlxColor.BLACK, 'center');
 		valueText.y = (box.height - valueText.height) / 2;
 
 		for (child in [minus, box, plus, valueText])
@@ -51,7 +51,7 @@ class NumberStepper extends flixel.group.FlxSpriteContainer {
 
 	function part(name:String):FlxSprite {
 		var spr = new FlxSprite();
-		spr.frames = Paths.getPath('menus/editors/ui/+-count', 'animated');
+		spr.frames = Paths.animated('menus/editors/ui/+-count');
 		spr.animation.addByPrefix('idle', name, 24, false);
 		spr.animation.play('idle');
 		spr.scale.set(SCALE, SCALE);

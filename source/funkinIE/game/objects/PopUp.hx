@@ -44,10 +44,11 @@ class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funk
 
 		var comboSprite = getFromPool(comboPool);
 
-		var defaultPath = Paths.getPath('game/ui/popup/${funkinIE.game.PlayStateConfig.comboSkin}/$comboName', 'image');
+		var defaultPath = Paths.image('game/ui/popup/${funkinIE.game.PlayStateConfig.comboSkin}/$comboName');
 		var skinData = getSkinData('rating', comboName);
 
-		setupSprite(comboSprite, skinData != null && skinData.path != null ? skinData.path : defaultPath, skinData != null && skinData.scale != null ? skinData.scale : 0.62,
+		final comboPath:String = (skinData != null && skinData.path != null) ? skinData.path : (defaultPath ?? "");
+		setupSprite(comboSprite, comboPath, skinData != null && skinData.scale != null ? skinData.scale : 0.62,
 			this.x + (skinData != null && skinData.offsetX != null ? skinData.offsetX : -160),
 			this.y + (skinData != null && skinData.offsetY != null ? skinData.offsetY : -90));
 
@@ -74,12 +75,13 @@ class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funk
 			var numScore = getFromPool(numberPool);
 			var digitStr = Std.string(i);
 
-			var defaultPath = Paths.getPath('game/ui/popup/${funkinIE.game.PlayStateConfig.comboSkin}/nums/digit-$i', 'image');
+			var defaultPath = Paths.image('game/ui/popup/${funkinIE.game.PlayStateConfig.comboSkin}/nums/digit-$i');
 			var skinDigit = getSkinData('number', digitStr);
 
 			var spacing = skinDigit != null && skinDigit.spacing != null ? skinDigit.spacing : 32;
+			final digitPath:String = (skinDigit != null && skinDigit.path != null) ? skinDigit.path : (defaultPath ?? "");
 
-			setupSprite(numScore, skinDigit != null && skinDigit.path != null ? skinDigit.path : defaultPath, skinDigit != null && skinDigit.scale != null ? skinDigit.scale : 0.38,
+			setupSprite(numScore, digitPath, skinDigit != null && skinDigit.scale != null ? skinDigit.scale : 0.38,
 				this.x
 				+ (spacing * daLoop)
 				+ (skinDigit != null && skinDigit.offsetX != null ? skinDigit.offsetX : -150)
@@ -102,10 +104,11 @@ class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<Funk
 		killPoolInstant(missPool);
 
 		var rating = getFromPool(missPool);
-		var defaultPath = Paths.getPath('game/ui/popup/${funkinIE.game.PlayStateConfig.comboSkin}/miss', 'image');
+		var defaultPath = Paths.image('game/ui/popup/${funkinIE.game.PlayStateConfig.comboSkin}/miss');
 		var skinData = getSkinData('miss', 'miss');
 
-		setupSprite(rating, skinData != null && skinData.path != null ? skinData.path : defaultPath, skinData != null && skinData.scale != null ? skinData.scale : 0.62,
+		final comboPath:String = (skinData != null && skinData.path != null) ? skinData.path : (defaultPath ?? "");
+		setupSprite(rating, comboPath, skinData != null && skinData.scale != null ? skinData.scale : 0.62,
 			this.x + (skinData != null && skinData.offsetX != null ? skinData.offsetX : -145),
 			this.y + (skinData != null && skinData.offsetY != null ? skinData.offsetY : -90));
 

@@ -25,7 +25,7 @@ class VSliceSongs {
 		if (art == null)
 			return null;
 		art = stripLibrary(art);
-		return Paths.getPath(art, 'image') != null ? art : null;
+		return Paths.image(art) != null ? art : null;
 	}
 
 	static function songEntry(id:String):Null<SongData> {
@@ -74,7 +74,7 @@ class VSliceSongs {
 		// the V-Slice menu band starts at y 56 and ours at 70 - JloorDev
 		var position = [num(prop.offsets, 0) + FlxG.width * 0.25 * index, num(prop.offsets, 1) + 14];
 		if (core.assets.Library.findLib('images/$path.png') == null) {
-			var engineProp:ObjectData = FormatJson.readJson(Paths.getPath('menus/storymenu/chars/${haxe.io.Path.withoutDirectory(path)}', 'json'));
+			var engineProp:ObjectData = FormatJson.readJson(Paths.json('menus/storymenu/chars/${haxe.io.Path.withoutDirectory(path)}'));
 			if (engineProp != null)
 				engineProp.position = position;
 			return engineProp;

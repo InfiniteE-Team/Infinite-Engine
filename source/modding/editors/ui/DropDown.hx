@@ -28,7 +28,7 @@ class DropDown extends flixel.group.FlxSpriteContainer {
 		this.onChangeCallback = onChange;
 
 		header2 = new FlxSprite();
-		header2.frames = Paths.getPath('menus/editors/ui/dropDown', 'animated');
+		header2.frames = Paths.animated('menus/editors/ui/dropDown');
 		header2.animation.addByPrefix('idle', 'contentNames', 24, true);
 		header2.animation.play('idle');
 		header2.scale.set(SCALE, SCALE);
@@ -36,7 +36,7 @@ class DropDown extends flixel.group.FlxSpriteContainer {
 		add(header2);
 
 		header = new FlxSprite(header2.width + 5);
-		header.frames = Paths.getPath('menus/editors/ui/dropDown', 'animated');
+		header.frames = Paths.animated('menus/editors/ui/dropDown');
 		header.animation.addByPrefix('idle', 'pageDown', 24, true);
 		header.animation.play('idle');
 		header.scale.set(SCALE, SCALE);
@@ -44,7 +44,7 @@ class DropDown extends flixel.group.FlxSpriteContainer {
 		add(header);
 
 		headerLabel = new FlxText(header2.x + 5, 0, 200, options.length > 0 ? optionInit : '');
-		headerLabel.setFormat(Paths.getPath('Funkin.otf', 'font'), 28, FlxColor.BLACK, 'left');
+		headerLabel.setFormat(Paths.font('Funkin.otf'), 28, FlxColor.BLACK, 'left');
 		headerLabel.y = (header.height / 2) - (headerLabel.height / 2);
 		add(headerLabel);
 
@@ -52,7 +52,7 @@ class DropDown extends flixel.group.FlxSpriteContainer {
 			var itemY = header.height + (i * ITEM_H);
 
 			var bg = new FlxSprite(0, itemY);
-			bg.frames = Paths.getPath('menus/editors/ui/dropDown', 'animated');
+			bg.frames = Paths.animated('menus/editors/ui/dropDown');
 			bg.animation.addByPrefix('idle', 'contentNames', 24, true);
 			bg.animation.play('idle');
 			bg.scale.set(SCALE, SCALE);
@@ -61,7 +61,7 @@ class DropDown extends flixel.group.FlxSpriteContainer {
 			add(bg);
 
 			var label = new FlxText(8, itemY + (ITEM_H - 27) / 2, bg.width - 10, options[i]);
-			label.setFormat(Paths.getPath('Funkin.otf', 'font'), 27, FlxColor.BLACK, 'left');
+			label.setFormat(Paths.font('Funkin.otf'), 27, FlxColor.BLACK, 'left');
 			label.visible = false;
 			add(label);
 

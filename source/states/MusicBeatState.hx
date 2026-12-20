@@ -52,7 +52,7 @@ class MusicBeatState extends State {
 	function initScript() {
 		var className = Type.getClassName(Type.getClass(this)).split('.').pop();
 		script = new ScriptHandler(this);
-		script.load(Paths.getPath(className, 'states'));
+		script.load(Paths.stateScript(className));
 		script.executeAll();
 	}
 	#end

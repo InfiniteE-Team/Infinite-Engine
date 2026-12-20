@@ -15,7 +15,7 @@ class ScriptedSpriteGroup extends core.graphics.sprites.FunkinSpriteRegistry {
 	public function initScript(path:String):Void {
 		scriptPath = path;
 		script = new ScriptHandler(this);
-		script.load(Paths.getPath(path, 'script'));
+		script.load(Paths.script(path));
 		script.executeAll();
 		script.call('postCreate', []);
 	}

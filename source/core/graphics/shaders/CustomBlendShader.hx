@@ -25,6 +25,6 @@ class CustomBlendShader extends FlxRuntimeShader {
 	}
 
 	public function new() {
-		super(openfl.utils.Assets.getText(Paths.getPath('customBlend', 'shaders')));
+		super(openfl.utils.Assets.getText(Paths.shader('customBlend.frag')));
 	}
 }

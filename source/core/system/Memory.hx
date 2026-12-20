@@ -98,7 +98,7 @@ class Memory {
 	public static function getGraphic(path:Null<String>, keepAlive:Bool = false):Null<FlxGraphic> {
 		if (path == null || path == '')
 			return null;
-		var abs:String = Paths.getPath(path, 'image') ?? path;
+		var abs:String = Paths.image(path) ?? path;
 
 		var owned = graphicCache.get(abs);
 		if (owned != null && owned.bitmap != null) {
@@ -230,7 +230,7 @@ class Memory {
 
 	public static function cacheAutoAsync(fileName:String, onComplete:Dynamic->Void, keepAlive:Bool = false):Void {
 		hookPump();
-		var imagePath = Paths.getPath(fileName, 'image');
+		var imagePath = Paths.image(fileName);
 		if (imagePath == null) {
 			var animFolder = Library.findLib('$fileName') ?? Library.findLib('images/$fileName');
 			if (animFolder != null && Paths.exists('$animFolder/Animation.json')) {

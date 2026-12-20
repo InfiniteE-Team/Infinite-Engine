@@ -8,7 +8,7 @@ class CustomShader {
 	static var appliedFilters:Map<Camera, Array<ShaderFilter>> = new Map();
 
 	public static function loadShader(name:String):FlxRuntimeShader {
-		var shaderPath = Paths.getPath('$name', 'shaders');
+		var shaderPath = Paths.shader('$name');
 		return new FlxRuntimeShader(sys.io.File.getContent(shaderPath));
 	}
 

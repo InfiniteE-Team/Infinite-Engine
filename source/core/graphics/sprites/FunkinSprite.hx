@@ -109,7 +109,7 @@ class FunkinSprite extends animate.FlxAnimate {
 			path = props.folder;
 		var assetPath = joinPath(path, props.path);
 
-		var loaded = Paths.getPath(assetPath, 'animated');
+		var loaded = Paths.animated(assetPath);
 
 		if (loaded == null) {
 			if (!missingAssets.contains(assetPath)) {

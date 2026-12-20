@@ -30,7 +30,7 @@ class InstAudio {
 	}
 
 	function createFromAssets(path:String, onFinish:() -> Void):Sound {
-		var sound = new Sound(MUSIC, Paths.getPath(path, 'songAudio'));
+		var sound = new Sound(MUSIC, Paths.songAudio(path));
 		setupCallbacks(sound, onFinish);
 		return sound;
 	}

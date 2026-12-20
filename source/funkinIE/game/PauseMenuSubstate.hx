@@ -55,14 +55,14 @@ class PauseMenuSubstate extends BlurSubstate {
 		if (PlayState.instance.isInCutscene)
 			options = optionsCutscene;
 
-		pauseMenuMusic = new Sound(MUSIC, Paths.getPath('menus/pause/pauseInfinite', "music"), false);
+		pauseMenuMusic = new Sound(MUSIC, Paths.music('menus/pause/pauseInfinite'), false);
 		pauseMenuMusic.baseVolume = 0.5;
 		pauseMenuMusic.onLoaded = () -> {
 			pauseMenuMusic.looped = true;
 			pauseMenuMusic.play();
 		};
 		pauseMenuMusic.looped = true;
-		pauseMenuMusic.loadFromPath(Paths.getPath('menus/pause/pauseInfinite', "music"));
+		pauseMenuMusic.loadFromPath(Paths.music('menus/pause/pauseInfinite'));
 		FlxG.sound.list.add(pauseMenuMusic);
 
 		bg = new FlxSprite().makeGraphic(1280, 720, FlxColor.BLACK);
@@ -74,7 +74,7 @@ class PauseMenuSubstate extends BlurSubstate {
 
 		for (i in 0...options.length) {
 			text = new FlxText(100, 100 + (i * 60), FlxG.width, options[i]);
-			text.setFormat(Paths.getPath('Funkin.otf', 'font'), 34, 0xFFFFFFFF, "left");
+			text.setFormat(Paths.font('Funkin.otf'), 34, 0xFFFFFFFF);
 			text.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 2, 1);
 			text.antialiasing = SaveData.data.antialiasing;
 			text.scrollFactor.set(0, 0);
@@ -90,7 +90,7 @@ class PauseMenuSubstate extends BlurSubstate {
 
 		for (i in 0...textInfo.length) {
 			var infoSong = new FlxText(0, 0 + (i * 38), FlxG.width - 20, textInfo[i]);
-			infoSong.setFormat(Paths.getPath('Funkin.otf', 'font'), 32, 0xFFFFFFFF, "right");
+			infoSong.setFormat(Paths.font('Funkin.otf'), 32, 0xFFFFFFFF, "right");
 			infoSong.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 2, 1);
 			infoSong.antialiasing = SaveData.data.antialiasing;
 			infoSong.scrollFactor.set(0, 0);
@@ -108,7 +108,7 @@ class PauseMenuSubstate extends BlurSubstate {
 		FlxTween.tween(blueBalled, {alpha: 1, y: blueBalled.y + 20}, 0.9, {ease: FlxEase.circOut});
 
 		var tipText = new FlxText(0, 0, FlxG.width, tips[Std.random(tips.length)]);
-		tipText.setFormat(Paths.getPath('Funkin.otf', 'font'), 24, 0xFFFFFFFF, "center");
+		tipText.setFormat(Paths.font('Funkin.otf'), 24, 0xFFFFFFFF, "center");
 		tipText.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 2, 1);
 		tipText.antialiasing = SaveData.data.antialiasing;
 		tipText.alpha = 0;
@@ -133,7 +133,7 @@ class PauseMenuSubstate extends BlurSubstate {
 
 		for (i in 0...options.length) {
 			var text = new FlxText(100, 100 + (i * 60), FlxG.width, options[i]);
-			text.setFormat(Paths.getPath('Funkin.otf', 'font'), 34, 0xFFFFFFFF, "left");
+			text.setFormat(Paths.font('Funkin.otf'), 34, 0xFFFFFFFF, "left");
 			text.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 2, 1);
 			text.antialiasing = SaveData.data.antialiasing;
 			text.scrollFactor.set(0, 0);
@@ -261,7 +261,7 @@ class PauseMenuSubstate extends BlurSubstate {
 		curSelect += change;
 
 		if (change != 0)
-			core.audio.SoundFX.randomPitch(Paths.getPath('menus/scrollMenu', 'sound'), 0.9, 1, 0.7);
+			core.audio.SoundFX.randomPitch(Paths.sound('menus/scrollMenu'), 0.9, 1, 0.7);
 
 		if (curSelect >= options.length)
 			curSelect = 0;

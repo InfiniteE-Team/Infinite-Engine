@@ -2,9 +2,9 @@ function postCreate() {
     if (SONG.stage != 'mainStageErect')
         return;
 
-	var adjustColorbf = CustomShader.loadShader('adjust-color');
-	var adjustColordad = CustomShader.loadShader('adjust-color');
-	var adjustColorgf = CustomShader.loadShader('adjust-color');
+	var adjustColorbf = CustomShader.loadShader('adjust-color.frag');
+	var adjustColordad = CustomShader.loadShader('adjust-color.frag');
+	var adjustColorgf = CustomShader.loadShader('adjust-color.frag');
 
 	adjustColorbf.setFloat('brightness', -23);
 	adjustColorbf.setFloat('hue', 12);

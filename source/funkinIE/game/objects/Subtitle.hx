@@ -20,7 +20,7 @@ class Subtitle extends flixel.group.FlxSpriteGroup {
 		add(bg);
 
 		subs = new FlxText(0, 200, 670, '');
-		subs.setFormat(Paths.getPath('Funkin.otf', 'font'), 30, FlxColor.WHITE, "center");
+		subs.setFormat(Paths.font('Funkin.otf'), 30, FlxColor.WHITE, "center");
 		subs.setBorderStyle(FlxTextBorderStyle.OUTLINE, FlxColor.BLACK, 2, 1);
 		subs.antialiasing = SaveData.data.antialiasing;
 		subs.scrollFactor.set(0, 0);

@@ -10,7 +10,7 @@ class ModOptionsLoader {
 	public static function load():Map<String, Array<OptionData>> {
 		var result:Map<String, Array<OptionData>> = [];
 
-		var path = Paths.getPath('menus/options/options', 'json');
+		var path = Paths.json('menus/options/options');
 		if (path == null || !Paths.exists(path))
 			return result;
 

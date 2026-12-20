@@ -318,7 +318,7 @@ class VSliceScripts {
 		var shim:BaseCharacter = load('character', host.curCharacter, funkin.play.character.MultiAnimateAtlasCharacter);
 		shim ??= new BaseCharacter(host.curCharacter);
 		shim.host = host;
-		shim._data = FormatJson.readJson(Paths.getPath('game/characters/${host.curCharacter}/${host.curCharacter}', 'json'));
+		shim._data = FormatJson.readJson(Paths.json('game/characters/${host.curCharacter}/${host.curCharacter}'));
 		ensurePlayState();
 		return shim;
 	}

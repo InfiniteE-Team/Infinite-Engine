@@ -12,20 +12,20 @@ class Paths {
 	}
 
 	public static function image(key:String, ?library:String):FlxGraphic {
-		var path:String = core.assets.Paths.getPath(key, 'image');
+		var path:String = core.assets.Paths.image(key);
 		if (path == null)
 			return null;
 		return Memory.getGraphic(path);
 	}
 
 	public static function sound(key:String, ?library:String):Dynamic
-		return fileSound(core.assets.Paths.getPath(key, 'sound'));
+		return fileSound(core.assets.Paths.sound(key));
 
 	public static function soundRandom(key:String, min:Int, max:Int, ?library:String):Dynamic
 		return sound(key + FlxG.random.int(min, max), library);
 
 	public static function music(key:String, ?library:String):Dynamic
-		return fileSound(core.assets.Paths.getPath(key, 'music'));
+		return fileSound(core.assets.Paths.music(key));
 
 	public static function font(key:String):String
 		return Library.findLib('fonts/$key') ?? key;
@@ -52,7 +52,7 @@ class Paths {
 	}
 
 	public static function frag(key:String):String
-		return core.assets.Paths.getPath(key, 'shaders') ?? '';
+		return core.assets.Paths.shader(key + '.frag') ?? '';
 
 	public static function findImages(lib:Null<String>, key:String, ext:String):Null<String> {
 		if (lib != null && lib != '') {

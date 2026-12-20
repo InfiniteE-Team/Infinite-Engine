@@ -21,7 +21,7 @@ class ScriptClass {
 	}
 
 	public static function load(className:String, ?args:Array<Dynamic>):MusicBeatState {
-		var path = Paths.getPath(className, 'states');
+		var path = Paths.stateScript(className);
 
 		if (path == null || !Paths.exists(path)) {
 			Console.log('ScriptClass: Not found source/states/$className.hx', true);
@@ -70,7 +70,7 @@ class ScriptClass {
 	}
 
 	public static function loadSub(className:String, ?args:Array<Dynamic>):states.substates.MusicBeatSubstate {
-		var path = Paths.getPath(className, 'substates');
+		var path = Paths.substateScript(className);
 
 		if (path == null || !Paths.exists(path)) {
 			Console.log('ScriptClass: Not found source/substates/$className.hx', true);

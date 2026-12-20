@@ -271,7 +271,7 @@ class EventManager {
 		for (event in events) {
 			if (loadedScripts.contains(event.name))
 				continue;
-			var path = Paths.getPath('events/' + event.name, 'script');
+			var path = Paths.script('events/' + event.name);
 			if (path == null || !Paths.exists(path)) {
 				loadedScripts.push(event.name);
 				continue;

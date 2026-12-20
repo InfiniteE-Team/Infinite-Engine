@@ -66,7 +66,7 @@ class KeybindsMenu extends flixel.group.FlxGroup {
 		add(keysLabel);
 
 		keyCountSprite = new FunkinSprite(BASE_X + 50, BASE_Y - 54, true);
-		keyCountSprite.frames = Paths.getPath('menus/options/keybinds/ui/UI_KEYS', 'animated');
+		keyCountSprite.frames = Paths.animated('menus/options/keybinds/ui/UI_KEYS');
 		keyCountSprite.addAnim('normal', 'Keysretraibles0000', 24, false);
 		keyCountSprite.addAnim('selected', 'Keysretraibles_ON0000', 24, false);
 		keyCountSprite.playAnim('normal');
@@ -108,7 +108,7 @@ class KeybindsMenu extends flixel.group.FlxGroup {
 		laneStrums = [];
 		keySprites = [];
 
-		var noteSkinData:NoteSkinData = FormatJson.readJson(Paths.getPath('game/noteskins/default/strumnotes/strumnotes', 'json'));
+		var noteSkinData:NoteSkinData = FormatJson.readJson(Paths.json('game/noteskins/default/strumnotes/strumnotes'));
 		if (noteSkinData == null)
 			return;
 
@@ -365,17 +365,6 @@ class KeybindsMenu extends flixel.group.FlxGroup {
 		sprite.keyLabel.visible = sprite.visible;
 	}
 
-	/*
-		override public function update(elapsed:Float) {
-			super.update(elapsed);
-
-			if (FlxG.mouse.justPressed) {
-				if (FlxG.mouse.overlaps(resetBtn, contentCam)) {
-					resetToDefault();
-					MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
-				}
-			}
-	}*/
 	function resetToDefault() {
 		SaveData.data.noteKeyPresets = null;
 		SaveData.data.uiKeys = [
@@ -437,7 +426,7 @@ class KeybindsMenu extends flixel.group.FlxGroup {
 				curCol = getColCount() - 1;
 			}
 
-			MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'));
+			MasterAudio.playSFX(Paths.sound('menus/scrollMenu'));
 			refreshVisuals();
 			updateScroll();
 		}
@@ -454,7 +443,7 @@ class KeybindsMenu extends flixel.group.FlxGroup {
 				curCol = getColCount() - 1;
 			}
 
-			MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'));
+			MasterAudio.playSFX(Paths.sound('menus/scrollMenu'));
 			refreshVisuals();
 			updateScroll();
 		}
@@ -468,7 +457,7 @@ class KeybindsMenu extends flixel.group.FlxGroup {
 			} else {
 				curCol = (curCol - 1 + getColCount()) % getColCount();
 			}
-			MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'));
+			MasterAudio.playSFX(Paths.sound('menus/scrollMenu'));
 			refreshVisuals();
 		}
 
@@ -481,14 +470,14 @@ class KeybindsMenu extends flixel.group.FlxGroup {
 			} else {
 				curCol = (curCol + 1) % getColCount();
 			}
-			MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'));
+			MasterAudio.playSFX(Paths.sound('menus/scrollMenu'));
 			refreshVisuals();
 		}
 
 		if (Controls.ACCEPT) {
 			if (curRow == -1) {} else {
 				isListening = true;
-				MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
+				MasterAudio.playSFX(Paths.sound('menus/confirmMenu'));
 				refreshVisuals();
 			}
 		}
@@ -637,7 +626,7 @@ class KeybindsMenu extends flixel.group.FlxGroup {
 
 	function makeText(x:Float, y:Float, text:String, size:Int):FlxText {
 		var t = new FlxText(x, y, 0, text);
-		t.setFormat(Paths.getPath('Funkin.otf', 'font'), size, 0xFFFFFFFF, 'left');
+		t.setFormat(Paths.font('Funkin.otf'), size, 0xFFFFFFFF, 'left');
 		t.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 2, 1);
 		t.antialiasing = SaveData.data.antialiasing;
 		t.cameras = [contentCam];

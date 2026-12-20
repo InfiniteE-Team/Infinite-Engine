@@ -103,7 +103,7 @@ class LoadingState extends MusicBeatState {
 		loadCharacterData();
 		getCharacter();
 
-		micStand.loadGraphic(Paths.getPath('menus/loading/mic-stand', 'image'));
+		micStand.loadGraphic(Paths.image('menus/loading/mic-stand'));
 		micStand.scale.set(0.24, 0.24);
 		micStand.updateHitbox();
 		micStand.x = FlxG.width - (micStand.width + 45);
@@ -157,7 +157,7 @@ class LoadingState extends MusicBeatState {
 		var characterData:LoadingCharacterData = FlxG.random.getObject(dataList, weights);
 		var idx:Int = dataList.indexOf(characterData);
 		var characterId:String = charNames[idx];
-		character.loadCharacter(characterData, Paths.getPath('menus/loading/characters/$characterId/$characterId', 'animated'));
+		character.loadCharacter(characterData, Paths.animated('menus/loading/characters/$characterId/$characterId'));
 		add(character);
 
 		#if HSCRIPT_ALLOWED
@@ -240,7 +240,7 @@ class LoadingState extends MusicBeatState {
 		}
 
 		if (countData == null)
-			countData = FormatJson.readJson(Paths.getPath('game/ui/countdown/$countdownName/$countdownName', 'json'));
+			countData = FormatJson.readJson(Paths.json('game/ui/countdown/$countdownName/$countdownName'));
 
 		if (countData == null || countData.countdown == null)
 			return;
@@ -254,20 +254,20 @@ class LoadingState extends MusicBeatState {
 	function collectSongAudio(song:SongConfig, songFolder:String) {
 		Paths.currentSong = songFolder;
 
-		enqueueAudio(Paths.getPath('Inst' + (song.instPrefix ?? ''), SONG_AUDIO));
+		enqueueAudio(Paths.songAudio('Inst' + (song.instPrefix ?? '')));
 		if (song.needVoices) {
 			if (song.vocs == null || song.vocs.length == 0) {
-				enqueueAudio(Paths.getPath('Voices' + (song.vocPrefix ?? ''), SONG_AUDIO));
+				enqueueAudio(Paths.songAudio('Voices' + (song.vocPrefix ?? '')));
 			} else {
 				for (i in 0...song.chars.length) {
 					var stem = i < song.vocs.length ? song.vocs[i] : null;
 					if (stem == null || stem == '')
 						continue;
 					var name = stem;
-					var resolved = Paths.getPath(name, SONG_AUDIO);
+					var resolved = Paths.songAudio(name);
 					while (resolved == null && name.lastIndexOf('-') > 0) {
 						name = name.substr(0, name.lastIndexOf('-'));
-						resolved = Paths.getPath(name, SONG_AUDIO);
+						resolved = Paths.songAudio(name);
 					}
 					enqueueAudio(resolved);
 				}

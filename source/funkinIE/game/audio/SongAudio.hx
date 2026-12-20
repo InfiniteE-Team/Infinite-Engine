@@ -80,7 +80,7 @@ class SongAudio extends FlxTypedGroup<FlxSound> {
 
 		for (i in 1...3) {
 			var miss = new FlxSound();
-			miss.load(Paths.getPath('game/general/sounds/misses/missnote' + i, "sound"), false);
+			miss.load(Paths.sound('game/general/sounds/misses/missnote' + i), false);
 			miss.looped = false;
 			FlxG.sound.list.add(miss);
 			soundMisses.push(miss);

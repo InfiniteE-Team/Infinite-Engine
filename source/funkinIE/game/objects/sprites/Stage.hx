@@ -50,8 +50,8 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 	#if HSCRIPT_ALLOWED
 	function initStageScript():Void {
 		stageScript = new ScriptHandler(this);
-		var scriptPath = Paths.getPath(haxe.io.Path.withoutExtension(modding.vslice.VSlicePaths.rel('stageScriptNew', ['id' => stage])),
-			'script') ?? Paths.getPath(haxe.io.Path.withoutExtension(modding.vslice.VSlicePaths.rel('stageScriptBase', ['id' => stage])), 'script');
+		var scriptPath = Paths.script(haxe.io.Path.withoutExtension(modding.vslice.VSlicePaths.rel('stageScriptNew',
+			['id' => stage]))) ?? Paths.script(haxe.io.Path.withoutExtension(modding.vslice.VSlicePaths.rel('stageScriptBase', ['id' => stage])));
 		if (scriptPath != null)
 			stageScript.load(scriptPath);
 		stageScript.executeAll();

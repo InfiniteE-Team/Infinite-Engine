@@ -28,7 +28,7 @@ class SoundTray extends FlxSoundTray {
 		instance = this;
 		removeChildren();
 
-		var bg:Bitmap = new Bitmap(Assets.getBitmapData(Paths.getPath("general/soundtray/volumebox", 'image')));
+		var bg:Bitmap = new Bitmap(Assets.getBitmapData(Paths.image("general/soundtray/volumebox")));
 		bg.scaleX = graphicScale;
 		bg.scaleY = graphicScale;
 		bg.smoothing = true;
@@ -38,7 +38,7 @@ class SoundTray extends FlxSoundTray {
 		visible = false;
 
 		// makes an alpha'd version of all the bars (bar_10.png)
-		var backingBar:Bitmap = new Bitmap(Assets.getBitmapData(Paths.getPath("general/soundtray/bars_10", 'image')));
+		var backingBar:Bitmap = new Bitmap(Assets.getBitmapData(Paths.image("general/soundtray/bars_10")));
 		backingBar.x = 9;
 		backingBar.y = 5;
 		backingBar.scaleX = graphicScale;
@@ -54,7 +54,7 @@ class SoundTray extends FlxSoundTray {
 		// 1...11 due to how block named the assets,
 		// we are trying to get assets bars_1-10
 		for (i in 1...11) {
-			var bar:Bitmap = new Bitmap(Assets.getBitmapData(Paths.getPath("general/soundtray/bars_" + i, 'image')));
+			var bar:Bitmap = new Bitmap(Assets.getBitmapData(Paths.image("general/soundtray/bars_" + i)));
 			bar.x = 9;
 			bar.y = 5;
 			bar.scaleX = graphicScale;
@@ -66,9 +66,9 @@ class SoundTray extends FlxSoundTray {
 
 		screenCenter();
 
-		volumeUpSound = Paths.getPath("general/soundtray/Volup", 'sound');
-		volumeDownSound = Paths.getPath("general/soundtray/Voldown", 'sound');
-		volumeMaxSound = Paths.getPath("general/soundtray/VolMAX", 'sound');
+		volumeUpSound = Paths.sound("general/soundtray/Volup");
+		volumeDownSound = Paths.sound("general/soundtray/Voldown");
+		volumeMaxSound = Paths.sound("general/soundtray/VolMAX");
 
 		trayHeight = height;
 		y = -trayHeight - 10;
@@ -196,13 +196,13 @@ class SoundTray extends FlxSoundTray {
 		#end
 		removeChildren();
 
-		var bg:Bitmap = new Bitmap(openfl.display.BitmapData.fromFile(Paths.getPath("general/soundtray/volumebox", 'image')));
+		var bg:Bitmap = new Bitmap(openfl.display.BitmapData.fromFile(Paths.image("general/soundtray/volumebox")));
 		bg.scaleX = graphicScale;
 		bg.scaleY = graphicScale;
 		bg.smoothing = true;
 		addChild(bg);
 
-		var backingBar:Bitmap = new Bitmap(openfl.display.BitmapData.fromFile(Paths.getPath("general/soundtray/bars_10", 'image')));
+		var backingBar:Bitmap = new Bitmap(openfl.display.BitmapData.fromFile(Paths.image("general/soundtray/bars_10")));
 		backingBar.x = 9;
 		backingBar.y = 5;
 		backingBar.scaleX = graphicScale;
@@ -213,7 +213,7 @@ class SoundTray extends FlxSoundTray {
 
 		_bars = [];
 		for (i in 1...11) {
-			var bar:Bitmap = new Bitmap(openfl.display.BitmapData.fromFile(Paths.getPath("general/soundtray/bars_" + i, 'image')));
+			var bar:Bitmap = new Bitmap(openfl.display.BitmapData.fromFile(Paths.image("general/soundtray/bars_" + i)));
 			bar.x = 9;
 			bar.y = 5;
 			bar.scaleX = graphicScale;
@@ -227,9 +227,9 @@ class SoundTray extends FlxSoundTray {
 		trayHeight = height;
 		y = -trayHeight - 10;
 
-		volumeUpSound = Paths.getPath("general/soundtray/Volup", 'sound');
-		volumeDownSound = Paths.getPath("general/soundtray/Voldown", 'sound');
-		volumeMaxSound = Paths.getPath("general/soundtray/VolMAX", 'sound');
+		volumeUpSound = Paths.sound("general/soundtray/Volup");
+		volumeDownSound = Paths.sound("general/soundtray/Voldown");
+		volumeMaxSound = Paths.sound("general/soundtray/VolMAX");
 
 		#if HSCRIPT_ALLOWED
 		GlobalConfig.scriptsGlobals.call('postSoundTrayCreate', [bg, backingBar, _bars, graphicScale]);

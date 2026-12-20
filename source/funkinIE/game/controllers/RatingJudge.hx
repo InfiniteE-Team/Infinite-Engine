@@ -24,7 +24,7 @@ class RatingJudge {
 	}
 
 	public function load(comboSkin:String):Void {
-		data = FormatJson.readJson(Paths.getPath('game/ui/popup/$comboSkin/$comboSkin', 'json'));
+		data = FormatJson.readJson(Paths.json('game/ui/popup/$comboSkin/$comboSkin'));
 		if (data?.ratings == null) {
 			Console.log('WARNING: $comboSkin.json not found or invalid', true);
 			return;

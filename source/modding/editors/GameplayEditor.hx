@@ -11,15 +11,16 @@ import modding.editors.gameplay.ChartDefaults;
 import modding.editors.gameplay.EditorWidgets;
 import modding.editors.gameplay.PreviewEvents;
 import funkinIE.game.controllers.events.EventManager;
+import flixel.FlxSprite;
 
 typedef NoteEntry = {
 	var data:core.schema.data.song.SongData.NoteData;
-	var head:flixel.FlxSprite;
-	var tail:flixel.FlxSprite;
+	var head:FlxSprite;
+	var tail:FlxSprite;
 
-	var mark:flixel.FlxSprite;
+	var mark:FlxSprite;
 
-	var typeMark:flixel.FlxSprite;
+	var typeMark:FlxSprite;
 
 	// same as being in `selected`, but O(1) to check on big charts -JloorDev
 	var ?isSelected:Bool;
@@ -27,7 +28,7 @@ typedef NoteEntry = {
 
 typedef EventEntry = {
 	var data:core.schema.data.song.SongData.EventsData;
-	var box:flixel.FlxSprite;
+	var box:FlxSprite;
 	var label:flixel.text.FlxText;
 }
 
@@ -105,7 +106,7 @@ class GameplayEditor extends MusicBeatState {
 
 	var gridChunks:flixel.group.FlxGroup;
 	var noteGroup:flixel.group.FlxGroup;
-	var playhead:flixel.FlxSprite;
+	var playhead:FlxSprite;
 
 	var charColumnOffset:Map<String, Int> = new Map();
 	var columnLabels:Array<{
@@ -134,7 +135,7 @@ class GameplayEditor extends MusicBeatState {
 	var columnOwners:Array<{char:String, lane:Int}> = [];
 	var noteEntries:Array<NoteEntry> = [];
 	var totalSteps:Int = 0;
-	var hoverBox:flixel.FlxSprite;
+	var hoverBox:FlxSprite;
 	var mousePoint:flixel.math.FlxPoint = flixel.math.FlxPoint.get();
 
 	var selected:Array<NoteEntry> = [];
@@ -147,7 +148,7 @@ class GameplayEditor extends MusicBeatState {
 	var boxStartX:Float = 0;
 	var boxStartY:Float = 0;
 	var boxBase:Array<NoteEntry> = [];
-	var boxSprite:flixel.FlxSprite;
+	var boxSprite:FlxSprite;
 
 	var dragEntry:NoteEntry = null;
 	var dragStartRow:Float = 0;
@@ -162,7 +163,7 @@ class GameplayEditor extends MusicBeatState {
 	var leaveArmed:Bool = false;
 	var statusText:flixel.text.FlxText;
 	var helpText:flixel.text.FlxText;
-	var helpBar:flixel.FlxSprite;
+	var helpBar:FlxSprite;
 	var nowLabel:flixel.text.FlxText;
 
 	var songDir:String = '';
@@ -226,8 +227,8 @@ class GameplayEditor extends MusicBeatState {
 
 	var railX:Float = 0;
 	var railW:Int = 0;
-	var toolCard:flixel.FlxSprite;
-	var helpTopLine:flixel.FlxSprite;
+	var toolCard:FlxSprite;
+	var helpTopLine:FlxSprite;
 
 	static var viewState:Array<Bool> = [true, true, true, true];
 
@@ -289,7 +290,7 @@ class GameplayEditor extends MusicBeatState {
 		var askNow:Bool = askForNewChart;
 		askForNewChart = false;
 
-		final bg = new flixel.FlxSprite().loadGraphic(Paths.getPath('menus/menuBG2', 'image'));
+		final bg = new FlxSprite().loadGraphic(Paths.image('menus/menuBG2'));
 		bg.antialiasing = SaveData.data.antialiasing;
 		bg.scrollFactor.set(0, 0);
 		bg.screenCenter();
@@ -460,7 +461,7 @@ class GameplayEditor extends MusicBeatState {
 		safe('gameplay preview', buildGameplayView);
 		prepareSinging();
 
-		playhead = new flixel.FlxSprite(GRID_X, FlxG.height * 0.5).makeGraphic(GRID_SIZE * (COLUMNS + 1), 4, FlxColor.YELLOW);
+		playhead = new FlxSprite(GRID_X, FlxG.height * 0.5).makeGraphic(GRID_SIZE * (COLUMNS + 1), 4, FlxColor.YELLOW);
 		playhead.scrollFactor.set(0, 0);
 		add(playhead);
 
@@ -470,11 +471,11 @@ class GameplayEditor extends MusicBeatState {
 		nowLabel.cameras = [camHud];
 		add(nowLabel);
 
-		hoverBox = new flixel.FlxSprite().makeGraphic(GRID_SIZE, GRID_SIZE, 0x55FFFFFF);
+		hoverBox = new FlxSprite().makeGraphic(GRID_SIZE, GRID_SIZE, 0x55FFFFFF);
 		hoverBox.visible = false;
 		add(hoverBox);
 
-		boxSprite = new flixel.FlxSprite().makeGraphic(1, 1, 0x55FFFF66);
+		boxSprite = new FlxSprite().makeGraphic(1, 1, 0x55FFFF66);
 		boxSprite.visible = false;
 		add(boxSprite);
 
@@ -486,12 +487,12 @@ class GameplayEditor extends MusicBeatState {
 
 		safe('role headers', buildHeaders);
 
-		helpBar = new flixel.FlxSprite(0, FlxG.height - 76).makeGraphic(FlxG.width, 76, 0xF00E0E14);
+		helpBar = new FlxSprite(0, FlxG.height - 76).makeGraphic(FlxG.width, 76, 0xF00E0E14);
 		helpBar.scrollFactor.set(0, 0);
 		helpBar.cameras = [camHud];
 		add(helpBar);
 
-		helpTopLine = new flixel.FlxSprite(0, FlxG.height - 76).makeGraphic(FlxG.width, 1, EditorWidgets.CARD_BORDER);
+		helpTopLine = new FlxSprite(0, FlxG.height - 76).makeGraphic(FlxG.width, 1, EditorWidgets.CARD_BORDER);
 		helpTopLine.scrollFactor.set(0, 0);
 		helpTopLine.cameras = [camHud];
 		add(helpTopLine);
@@ -737,7 +738,7 @@ class GameplayEditor extends MusicBeatState {
 		totalSteps = chunks * CHUNK_ROWS;
 
 		for (i in 0...chunks) {
-			var chunk = new flixel.FlxSprite(GRID_X, i * chunkHeight);
+			var chunk = new FlxSprite(GRID_X, i * chunkHeight);
 			chunk.loadGraphic(bmp);
 			chunk.active = false;
 			gridChunks.add(chunk);
@@ -789,7 +790,7 @@ class GameplayEditor extends MusicBeatState {
 		}
 	}
 
-	function makeArrow(n:core.schema.data.song.SongData.NoteData, cellX:Float, cellY:Float):flixel.FlxSprite {
+	function makeArrow(n:core.schema.data.song.SongData.NoteData, cellX:Float, cellY:Float):FlxSprite {
 		var templates = arrowTemplates.get(charSkins.get(n.char));
 		if (templates == null || templates.length == 0)
 			return null;
@@ -799,7 +800,7 @@ class GameplayEditor extends MusicBeatState {
 		if (tpl == null || tpl.frames == null)
 			return null;
 
-		var arrow = new flixel.FlxSprite();
+		var arrow = new FlxSprite();
 		// grid arrows never animate, so just reuse the template frame -JloorDev
 		arrow.frames = tpl.frames;
 		arrow.frame = tpl.frame;
@@ -883,7 +884,7 @@ class GameplayEditor extends MusicBeatState {
 		var y:Float = cellY(n);
 		var bitmap = noteBitmaps[((n.lane % NOTE_COLORS.length) + NOTE_COLORS.length) % NOTE_COLORS.length];
 
-		var tail = new flixel.FlxSprite(x + GRID_SIZE * 0.35, y + GRID_SIZE * 0.5);
+		var tail = new FlxSprite(x + GRID_SIZE * 0.35, y + GRID_SIZE * 0.5);
 		tail.loadGraphic(bitmap, false, 0, 0, true);
 		tail.alpha = 0.7;
 		tail.active = false;
@@ -891,7 +892,7 @@ class GameplayEditor extends MusicBeatState {
 
 		var head = makeArrow(n, x, y);
 		if (head == null) {
-			head = new flixel.FlxSprite(x + 2, y + 2);
+			head = new FlxSprite(x + 2, y + 2);
 			head.loadGraphic(bitmap);
 		}
 		head.active = false;
@@ -1051,7 +1052,7 @@ class GameplayEditor extends MusicBeatState {
 		var y:Float = cellY(entry.data);
 
 		if (entry.mark == null) {
-			entry.mark = new flixel.FlxSprite().makeGraphic(GRID_SIZE, GRID_SIZE, 0x66FFFF00);
+			entry.mark = new FlxSprite().makeGraphic(GRID_SIZE, GRID_SIZE, 0x66FFFF00);
 			entry.mark.active = false;
 			noteGroup.add(entry.mark);
 		}
@@ -1105,7 +1106,7 @@ class GameplayEditor extends MusicBeatState {
 
 		prepareSinging();
 		markDirty();
-		MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'), 0.5);
+		MasterAudio.playSFX(Paths.sound('menus/cancelMenu'), 0.5);
 	}
 
 	function updateBoxSelection(x0:Float, y0:Float, x1:Float, y1:Float):Void {
@@ -1357,7 +1358,7 @@ class GameplayEditor extends MusicBeatState {
 					pushUndo();
 					removeEvent(found);
 					markDirty();
-					MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'), 0.5);
+					MasterAudio.playSFX(Paths.sound('menus/cancelMenu'), 0.5);
 				}
 				return;
 			}
@@ -1368,7 +1369,7 @@ class GameplayEditor extends MusicBeatState {
 					pushUndo();
 					found = createEvent(row);
 					markDirty();
-					MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'), 0.6);
+					MasterAudio.playSFX(Paths.sound('menus/scrollMenu'), 0.6);
 				}
 				openEventPanel(found);
 			}
@@ -1390,7 +1391,7 @@ class GameplayEditor extends MusicBeatState {
 					pushUndo();
 					removeEntry(found);
 					markDirty();
-					MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'), 0.5);
+					MasterAudio.playSFX(Paths.sound('menus/cancelMenu'), 0.5);
 				}
 			}
 			return;
@@ -1444,7 +1445,7 @@ class GameplayEditor extends MusicBeatState {
 		dragStartRow = row;
 		prepareSinging();
 		markDirty();
-		MasterAudio.playSFX(Paths.getPath('menus/scrollMenu', 'sound'), 0.6);
+		MasterAudio.playSFX(Paths.sound('menus/scrollMenu'), 0.6);
 	}
 
 	function showHover(column:Int, row:Float):Void {
@@ -1674,7 +1675,7 @@ class GameplayEditor extends MusicBeatState {
 		}
 
 		if (hit && hitsounds)
-			MasterAudio.playSFX(Paths.getPath('game/general/sounds/hitsounds/hit-1', 'sound'), 0.6);
+			MasterAudio.playSFX(Paths.sound('game/general/sounds/hitsounds/hit-1'), 0.6);
 
 		for (n in sustainNotes) {
 			if (pos < n.time || pos > n.time + n.length)
@@ -1701,7 +1702,7 @@ class GameplayEditor extends MusicBeatState {
 			stage.onBeatHit(beat);
 
 		if (metronome)
-			MasterAudio.playSFX(Paths.getPath('menus/editors/ge/metronome' + FlxG.random.int(1, 2), 'sound'), 0.5);
+			MasterAudio.playSFX(Paths.sound('menus/editors/ge/metronome' + FlxG.random.int(1, 2)), 0.5);
 	}
 
 	function assignCamera(obj:flixel.FlxBasic, cam:core.graphics.Camera):Void {
@@ -1726,14 +1727,14 @@ class GameplayEditor extends MusicBeatState {
 			var width:Int = label.lanes * GRID_SIZE;
 			var x:Float = GRID_X + label.column * GRID_SIZE;
 
-			var strip = new flixel.FlxSprite(x, MenuBar.HEIGHT).makeGraphic(width, HEADER_H, HEADER_COLOR);
+			var strip = new FlxSprite(x, MenuBar.HEIGHT).makeGraphic(width, HEADER_H, HEADER_COLOR);
 			strip.scrollFactor.set(0, 0);
 			strip.cameras = [camHud];
 			headerGroup.add(strip);
 
 			var lines:Array<Float> = i == columnLabels.length - 1 ? [x - 1, x + width - 1] : [x - 1];
 			for (lineX in lines) {
-				var line = new flixel.FlxSprite(lineX, MenuBar.HEIGHT).makeGraphic(2, HEADER_H, HEADER_LINE_COLOR);
+				var line = new FlxSprite(lineX, MenuBar.HEIGHT).makeGraphic(2, HEADER_H, HEADER_LINE_COLOR);
 				line.scrollFactor.set(0, 0);
 				line.cameras = [camHud];
 				headerGroup.add(line);
@@ -1785,12 +1786,12 @@ class GameplayEditor extends MusicBeatState {
 		}
 
 		var eventX:Float = GRID_X + COLUMNS * GRID_SIZE;
-		var eventStrip = new flixel.FlxSprite(eventX, MenuBar.HEIGHT).makeGraphic(GRID_SIZE, HEADER_H, HEADER_COLOR);
+		var eventStrip = new FlxSprite(eventX, MenuBar.HEIGHT).makeGraphic(GRID_SIZE, HEADER_H, HEADER_COLOR);
 		eventStrip.scrollFactor.set(0, 0);
 		eventStrip.cameras = [camHud];
 		headerGroup.add(eventStrip);
 
-		var eventLine = new flixel.FlxSprite(eventX + GRID_SIZE - 1, MenuBar.HEIGHT).makeGraphic(2, HEADER_H, HEADER_LINE_COLOR);
+		var eventLine = new FlxSprite(eventX + GRID_SIZE - 1, MenuBar.HEIGHT).makeGraphic(2, HEADER_H, HEADER_LINE_COLOR);
 		eventLine.scrollFactor.set(0, 0);
 		eventLine.cameras = [camHud];
 		headerGroup.add(eventLine);
@@ -2508,7 +2509,7 @@ class GameplayEditor extends MusicBeatState {
 		var typed:Bool = entry.data.type != null && entry.data.type != 'normal';
 
 		if (typed && entry.typeMark == null) {
-			entry.typeMark = new flixel.FlxSprite().makeGraphic(10, 10, 0xFFFF66FF);
+			entry.typeMark = new FlxSprite().makeGraphic(10, 10, 0xFFFF66FF);
 			entry.typeMark.active = false;
 			noteGroup.add(entry.typeMark);
 		} else if (!typed && entry.typeMark != null) {
@@ -2596,7 +2597,7 @@ class GameplayEditor extends MusicBeatState {
 	}
 
 	function addEventSprite(data:core.schema.data.song.SongData.EventsData):EventEntry {
-		var box = new flixel.FlxSprite().makeGraphic(GRID_SIZE - 4, GRID_SIZE - 4, FlxColor.WHITE);
+		var box = new FlxSprite().makeGraphic(GRID_SIZE - 4, GRID_SIZE - 4, FlxColor.WHITE);
 		box.active = false;
 		eventGroup.add(box);
 

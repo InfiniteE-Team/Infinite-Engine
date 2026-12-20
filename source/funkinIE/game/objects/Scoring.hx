@@ -26,7 +26,7 @@ class Scoring extends FlxText {
 		#if HSCRIPT_ALLOWED
 		scriptHUD = script;
 		#end
-		setFormat(Paths.getPath('Funkin.otf', 'font'), 20, 0xFFFFFFFF, "center");
+		setFormat(Paths.font('Funkin.otf'), 20, 0xFFFFFFFF, "center");
 		setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 2, 1);
 		antialiasing = SaveData.data.antialiasing;
 		scrollFactor.set(0, 0);

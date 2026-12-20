@@ -8,7 +8,7 @@ class RGBShader {
 
 	static function getSrc():String {
 		if (_src == null) {
-			var path = Paths.getPath('noteRGB', 'shaders');
+			var path = Paths.shader('noteRGB.frag');
 			_src = sys.io.File.getContent(path);
 		}
 		return _src;

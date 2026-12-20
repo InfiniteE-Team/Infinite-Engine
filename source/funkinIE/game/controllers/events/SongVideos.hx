@@ -71,7 +71,7 @@ class SongVideos {
 
 	#if VIDEO_ALLOWED
 	function prepare(name:String, keep:Bool = true):Null<funkinIE.game.objects.cutscenes.SafeVideoSprite> {
-		var path = Paths.getPath(name, 'videos') ?? Paths.getPath('videos/$name', 'videos');
+		var path = Paths.video(name) ?? Paths.video('videos/$name');
 		if (path == null) {
 			Console.log('SongVideos: video "$name" not found in videos/', true);
 			return null;

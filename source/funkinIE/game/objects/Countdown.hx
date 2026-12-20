@@ -42,7 +42,7 @@ class Countdown extends FlxTypedSpriteContainer<FunkinSprite> {
 				return;
 			}
 		}
-		countData = FormatJson.readJson(Paths.getPath('game/ui/countdown/$curCountdown/$curCountdown', "json"));
+		countData = FormatJson.readJson(Paths.json('game/ui/countdown/$curCountdown/$curCountdown'));
 	}
 
 	public function onCountdown() {

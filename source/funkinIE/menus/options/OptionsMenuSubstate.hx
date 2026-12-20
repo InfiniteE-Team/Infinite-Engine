@@ -164,13 +164,13 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 		gridBg.scrollFactor.set(0, 0);
 		add(gridBg);
 
-		var limit:FlxSprite = new FlxSprite().loadGraphic(Paths.getPath('menus/options/LimitsMenu', 'image'));
+		var limit:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menus/options/LimitsMenu'));
 		limit.screenCenter();
 		limit.y += 50;
 		add(limit);
 
 		var options:FlxSprite = new FlxSprite(0, 10);
-		options.frames = Paths.getPath('menus/options/Options', 'animated');
+		options.frames = Paths.animated('menus/options/Options');
 		options.animation.addByPrefix('idle', 'Options', 24, true);
 		options.animation.play('idle');
 		options.screenCenter(X);
@@ -178,7 +178,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 
 		for (i in 0...categories.length) {
 			var text:FlxText = new FlxText(50, 150 + (i * 50), 0, categories[i]);
-			text.setFormat(Paths.getPath('Funkin.otf', 'font'), 34, 0xFFFFFFFF, "left");
+			text.setFormat(Paths.font('Funkin.otf'), 34, 0xFFFFFFFF, "left");
 			text.ID = i;
 			text.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 1, 1);
 			text.antialiasing = SaveData.data.antialiasing;
@@ -188,7 +188,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 
 			var catName = categories[i];
 			var image:FlxSprite = new FlxSprite(text.x + text.width + 10, text.y);
-			image.frames = Paths.getPath('menus/options/sections', 'animated');
+			image.frames = Paths.animated('menus/options/sections');
 			image.animation.addByPrefix(catName, catName + '_symbol0000', 24, false);
 			image.animation.play(catName);
 			image.scale.set(0.7, 0.7);
@@ -199,7 +199,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 		}
 
 		descText = new FlxText(350, bg.y + bg.height - 140, bg.width - 70, "");
-		descText.setFormat(Paths.getPath('Funkin.otf', 'font'), 20, 0xFFFFFF00, "left");
+		descText.setFormat(Paths.font('Funkin.otf'), 20, 0xFFFFFF00, "left");
 		descText.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 1.5, 1);
 		add(descText);
 
@@ -310,7 +310,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 		valueTexts = [];
 
 		if (categories[curCategory] == 'Keybinds') {
-			core.audio.SoundFX.randomPitch(Paths.getPath('menus/scrollMenu', 'sound'), 0.8, 1);
+			core.audio.SoundFX.randomPitch(Paths.sound('menus/scrollMenu'), 0.8, 1);
 			keybindsMenu = new KeybindsMenu(contentCam);
 			add(keybindsMenu);
 			return;
@@ -324,7 +324,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 			var opt = currentList[i];
 
 			var optText:FlxText = new FlxText(20, 20 + (i * 50), 0, opt.name);
-			optText.setFormat(Paths.getPath('Funkin.otf', 'font'), 26, 0xFFFFFFFF, "left");
+			optText.setFormat(Paths.font('Funkin.otf'), 26, 0xFFFFFFFF, "left");
 			optText.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 1, 1);
 			optText.cameras = [contentCam];
 			itemTexts.push(optText);
@@ -346,7 +346,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 			switch (opt.type) {
 				case CHECKBOX:
 					valSprite = new FlxSprite(900 - 200, 15 + (i * 51));
-					valSprite.frames = Paths.getPath('menus/options/check_box', 'animated');
+					valSprite.frames = Paths.animated('menus/options/check_box');
 					valSprite.animation.addByPrefix('uncheck', 'UnCheck0000', 24, false);
 					valSprite.animation.addByPrefix('check', 'Check0000', 24, false);
 					valSprite.animation.addByPrefix('to_check', 'To_Check', 24, false);
@@ -417,7 +417,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 
 	function createText(text:String):FlxText {
 		var valText = new FlxText(330 + 355, 20, 0, text);
-		valText.setFormat(Paths.getPath('Funkin.otf', 'font'), 26, 0xFFFFFFFF, "right");
+		valText.setFormat(Paths.font('Funkin.otf'), 26, 0xFFFFFFFF, "right");
 		valText.setBorderStyle(FlxTextBorderStyle.OUTLINE, 0xFF000000, 1, 1);
 		valText.cameras = [contentCam];
 		return valText;
@@ -426,7 +426,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 	function updateSelection(change:Int = 0) {
 		var currentList = categoryOptions.get(categories[curCategory]);
 
-		core.audio.SoundFX.randomPitch(Paths.getPath('menus/scrollMenu', 'sound'), 0.8, 1);
+		core.audio.SoundFX.randomPitch(Paths.sound('menus/scrollMenu'), 0.8, 1);
 		if (currentList == null || currentList.length == 0) {
 			descText.text = "Press ENTER to configure controls.";
 			return;
@@ -503,7 +503,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 		if (currentList == null || currentList.length == 0)
 			return;
 
-		core.audio.SoundFX.randomPitch(Paths.getPath('menus/scrollMenu', 'sound'), 0.8, 1);
+		core.audio.SoundFX.randomPitch(Paths.sound('menus/scrollMenu'), 0.8, 1);
 
 		var opt = currentList[curSelectedOption];
 		var currentValue:Dynamic = Reflect.field(SaveData.data, opt.saveField);
@@ -663,7 +663,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 			if (Controls.BACK) {
 				isCategory = true;
 				updateVisualFocus();
-				MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
+				MasterAudio.playSFX(Paths.sound('menus/cancelMenu'));
 			}
 			return;
 		}
@@ -711,7 +711,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 
 		if (Controls.ACCEPT) {
 			if (isCategory) {
-				MasterAudio.playSFX(Paths.getPath('menus/confirmMenu', 'sound'));
+				MasterAudio.playSFX(Paths.sound('menus/confirmMenu'));
 				isCategory = false;
 				updateVisualFocus();
 				if (categories[curCategory] == 'Keybinds')
@@ -730,7 +730,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 			if (!isCategory) {
 				isCategory = true;
 				updateVisualFocus();
-				MasterAudio.playSFX(Paths.getPath('menus/cancelMenu', 'sound'));
+				MasterAudio.playSFX(Paths.sound('menus/cancelMenu'));
 			} else {
 				if (funkinIE.game.PlayStateConfig.isPlaying)
 					applyLiveChanges();

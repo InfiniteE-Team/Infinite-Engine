@@ -15,7 +15,7 @@ class FPS extends openfl.display.FPS {
 	public function new(x:Float, y:Float, color:Int) {
 		super(x, y, color);
 		autoSize = TextFieldAutoSize.LEFT;
-		defaultTextFormat = new TextFormat(Paths.getPath("5by7_b.ttf", "font"), 13, color);
+		defaultTextFormat = new TextFormat(Paths.font("5by7_b.ttf"), 13, color);
 		var glow = new GlowFilter(glowColor, 1.0, 6, 6, 100, BitmapFilterQuality.MEDIUM);
 		if (MemoryUtil.IMPLEMENTED_TASK)
 			text = 'FPS: 0 | GC: 0.0B\n\nTask: 0.0B / 0.0B';

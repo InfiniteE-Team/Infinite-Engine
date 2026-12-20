@@ -25,7 +25,7 @@ class StickerPack {
 	}
 
 	static function loadData(name:String):StickerData {
-		var path = FormatJson.readJson(Paths.getPath('menus/stickers/$name/$name', 'json'));
+		var path = FormatJson.readJson(Paths.json('menus/stickers/$name/$name'));
 		return path;
 	}
 
@@ -48,11 +48,11 @@ class StickerPack {
 		}
 
 		for (name in soundNames)
-			Memory.keep(Paths.getPath('menus/stickers/$soundFolder/$name', 'sound'));
+			Memory.keep(Paths.sound('menus/stickers/$soundFolder/$name'));
 	}
 
 	public function graphicPath(id:String):String {
-		var path = Paths.getPath('menus/stickers/${data.nameSkin}/$id', 'image');
+		var path = Paths.image('menus/stickers/${data.nameSkin}/$id');
 		if (path != null)
 			Memory.keep(path);
 		return path;
@@ -69,7 +69,7 @@ class StickerPack {
 		if (soundNames == null || soundNames.length == 0)
 			return null;
 		var name = soundNames[FlxG.random.int(0, soundNames.length - 1)];
-		return Paths.getPath('menus/stickers/$soundFolder/$name', 'sound');
+		return Paths.sound('menus/stickers/$soundFolder/$name');
 	}
 
 	public function stickerScale():Float {
