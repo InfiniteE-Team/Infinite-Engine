@@ -53,6 +53,11 @@ class MasterAudio {
 			sfx.destroy();
 		};
 
+		var i = activeSounds.length;
+		while (i-- > 0)
+			if (!activeSounds[i].exists)
+				activeSounds.splice(i, 1);
+
 		activeSounds.push(sfx);
 		FlxG.sound.list.add(sfx);
 		sfx.loadFromPath(path);

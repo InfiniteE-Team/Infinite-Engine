@@ -1,4 +1,4 @@
-package funkinIE.game.objects;
+package funkinIE.game.objects.sprites.hud;
 
 import flixel.math.FlxMath;
 import flixel.text.FlxText;

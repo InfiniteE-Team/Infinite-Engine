@@ -18,6 +18,7 @@ class VSliceHooks {
 		funkin.play.character.BaseCharacter.clearWrappers();
 		funkin.Conductor.stepHit.removeAll();
 		funkin.Conductor.beatHit.removeAll();
+		funkin.modding.module.ModuleHandler.modules = [];
 	}
 
 	public static function register(receiver:Dynamic):Void {

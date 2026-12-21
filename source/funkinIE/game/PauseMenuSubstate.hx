@@ -180,11 +180,8 @@ class PauseMenuSubstate extends BlurSubstate {
 						close();
 					case "Restart Song":
 						resumeFunction();
-						var checkpoint = PlayState.instance.lastCheckpointBefore(RhythmCore.songPosition);
-						if (PlayState.instance != null) {
-							PlayState.startTime = checkpoint;
+						if (PlayState.instance != null)
 							PlayState.instance.rewindSong();
-						}
 						close();
 					case "Change Difficulty":
 						modeDifficultyChanging = true;

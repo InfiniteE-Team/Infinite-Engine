@@ -153,7 +153,6 @@ class EventManager {
 				}
 			]
 		},
-		{name: 'Checkpoint', fields: [{key: 'label', kind: 'text', def: 'Checkpoint'}]},
 		{
 			name: 'Subtitle',
 			fields: [

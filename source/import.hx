@@ -18,9 +18,8 @@ import core.input.Controls;
 #if FORCE_TOUCH
 import core.input.mobile.TouchInput;
 #end
-#if desktop
 import core.api.platforms.DesktopAPI;
-#elseif mobile
+#if mobile
 import core.api.platforms.MobileAPI;
 #end
 import core.schema.data.engine.GlobalData.GlobalConfig;

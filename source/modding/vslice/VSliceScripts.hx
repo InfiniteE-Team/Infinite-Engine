@@ -377,7 +377,7 @@ class VSliceScripts {
 				lines[i] = overrideWord.replace(lines[i], '');
 		}
 
-		src = 'import funkin.Paths; import funkin.Assets; import funkin.Preferences; ' + lines.join('\n');
+		src = 'import funkin.Paths; import funkin.Assets; import funkin.Preferences; import funkin.util.Constants; ' + lines.join('\n');
 		for (r in REWRITES)
 			src = r.from.replace(src, r.to);
 		src = qualifyParentFields(src, base);

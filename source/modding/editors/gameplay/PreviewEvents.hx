@@ -1,11 +1,12 @@
 package modding.editors.gameplay;
 
+import core.graphics.Camera;
 import funkinIE.game.controllers.CameraController;
 import funkinIE.game.controllers.CharacterController;
 import funkinIE.game.controllers.events.EventManager;
-import core.graphics.Camera;
 import funkinIE.game.objects.sprites.Character;
 import core.schema.data.song.SongData.EventsData;
+import funkinIE.game.objects.sprites.Subtitle;
 
 class PreviewEvents {
 	public var follow:Bool = true;
@@ -27,7 +28,7 @@ class PreviewEvents {
 
 	public var lastError:String = '';
 
-	public var subtitle:funkinIE.game.objects.Subtitle = null;
+	public var subtitle:Subtitle = null;
 
 	var subText:String = '';
 	var subEnd:Float = 0;

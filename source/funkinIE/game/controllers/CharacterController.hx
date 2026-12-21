@@ -56,7 +56,7 @@ class CharacterController extends FunkinSpriteRegistry {
 		return v;
 	}
 
-	public var rating:funkinIE.game.objects.PopUp;
+	public var rating:funkinIE.game.objects.sprites.hud.PopUp;
 
 	public static var namesPlayer:Array<String> = ['bf', 'boyfriend', 'player'];
 	public static var namesGf:Array<String> = ['gf', 'girlfriend', 'mid', 'idk'];

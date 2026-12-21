@@ -8,7 +8,7 @@ import core.config.SaveScore;
 import core.rhythm.DiffsUtils;
 import flixel.tweens.FlxTween;
 import core.graphics.sprites.FunkinSprite;
-import funkinIE.game.objects.sprites.Icon;
+import funkinIE.game.objects.sprites.hud.Icon;
 import flixel.addons.display.FlxBackdrop;
 import funkinIE.menus.objects.CardFreeplay;
 import core.schema.data.song.SongConfig;

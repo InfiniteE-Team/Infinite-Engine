@@ -80,7 +80,7 @@ class FunkinSprite extends animate.FlxAnimate {
 				}
 
 				var jsonPath = path.substr(0, path.lastIndexOf('.')) + '.json';
-				if (Paths.exists(jsonPath)) {
+				if (Paths.exists(jsonPath) && core.util.SpriteUtil.isAtlasJson(jsonPath)) {
 					frames = FlxAtlasFrames.fromTexturePackerJson(flxGraphic, InfiniteUtil.readText(jsonPath));
 					assetLoaded = true;
 					return this;

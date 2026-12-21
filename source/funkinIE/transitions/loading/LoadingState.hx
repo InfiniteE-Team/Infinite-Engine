@@ -1,11 +1,11 @@
 package funkinIE.transitions.loading;
 
+import funkinIE.game.PlayState;
+import core.assets.loading.AssetQueue;
+import core.assets.loading.SongAssets;
 import core.schema.interfaces.HotReloading;
-import core.schema.data.song.SongConfig;
-import core.schema.data.game.objects.*;
 import funkinIE.menus.objects.FunkinLoadingCharacter;
 import core.schema.data.menus.loading.LoadingCharacterData;
-import funkinIE.game.objects.sprites.notes.NoteSkins;
 
 class LoadingState extends MusicBeatState {
 	public var onQueueCollect:Null<LoadingState->Void>;
@@ -16,9 +16,18 @@ class LoadingState extends MusicBeatState {
 	var loaded:Int = 0;
 	var done:Bool = false;
 
-	public var queue:Array<String> = [];
+	// what this state loads, filled by "onQueueCollect" (in "SongAssets") or by scripts through "enqueue"
+	public var assets:AssetQueue = new AssetQueue();
 
-	public var audioQueue:Array<String> = [];
+	// kept so scripts that used "queue" / "audioQueue still work
+	public var queue(get, never):Array<String>;
+	public var audioQueue(get, never):Array<String>;
+
+	inline function get_queue():Array<String>
+		return assets.images;
+
+	inline function get_audioQueue():Array<String>
+		return assets.audio;
 
 	public static final BAR_PAD:Int = 16;
 
@@ -56,7 +65,7 @@ class LoadingState extends MusicBeatState {
 	}
 
 	public static function forSong(songFolder:String, curDifficulty:Int = 0):LoadingState {
-		return new LoadingState((ls) -> ls.collectSongQueue(songFolder, curDifficulty), () -> new funkinIE.game.PlayState(songFolder, curDifficulty));
+		return new LoadingState((ls) -> SongAssets.collectSong(ls.assets, songFolder, curDifficulty), () -> new PlayState(songFolder, curDifficulty));
 	}
 
 	override public function create() {
@@ -88,7 +97,7 @@ class LoadingState extends MusicBeatState {
 		if (onQueueCollect != null)
 			onQueueCollect(this);
 
-		total = queue.length + audioQueue.length;
+		total = assets.images.length + assets.audio.length;
 
 		if (total == 0 && isPrebuiltReady())
 			onAllLoaded();
@@ -165,181 +174,20 @@ class LoadingState extends MusicBeatState {
 		#end
 	}
 
-	var queueSet = new Map<String, Bool>();
-	var audioQueueSet = new Map<String, Bool>();
+	public inline function enqueue(path:String, keep:Bool = false)
+		assets.image(path, keep);
 
-	public inline function enqueue(path:String) {
-		if (path != null && !queueSet.exists(path)) {
-			queueSet.set(path, true);
-			queue.push(path);
-		}
-	}
-
-	public function enqueueAudio(path:String) {
-		if (path == null)
-			return;
-		var abs = Paths.searchAbsolutePath(path);
-		if (core.audio.Sound.isStreamable(abs))
-			return;
-		if (!audioQueueSet.exists(abs) && !core.audio.Sound.streamedCache.exists(abs)) {
-			audioQueueSet.set(abs, true);
-			audioQueue.push(abs);
-		}
-	}
-
-	function collectSongQueue(songFolder:String, curDifficulty:Int) {
-		var song:Null<SongConfig> = new SongConfig();
-		song.configSong(songFolder, core.rhythm.DiffsUtils.difficulties[curDifficulty]);
-
-		if (song.songData == null)
-			return;
-
-		collectStageAssets(song.stage ?? 'stage');
-
-		for (charData in song.chars) {
-			collectCharAssets(charData.name ?? charData.id);
-		}
-
-		if (song.songData.gameplay?.events != null) {
-			for (event in song.songData.gameplay.events) {
-				if (event.name == 'Change Character') {
-					var newChar:Null<String> = event.arguments != null ? Reflect.field(event.arguments, 'newCharacter') : null;
-					if (newChar != null) {
-						collectCharAssets(newChar);
-					}
-				}
-			}
-		}
-
-		var noteSkin = song.noteSkin ?? 'default';
-		collectNoteSkinAssets(noteSkin);
-		collectSplashAssets(noteSkin);
-		collectCountdownAssets(song.countdown ?? 'default', noteSkin);
-		collectSongAudio(song, songFolder);
-	}
-
-	function collectSplashAssets(skinName:String) {
-		var splashData:Null<NoteSkinData> = funkinIE.game.objects.sprites.notes.NoteSkins.read(skinName, 'splashes');
-		if (splashData != null && splashData.props != null && splashData.props.path != null) {
-			var folder = splashData.props.folder ?? 'game/noteskins/$skinName/splashes';
-			enqueue(folder == '' ? splashData.props.path : '$folder/${splashData.props.path}');
-		}
-	}
-
-	function collectCountdownAssets(countdownName:String, noteSkin:String) {
-		var imageFolder = 'game/ui/countdown/$countdownName';
-		var countData:CountdownData = null;
-
-		if (countdownName == 'default') {
-			var fromSkin:CountdownData = NoteSkins.read(noteSkin, 'countdown');
-			if (fromSkin != null) {
-				countData = fromSkin;
-				var folder = NoteSkins.imageFolder(noteSkin, 'countdown');
-				imageFolder = StringTools.endsWith(folder, '/') ? folder.substr(0, folder.length - 1) : folder;
-			}
-		}
-
-		if (countData == null)
-			countData = FormatJson.readJson(Paths.json('game/ui/countdown/$countdownName/$countdownName'));
-
-		if (countData == null || countData.countdown == null)
-			return;
-
-		for (step in countData.countdown) {
-			if (step?.props?.path != null)
-				enqueue('$imageFolder/${step.props.path}');
-		}
-	}
-
-	function collectSongAudio(song:SongConfig, songFolder:String) {
-		Paths.currentSong = songFolder;
-
-		enqueueAudio(Paths.songAudio('Inst' + (song.instPrefix ?? '')));
-		if (song.needVoices) {
-			if (song.vocs == null || song.vocs.length == 0) {
-				enqueueAudio(Paths.songAudio('Voices' + (song.vocPrefix ?? '')));
-			} else {
-				for (i in 0...song.chars.length) {
-					var stem = i < song.vocs.length ? song.vocs[i] : null;
-					if (stem == null || stem == '')
-						continue;
-					var name = stem;
-					var resolved = Paths.songAudio(name);
-					while (resolved == null && name.lastIndexOf('-') > 0) {
-						name = name.substr(0, name.lastIndexOf('-'));
-						resolved = Paths.songAudio(name);
-					}
-					enqueueAudio(resolved);
-				}
-			}
-		}
-	}
-
-	function collectStageAssets(stageName:String) {
-		var stageData:Null<StageData> = StageData.StageDataConfig.parseStageData(stageName);
-		if (stageData == null || stageData.elements == null)
-			return;
-
-		for (el in stageData.elements) {
-			if (el.props == null || el.props.path == null)
-				continue;
-			var folder:String;
-			if (el.props.folder != null) {
-				folder = el.props.folder;
-			} else {
-				folder = 'game/stages/$stageName';
-			}
-			enqueue(folder == '' ? el.props.path : '$folder/${el.props.path}');
-		}
-	}
-
-	function collectCharAssets(charName:String) {
-		var charData:Null<CharacterData> = CharacterData.CharacterDataConfig.parseCharacterData(charName);
-		if (charData == null || charData.render == null || charData.render.layers == null)
-			return;
-
-		for (layer in charData.render.layers) {
-			var folder = layer.folder ?? 'game/characters';
-			inline function inFolder(file:String)
-				return folder == '' ? file : '$folder/$file';
-
-			if (layer.path != null)
-				enqueue(inFolder(layer.path));
-
-			if (layer.anims == null)
-				continue;
-			for (anim in layer.anims) {
-				var fp = getAnimFilePath(anim);
-				if (fp != null && fp != layer.path)
-					enqueue(inFolder(fp));
-			}
-		}
-
-		enqueue('game/characters/$charName/$charName');
-	}
-
-	function collectNoteSkinAssets(skinName:String) {
-		var noteSkinData:Null<NoteSkinData> = NoteSkins.read(skinName, 'strumnotes');
-		if (noteSkinData != null && noteSkinData.props != null && noteSkinData.props.path != null) {
-			var folder = noteSkinData.props.folder;
-			enqueue(folder != null
-				&& folder != '' ? '$folder/${noteSkinData.props.path}' : 'game/noteskins/$skinName/strumnotes/${noteSkinData.props.path}');
-		}
-	}
-
-	static function getAnimFilePath(anim:core.schema.data.extensions.SpriteData.AnimData):Null<String> {
-		if (anim.filePath == null)
-			return null;
-		return (anim.filePath is String) ? cast anim.filePath : (cast anim.filePath : Array<Dynamic>)[0];
-	}
+	public inline function enqueueAudio(path:String)
+		assets.sound(path);
 
 	function loadNext() {
-		while (loading < MAX_LOADING && (nextImage < queue.length || nextAudio < audioQueue.length)) {
+		while (loading < MAX_LOADING && (nextImage < assets.images.length || nextAudio < assets.audio.length)) {
 			loading++;
-			if (nextImage < queue.length)
-				core.system.Memory.cacheAutoAsync(queue[nextImage++], _ -> onAssetLoaded());
-			else
-				loadAudio(audioQueue[nextAudio++]);
+			if (nextImage < assets.images.length) {
+				var path = assets.images[nextImage++];
+				core.system.Memory.cacheAutoAsync(path, _ -> onAssetLoaded(), assets.shouldKeep(path));
+			} else
+				loadAudio(assets.audio[nextAudio++]);
 		}
 	}
 

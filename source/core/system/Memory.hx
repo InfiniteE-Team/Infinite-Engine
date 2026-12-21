@@ -3,6 +3,7 @@ package core.system;
 import cpp.vm.Gc;
 import core.audio.Sound;
 import core.assets.Library;
+import core.util.SpriteUtil;
 import flixel.graphics.FlxGraphic;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.graphics.frames.FlxFramesCollection;
@@ -280,8 +281,9 @@ class Memory {
 				folderPath = animFolder;
 			} else {
 				for (kind in [["sparrow", ".xml"], ["json", ".json"], ["pack", ".txt"]]) {
-					atlasPath = Library.findLib('$fileName${kind[1]}') ?? Library.findLib('images/$fileName${kind[1]}');
-					if (atlasPath != null) {
+					final found = Library.findLib('$fileName${kind[1]}') ?? Library.findLib('images/$fileName${kind[1]}');
+					if (found != null && (kind[0] != "json" || SpriteUtil.isAtlasJson(found))) {
+						atlasPath = found;
 						formatDetected = kind[0];
 						break;
 					}

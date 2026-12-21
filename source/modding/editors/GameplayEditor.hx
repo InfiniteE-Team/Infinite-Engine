@@ -11,6 +11,9 @@ import modding.editors.gameplay.ChartDefaults;
 import modding.editors.gameplay.EditorWidgets;
 import modding.editors.gameplay.PreviewEvents;
 import funkinIE.game.controllers.events.EventManager;
+import funkinIE.game.objects.sprites.Subtitle;
+import funkinIE.game.objects.sprites.hud.Icon;
+import core.assets.NoteSkinLoader;
 import flixel.FlxSprite;
 
 typedef NoteEntry = {
@@ -125,7 +128,7 @@ class GameplayEditor extends MusicBeatState {
 	var camHud:Camera;
 	var camGameplay:Camera;
 	var camSubtitles:Camera;
-	var previewSubtitle:funkinIE.game.objects.Subtitle;
+	var previewSubtitle:Subtitle;
 
 	var director:PreviewEvents = null;
 	var previewLabel:flixel.text.FlxText;
@@ -775,7 +778,7 @@ class GameplayEditor extends MusicBeatState {
 				continue;
 
 			try {
-				var skinData:core.schema.data.game.objects.NoteSkinData = funkinIE.game.objects.sprites.notes.NoteSkins.read(skin, 'strumnotes');
+				var skinData:core.schema.data.game.objects.NoteSkinData = NoteSkinLoader.read(skin, 'strumnotes');
 				if (skinData == null)
 					continue;
 
@@ -1501,7 +1504,7 @@ class GameplayEditor extends MusicBeatState {
 			c.dance();
 		});
 
-		previewSubtitle = new funkinIE.game.objects.Subtitle();
+		previewSubtitle = new Subtitle();
 		previewSubtitle.scrollFactor.set(1, 1);
 		previewSubtitle.cameras = [camSubtitles];
 		add(previewSubtitle);
@@ -1745,7 +1748,7 @@ class GameplayEditor extends MusicBeatState {
 			var charObj = chars != null ? cast(chars.get(label.id), funkinIE.game.objects.sprites.Character) : null;
 			if (charObj != null) {
 				try {
-					var icon = new funkinIE.game.objects.sprites.Icon(isPlayer, charObj.characterData, charObj.curCharacter);
+					var icon = new Icon(isPlayer, charObj.characterData, charObj.curCharacter);
 					var fit:Float = ICON_SIZE / Math.max(1, icon.frameHeight);
 					icon.scale.set(fit, fit);
 					icon.updateHitbox();
@@ -2197,7 +2200,7 @@ class GameplayEditor extends MusicBeatState {
 			var charIndex:Int = index;
 			if (pickSkin) {
 				var c = SONG.chars[charIndex];
-				openPicker('Note skin for ${roleName(label.role)}', funkinIE.game.objects.sprites.notes.NoteSkins.list(), c.strums?.noteSkin ?? SONG.noteSkin,
+				openPicker('Note skin for ${roleName(label.role)}', NoteSkinLoader.list(), c.strums?.noteSkin ?? SONG.noteSkin,
 					function(skin:String) {
 						if (c.strums == null)
 							c.strums = {};
@@ -2347,20 +2350,11 @@ class GameplayEditor extends MusicBeatState {
 			if (index < 0)
 				index = funkinIE.menus.FreeplayState.curDiff;
 
-			funkinIE.game.PlayState.startTime = findLastCheckpoint(RhythmCore.songPosition);
 			MusicBeatState.switchState(() -> funkinIE.transitions.loading.LoadingState.forSong(songDir, index));
 		} else if (DebugMenu.inDebugMenu)
 			MusicBeatState.switchState(() -> new DebugMenu());
 		else
 			MusicBeatState.switchState(() -> new funkinIE.menus.FreeplayState());
-	}
-
-	function findLastCheckpoint(pos:Float):Float {
-		var t:Float = 0;
-		for (e in SONG.songData.gameplay?.events ?? [])
-			if (e.name == 'Checkpoint' && e.time < pos)
-				t = e.time;
-		return t;
 	}
 
 	function updateTools():Void {

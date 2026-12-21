@@ -1,11 +1,12 @@
-package funkinIE.game.objects;
+package funkinIE.game.objects.sprites;
 
 import flixel.FlxSprite;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
+import flixel.group.FlxSpriteGroup;
 
-class Subtitle extends flixel.group.FlxSpriteGroup {
+class Subtitle extends FlxSpriteGroup {
 	public var bg:FlxSprite;
 	public var subs:FlxText;
 	public var hideTimer:FlxTimer;

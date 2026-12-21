@@ -3,6 +3,7 @@ package modding.vslice;
 import core.assets.Library;
 import core.schema.data.game.objects.NoteSkinData;
 import core.schema.data.extensions.SpriteData.AnimData;
+import core.assets.NoteSkinLoader;
 import modding.vslice.VSlice.*;
 
 class VSliceNoteStyles {
@@ -98,7 +99,7 @@ class VSliceNoteStyles {
 		if (splash?.data?.enabled == false)
 			return {enabled: false};
 		if (splash?.assetPath == null)
-			return funkinIE.game.objects.sprites.notes.NoteSkins.read('default', 'splashes');
+			return NoteSkinLoader.read('default', 'splashes');
 		var path = stripLibrary(splash.assetPath);
 		var size = frameSize(path, null) ?? [260, 298];
 		var extra:Dynamic = splash.offsets;
@@ -139,7 +140,7 @@ class VSliceNoteStyles {
 		if (data?.enabled == false)
 			return {enabled: false};
 		if (data == null)
-			return funkinIE.game.objects.sprites.notes.NoteSkins.read('default', 'holdsplashes');
+			return NoteSkinLoader.read('default', 'holdsplashes');
 		var extra:Dynamic = cover.offsets;
 		var anims:Array<AnimData> = [];
 		var firstPath:String = null;
@@ -170,7 +171,7 @@ class VSliceNoteStyles {
 			}
 		}
 		if (firstPath == null)
-			return funkinIE.game.objects.sprites.notes.NoteSkins.read('default', 'holdsplashes');
+			return NoteSkinLoader.read('default', 'holdsplashes');
 		return {
 			props: {
 				name: 'HoldSplash',

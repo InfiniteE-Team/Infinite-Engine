@@ -1,15 +1,17 @@
-package funkinIE.game.objects.sprites.notes;
+package core.assets;
 
 import sys.FileSystem;
-import core.assets.Library;
 import modding.mods.ModsRegistry;
 #if V_SLICE_SUPPORT
 import modding.vslice.VSliceNoteStyles;
 #end
 
-// Note skins as one package per name: game/noteskins/<skin>/ holds strumnotes, splashes, holdsplashes and, optional,
-// popups (rating and combo images) and countdown. A "vslice-<id>" skin is a V-Slice notestyle converted on read -JloorDev
-class NoteSkins {
+/**
+ * Note skins as one package per name: game/noteskins/<skin>/ holds strumnotes, splashes, holdsplashes and, optional,
+ * popups (rating and combo images) and countdown.
+ * A "vslice-<id>" skin is a V-Slice notestyle converted on read -JloorDev
+ */
+class NoteSkinLoader {
 	public static inline final DEFAULT:String = 'default';
 
 	static var converted:Map<String, Dynamic> = new Map();

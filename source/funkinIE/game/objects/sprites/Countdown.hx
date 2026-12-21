@@ -1,10 +1,10 @@
-package funkinIE.game.objects;
+package funkinIE.game.objects.sprites;
 
 import flixel.util.FlxTimer;
 import flixel.tweens.FlxTween;
 import core.graphics.sprites.FunkinSprite;
 import core.schema.data.game.objects.CountdownData;
-import funkinIE.game.objects.sprites.notes.NoteSkins;
+import core.assets.NoteSkinLoader;
 import flixel.group.FlxSpriteContainer;
 import core.schema.data.extensions.AudioData;
 
@@ -33,11 +33,11 @@ class Countdown extends FlxTypedSpriteContainer<FunkinSprite> {
 		imageFolder = 'game/ui/countdown/$curCountdown';
 		var skin = PlayState.instance?.noteController?.noteSkin;
 		if (curCountdown == 'default' && skin != null) {
-			var fromSkin:CountdownData = NoteSkins.read(skin, 'countdown');
+			var fromSkin:CountdownData = NoteSkinLoader.read(skin, 'countdown');
 			if (fromSkin != null) {
 				countData = fromSkin;
 				countData.soundFolder ??= 'game/ui/countdown/default/';
-				var folder = NoteSkins.imageFolder(skin, 'countdown');
+				var folder = NoteSkinLoader.imageFolder(skin, 'countdown');
 				imageFolder = StringTools.endsWith(folder, '/') ? folder.substr(0, folder.length - 1) : folder;
 				return;
 			}

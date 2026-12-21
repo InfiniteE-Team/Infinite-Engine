@@ -1,6 +1,7 @@
 package funkin.util;
 
 class Constants {
+	public static final DEFAULT_VARIATION:String = 'default';
 	public static var STEPS_PER_BEAT:Int = 4;
 	public static var BEATS_PER_MEASURE:Int = 4;
 	public static var DEFAULT_BOP_INTENSITY:Float = 1.015;

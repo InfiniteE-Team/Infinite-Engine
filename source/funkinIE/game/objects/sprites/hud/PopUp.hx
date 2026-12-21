@@ -1,14 +1,15 @@
-package funkinIE.game.objects;
+package funkinIE.game.objects.sprites.hud;
 
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import core.graphics.sprites.FunkinSprite;
+import flixel.group.FlxSpriteContainer;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end
 
 @:nullSafety
-class PopUp extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<FunkinSprite> {
+class PopUp extends FlxTypedSpriteContainer<FunkinSprite> {
 	#if HSCRIPT_ALLOWED
 	var scriptPop:ScriptHandler;
 	#end

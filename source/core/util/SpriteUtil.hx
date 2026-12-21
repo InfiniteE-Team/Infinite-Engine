@@ -1,5 +1,6 @@
 package core.util;
 
+import haxe.Json;
 import core.assets.Library;
 import core.schema.enums.AnimAssetSource;
 
@@ -32,13 +33,17 @@ class SpriteUtil {
 			return LibGDX(imagePath, txtPath);
 
 		final jsonPath = findAtlas('.json');
-		if (jsonPath != null) {
-			final content = InfiniteUtil.readText(jsonPath);
-			final parsed:Dynamic = try haxe.Json.parse(content) catch (_:Dynamic) null;
-			if (parsed != null && (Reflect.field(parsed, 'frames') != null || Reflect.field(parsed, 'textures') != null))
-				return Texture_PACKER(imagePath, jsonPath);
-		}
+		if (jsonPath != null && isAtlasJson(jsonPath))
+			return Texture_PACKER(imagePath, jsonPath);
 
 		return Static_IMAGE(imagePath);
+	}
+
+	/**
+	 * A ".json" next to a PNG is not always an atlas (ex: "bf.json" is the character data next to "bf.png")
+	 */
+	public static function isAtlasJson(jsonPath:String):Bool {
+		final parsed:Dynamic = try Json.parse(InfiniteUtil.readText(jsonPath)) catch (_:Dynamic) null;
+		return parsed != null && (Reflect.field(parsed, 'frames') != null || Reflect.field(parsed, 'textures') != null);
 	}
 }

@@ -1,11 +1,12 @@
-package funkinIE.game.objects;
+package funkinIE.game.objects.sprites.hud;
 
 import flixel.math.FlxRect;
 import flixel.util.FlxColor;
 import core.schema.enums.AssignementsBar;
 import core.graphics.sprites.FunkinSprite;
+import flixel.group.FlxSpriteContainer;
 
-class Bar extends flixel.group.FlxSpriteContainer.FlxTypedSpriteContainer<FunkinSprite> {
+class Bar extends FlxTypedSpriteContainer<FunkinSprite> {
 	public var isSpriteSheet:Bool = false;
 	public var spriteSheetPath:String = '';
 	public var assignment:AssignementsBar = 'LEFT_TO_RIGHT';

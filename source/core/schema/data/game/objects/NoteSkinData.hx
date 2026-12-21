@@ -3,7 +3,7 @@ package core.schema.data.game.objects;
 import core.schema.data.extensions.SpriteData;
 import core.schema.data.song.SongConfig;
 import funkinIE.game.controllers.CharacterController;
-import funkinIE.game.objects.sprites.notes.NoteSkins;
+import core.assets.NoteSkinLoader;
 
 typedef NoteSkinData = {
 	var props:ObjectData;
@@ -33,9 +33,9 @@ class NoteSkinDataConfig {
 		else
 			name = core.ConfigMain.globalData?.noteSkin;
 
-		if (name == null || !NoteSkins.exists(name)) {
-			Console.log('NoteSkinDataConfig: note skin "$name" not found, using ${NoteSkins.DEFAULT}', true);
-			name = NoteSkins.DEFAULT;
+		if (name == null || !NoteSkinLoader.exists(name)) {
+			Console.log('NoteSkinDataConfig: note skin "$name" not found, using ${NoteSkinLoader.DEFAULT}', true);
+			name = NoteSkinLoader.DEFAULT;
 		}
 		return name;
 	}
@@ -51,10 +51,10 @@ class NoteSkinDataConfig {
 		if (cache.exists(key))
 			return cache.get(key);
 
-		var data:Null<NoteSkinData> = NoteSkins.read(skin, part);
+		var data:Null<NoteSkinData> = NoteSkinLoader.read(skin, part);
 		if (data == null)
 			data = (currentSkin != null && skin != currentSkin) ? parseNoteSkinData(currentSkin, part,
-				currentSkin) : (skin != NoteSkins.DEFAULT ? NoteSkins.read(NoteSkins.DEFAULT, part) : null);
+				currentSkin) : (skin != NoteSkinLoader.DEFAULT ? NoteSkinLoader.read(NoteSkinLoader.DEFAULT, part) : null);
 
 		cache.set(key, data);
 		return data;
@@ -77,7 +77,7 @@ class NoteSkinDataConfig {
 		var entry:Dynamic = group != null ? Reflect.field(group, key) : null;
 		if (entry?.path == null)
 			return null;
-		var folder:String = popups.folder ?? NoteSkins.imageFolder(skin, 'popups');
+		var folder:String = popups.folder ?? NoteSkinLoader.imageFolder(skin, 'popups');
 		var path = Paths.image(folder + entry.path);
 
 		return path != null ? {path: path, scale: entry.scale ?? 1.0, pixel: entry.pixel == true} : null;

@@ -3,8 +3,9 @@ package modding.scripting.types.sprites;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end
+import core.graphics.sprites.FunkinSprite;
 
-class ScriptedSprite extends core.graphics.sprites.FunkinSprite {
+class ScriptedSprite extends FunkinSprite {
 	#if HSCRIPT_ALLOWED
 	public var script:ScriptHandler;
 	#end

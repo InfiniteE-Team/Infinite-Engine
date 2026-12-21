@@ -8,15 +8,17 @@ import funkinIE.game.controllers.notes.NoteController;
 // visuals
 import core.graphics.sprites.FunkinSprite;
 import funkinIE.game.controllers.CharacterController;
-import funkinIE.game.controllers.HUDController;
+import funkinIE.game.objects.Hud;
 import funkinIE.game.objects.sprites.Stage;
 import funkinIE.game.objects.sprites.Character;
+import funkinIE.game.objects.sprites.Subtitle;
+import funkinIE.game.objects.cutscenes.Cutscene;
 // songs
 import core.rhythm.DiffsUtils;
 import funkinIE.game.audio.SongAudio;
 import core.schema.data.song.SongConfig;
 import funkinIE.game.controllers.events.EventManager;
-import funkinIE.game.objects.Countdown;
+import funkinIE.game.objects.sprites.Countdown;
 // modding
 #if V_SLICE_SUPPORT
 import modding.vslice.VSliceHooks;
@@ -35,7 +37,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 	public var cameraController:CameraController;
 
-	public var subtitleManager:funkinIE.game.objects.Subtitle;
+	public var subtitleManager:Subtitle;
 
 	/** SONG INFO!
 	 * 
@@ -67,7 +69,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 	// visuals
 	public var chars:CharacterController;
 	public var stage:Stage;
-	public var controllerHUD:HUDController;
+	public var controllerHUD:Hud;
 
 	// configs
 	public var playStateConfig:PlayStateConfig; // data for health, strum line, etc
@@ -84,7 +86,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 	public static var startTime:Float = 0;
 
 	#if VIDEO_ALLOWED
-	public var cutscene:funkinIE.game.objects.cutscenes.Cutscene;
+	public var cutscene:Cutscene;
 	#end
 	public var isInCutscene:Bool = false;
 
@@ -116,9 +118,9 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 				titleGameplay();
 				setDiscordPresence();
 			case 2:
-				subtitleManager = new funkinIE.game.objects.Subtitle();
+				subtitleManager = new Subtitle();
 			case 3:
-				cutscene = new funkinIE.game.objects.cutscenes.Cutscene();
+				cutscene = new Cutscene();
 				prebuilt = true;
 				return true;
 		}
@@ -170,16 +172,10 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 		add(songAudio);
 
-		if (SONG?.songData?.gameplay?.events != null) {
-			for (e in SONG.songData.gameplay.events)
-				if (e.name == 'Checkpoint')
-					startTime = e.time;
-		}
-
 		loadSong();
 		buildStageAndChars();
 
-		controllerHUD = new HUDController(script);
+		controllerHUD = new Hud(script);
 		controllerHUD.cameras = [camHUD];
 		add(controllerHUD);
 
@@ -385,14 +381,6 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 				}
 			}
 		}
-	}
-
-	public function lastCheckpointBefore(pos:Float):Float {
-		var t:Float = 0;
-		for (e in SONG.songData.gameplay?.events ?? [])
-			if (e.name == 'Checkpoint' && e.time < pos)
-				t = e.time;
-		return t;
 	}
 
 	// Code Song
@@ -713,7 +701,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		isRewind = true;
 
 		cutscene?.destroy();
-		cutscene = new funkinIE.game.objects.cutscenes.Cutscene();
+		cutscene = new Cutscene();
 
 		#if V_SLICE_SUPPORT
 		VSliceHooks.dispatch('onSongRetry', VSliceHooks.event('SONG_RETRY'));
@@ -766,7 +754,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		if (controllerHUD != null) {
 			controllerHUD.destroy();
 			controllerHUD = null;
-			controllerHUD = new HUDController(script);
+			controllerHUD = new Hud(script);
 			controllerHUD.cameras = [camHUD];
 			add(controllerHUD);
 

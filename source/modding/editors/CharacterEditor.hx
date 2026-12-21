@@ -10,6 +10,7 @@ import funkinIE.game.objects.sprites.Character;
 import modding.editors.ui.SelectionObj;
 import core.schema.data.editors.EditorAction;
 import flixel.addons.display.FlxGridOverlay;
+import funkinIE.game.objects.sprites.hud.Icon;
 // ui
 import modding.editors.ui.*;
 
@@ -69,7 +70,7 @@ class CharacterEditor extends MusicBeatState {
 
 	var advertency:FlxText;
 
-	var previewIcon:funkinIE.game.objects.sprites.Icon = null;
+	var previewIcon:Icon = null;
 	var previewBarBG:FlxSprite = null;
 	var previewBar:FlxSprite = null;
 	var previewBarContainer:flixel.group.FlxGroup = null;
@@ -546,7 +547,7 @@ class CharacterEditor extends MusicBeatState {
 		}
 
 		if (char != null && char.characterData != null) {
-			previewIcon = new funkinIE.game.objects.sprites.Icon(char.characterData.meta?.isPlayer == true, char.characterData, curCharacter);
+			previewIcon = new Icon(char.characterData.meta?.isPlayer == true, char.characterData, curCharacter);
 			previewIcon.scrollFactor.set(0, 0);
 			previewIcon.cameras = [camHud];
 			previewBarContainer.add(previewIcon);

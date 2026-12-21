@@ -9,6 +9,7 @@ import funkinIE.game.PlayStateConfig;
 // note
 import core.schema.data.game.objects.NoteSkinData;
 import funkinIE.game.objects.sprites.notes.*;
+import core.assets.NoteSkinLoader;
 // rating
 import funkinIE.game.controllers.RatingJudge;
 import core.schema.data.game.objects.RatingData;
@@ -221,7 +222,7 @@ class NoteController {
 	public function changeCharSkin(charId:String, skin:String):Bool {
 		var charData = Lambda.find(daSong.chars, c -> c.id == charId);
 		var strums = strumsByChar.get(charId);
-		if (charData == null || strums == null || !NoteSkins.exists(skin))
+		if (charData == null || strums == null || !NoteSkinLoader.exists(skin))
 			return false;
 		if (charData.strums == null)
 			charData.strums = {};
@@ -266,7 +267,7 @@ class NoteController {
 		noteSkinData = skinPart(noteSkin, 'strumnotes');
 		splashesSkinData = skinPart(noteSkin, 'splashes');
 		holdSkinData = skinPart(noteSkin, 'holdsplashes');
-		popupsData = NoteSkins.read(noteSkin, 'popups');
+		popupsData = NoteSkinLoader.read(noteSkin, 'popups');
 
 		judge.load(PlayStateConfig.comboSkin);
 
