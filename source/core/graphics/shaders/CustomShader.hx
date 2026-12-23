@@ -7,6 +7,10 @@ import flixel.addons.display.FlxRuntimeShader;
 class CustomShader {
 	static var appliedFilters:Map<Camera, Array<ShaderFilter>> = new Map();
 
+	public static function fromString(code:String):FlxRuntimeShader {
+		return new FlxRuntimeShader(code);
+	}
+
 	public static function loadShader(name:String):FlxRuntimeShader {
 		var shaderPath = Paths.shader('$name');
 		return new FlxRuntimeShader(sys.io.File.getContent(shaderPath));
@@ -16,8 +20,8 @@ class CustomShader {
 		return applyToCameras(name, [cam]);
 	}
 
-	public static function applyToCameras(name:String, cameras:Array<Camera>):FlxRuntimeShader {
-		var sh = loadShader(name);
+	public static function applyToCameras(shader:Dynamic, cameras:Array<Camera>):FlxRuntimeShader {
+		var sh:FlxRuntimeShader = Std.isOfType(shader, String) ? loadShader(shader) : cast shader;
 		if (sh == null)
 			return null;
 
