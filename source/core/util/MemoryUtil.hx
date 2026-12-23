@@ -1,20 +1,18 @@
 package core.util;
 
+import winapi.WindowsAPI;
+import openfl.system.System;
+
 /**
  * Retrieves the RAM usage values ​​for the process.
  * Code is inspired by V-Slice.
  */
-@:cppFileCode('
-#if defined(HX_WINDOWS)
-#include <windows.h>
-#include <psapi.h>
-#elif defined(HX_MACOS)
-#include <mach/mach.h>
-#endif
-')
+#if mac
+@:cppFileCode('#include <mach/mach.h>')
+#end
 @:nullSafety
 class MemoryUtil {
-	public static var IMPLEMENTED_TASK:Bool = true;
+	public static var IMPLEMENTED_TASK:Bool = #if (windows || mac || linux || android) true #else false #end;
 
 	/**
 	 * @return The current task memory for the game process.
@@ -23,12 +21,7 @@ class MemoryUtil {
 		var memUsage:Float = 0.0;
 
 		#if windows
-		untyped __cpp__('
-			PROCESS_MEMORY_COUNTERS pmc;
-			if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) {
-				{0} = (double)pmc.WorkingSetSize;
-			}
-		', memUsage);
+		memUsage = WindowsAPI.obtainGameRAM();
 		#elseif mac
 		untyped __cpp__('
 			mach_task_basic_info_data_t info;
@@ -59,8 +52,6 @@ class MemoryUtil {
 				input.close();
 			} catch (_:Dynamic) {}
 		}
-		#else
-		IMPLEMENTED_TASK = false;
 		#end
 
 		return memUsage;
@@ -70,5 +61,5 @@ class MemoryUtil {
 	 * @return The current GC memory for the game process.
 	 */
 	public static function getGCMemory():Float
-		return openfl.system.System.totalMemoryNumber;
+		return System.totalMemoryNumber;
 }

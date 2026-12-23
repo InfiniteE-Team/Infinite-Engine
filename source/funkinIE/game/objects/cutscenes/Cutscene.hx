@@ -1,5 +1,6 @@
 package funkinIE.game.objects.cutscenes;
 
+import core.assets.Library;
 import flixel.tweens.FlxTween;
 
 class Cutscene {
@@ -33,6 +34,7 @@ class Cutscene {
 		video.onFormatSetup.add(() -> {
 			if (video?.bitmapData == null)
 				return;
+
 			var d = video.bitmapData;
 			var s = Math.min(FlxG.width / d.width, FlxG.height / d.height);
 			video.setGraphicSize(d.width * s, d.height * s);
@@ -121,7 +123,7 @@ class Cutscene {
 	}
 
 	static function resolve(songFolder:String, slot:String):Null<String> {
-		var local = core.assets.Library.findLib('game/songs/$songFolder/videos/$slot.mp4');
+		var local = Library.findLib('game/songs/$songFolder/videos/$slot.mp4');
 		if (local != null)
 			return local;
 
