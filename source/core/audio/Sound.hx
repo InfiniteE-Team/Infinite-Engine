@@ -5,6 +5,7 @@ import openfl.media.Sound as OpenFLSound;
 import core.system.Memory;
 import lime.media.vorbis.VorbisFile;
 import lime.media.AudioBuffer;
+import lime.media.AudioSource;
 
 enum abstract SoundType(String) from String to String {
 	var SOUND = "SOUND";
@@ -123,5 +124,63 @@ class Sound extends FlxSound {
 			trace('Sound: openStream error ($absPath): $e');
 		}
 		return null;
+	}
+
+	// lime 8.4.0 lmao
+	public static function playTogether(sounds:Array<Sound>, startTimeMs:Float = 0):Bool {
+		if (sounds == null || sounds.length == 0)
+			return false;
+
+		var valid:Array<Sound> = [];
+		for (s in sounds) {
+			if (s == null)
+				continue;
+			s.updateVolume();
+			if (s.playbackRate != 1.0)
+				s.pitch = s.playbackRate;
+			s.time = startTimeMs;
+			valid.push(s);
+		}
+		if (valid.length == 0)
+			return false;
+
+		#if (lime && !flash)
+		var sources:Array<AudioSource> = [];
+		for (s in valid) {
+			var src = s.getLimeAudioSource();
+			if (src == null) {
+				s.play(false, startTimeMs);
+				src = s.getLimeAudioSource();
+			}
+			if (src != null) {
+				src.currentTime = Std.int(startTimeMs);
+				sources.push(src);
+			}
+		}
+
+		if (sources.length == valid.length && sources.length > 1) {
+			AudioSource.playTogether(sources);
+			return true;
+		}
+		#end
+
+		for (s in valid)
+			s.play(false, startTimeMs);
+
+		return false;
+	}
+
+	public function getLimeAudioSource():Null<AudioSource> {
+		#if (lime && !flash)
+		var ch:Dynamic = Reflect.getProperty(this, "_channel");
+		if (ch == null)
+			return null;
+		var src:Dynamic = Reflect.getProperty(ch, "__source");
+		if (src == null)
+			src = Reflect.getProperty(ch, "_source");
+		return Std.isOfType(src, AudioSource) ? cast src : null;
+		#else
+		return null;
+		#end
 	}
 }

@@ -1,12 +1,13 @@
 package funkinIE.game.controllers.events;
 
 import core.schema.data.song.SongData.EventsData;
+import funkinIE.game.objects.cutscenes.SafeVideoSprite;
 
 // videos the chart plays with "Play Video": loaded when the song loads, played on their event, paused with the song -JloorDev
 class SongVideos {
 	#if VIDEO_ALLOWED
-	var ready:Map<String, Array<funkinIE.game.objects.cutscenes.SafeVideoSprite>> = new Map();
-	var playing:Array<funkinIE.game.objects.cutscenes.SafeVideoSprite> = [];
+	var ready:Map<String, Array<SafeVideoSprite>> = new Map();
+	var playing:Array<SafeVideoSprite> = [];
 	#end
 
 	public function new() {}
@@ -27,11 +28,16 @@ class SongVideos {
 			return false;
 
 		var ps = PlayState.instance;
-		video.cameras = [switch (camera) {
-			case 'game': ps.camGame;
-			case 'hud': ps.camHUD;
-			default: ps.camOther;
-		}];
+		video.cameras = [
+			switch (camera) {
+				case 'game':
+					ps.camGame;
+				case 'hud':
+					ps.camHUD;
+				default:
+					ps.camOther;
+			}
+		];
 		video.visible = true;
 		ps.add(video);
 		playing.push(video);
@@ -70,25 +76,25 @@ class SongVideos {
 	}
 
 	#if VIDEO_ALLOWED
-	function prepare(name:String, keep:Bool = true):Null<funkinIE.game.objects.cutscenes.SafeVideoSprite> {
+	function prepare(name:String, keep:Bool = true):Null<SafeVideoSprite> {
 		var path = Paths.video(name) ?? Paths.video('videos/$name');
 		if (path == null) {
 			Console.log('SongVideos: video "$name" not found in videos/', true);
 			return null;
 		}
-		var video = new funkinIE.game.objects.cutscenes.SafeVideoSprite();
+		var video = new SafeVideoSprite();
 		video.scrollFactor.set(0, 0);
 		video.visible = false;
-		video.bitmap.onFormatSetup.add(() -> {
-			if (video.bitmap?.bitmapData == null)
+		video.onFormatSetup.add(() -> {
+			if (video.bitmapData == null)
 				return;
-			var data = video.bitmap.bitmapData;
+			var data = video.bitmapData;
 			var scale = Math.min(FlxG.width / data.width, FlxG.height / data.height);
 			video.setGraphicSize(data.width * scale, data.height * scale);
 			video.updateHitbox();
 			video.screenCenter();
 		});
-		video.bitmap.onEndReached.add(() -> finish(video));
+		video.onEndReached.add(() -> finish(video));
 		if (!video.load(sys.FileSystem.fullPath(path))) {
 			Console.log('SongVideos: could not load "$path"', true);
 			video.destroy();
@@ -102,7 +108,7 @@ class SongVideos {
 		return video;
 	}
 
-	function finish(video:funkinIE.game.objects.cutscenes.SafeVideoSprite):Void {
+	function finish(video:SafeVideoSprite):Void {
 		playing.remove(video);
 		PlayState.instance?.remove(video, true);
 		video.stop();

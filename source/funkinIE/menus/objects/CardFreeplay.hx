@@ -42,7 +42,7 @@ class CardFreeplay extends flixel.group.FlxSpriteContainer {
 		songText = new flixel.text.FlxText(windowX, 65, 0, songName);
 		songText.setFormat(Paths.font('5by7.ttf'), 38, 0xFFFFFFFF);
 		@:privateAccess songText.textField.filters = [
-			new GlowFilter(flixel.util.FlxColor.fromString('#001b3a'), 1.0, 10, 10, 100, BitmapFilterQuality.MEDIUM)
+			new GlowFilter(flixel.util.FlxColor.fromString('#001b3a'), 0.8, 6, 6, 1.5, BitmapFilterQuality.MEDIUM)
 		];
 		songText.clipRect = new flixel.math.FlxRect(0, 0, windowW, 80);
 		songText.antialiasing = SaveData.data.antialiasing;

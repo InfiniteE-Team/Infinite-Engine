@@ -51,7 +51,6 @@
 
 	<haxelib name="ale-json" />
 
-	<haxelib name="hxvlc" if="VIDEO_ALLOWED" />
 	<haxelib name="hxdiscord_rpc" if="DISCORD_ALLOWED" />
 	<haxelib name="sl-windows-api" if="windows" />
 

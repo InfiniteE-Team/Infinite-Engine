@@ -1,79 +1,72 @@
 package funkinIE.game.objects.cutscenes;
 
-#if VIDEO_ALLOWED
-// hxvlc's video sprite made safe to stop and destroy at any time; every video sprite in the engine builds on it -JloorDev
-class SafeVideoSprite extends hxvlc.flixel.FlxVideoSprite {
-	// libvlc deadlocks when a video that was played but never got its format (play() then pause() right away, like
-	// obliterated's cutscene) is stopped or released: its video thread wakes up inside the format setup wanting the
-	// player lock stop is holding. So until the format arrives, stop/destroy only mute and hide it and finish after. -JloorDev
-	var played:Bool = false;
-	var formatReady:Bool = false;
-	var pendingStop:Bool = false;
-	var pendingDestroy:Bool = false;
+import core.video.LimeVideoBridge;
 
-	// destroyed by a script but still waiting on VLC; kept here so nothing collects them meanwhile -JloorDev
-	static var parked:Array<SafeVideoSprite> = [];
+#if VIDEO_ALLOWED
+class SafeVideoSprite extends LimeVideoBridge {
+	public var bitmap(get, never):SafeVideoSprite;
+
+	public var onFormatSetupCompat(get, never):flixel.util.FlxSignal.FlxTypedSignal<Void->Void>;
+	public var onEndReachedCompat(get, never):flixel.util.FlxSignal.FlxTypedSignal<Void->Void>;
+	public var onEncounteredErrorCompat(get, never):flixel.util.FlxSignal.FlxTypedSignal<String->Void>;
+
+	public var volume(get, set):Float;
+
+	var _volumeValue:Float = 1.0;
 
 	public function new(?x:Float = 0, ?y:Float = 0) {
-		super(x, y);
-		antialiasing = SaveData.data.antialiasing;
-		bitmap.onFormatSetup.add(onFormatReady);
+		super(x, y, SaveData.data.antialiasing);
 	}
 
-	override public function play():Bool {
-		played = true;
-		return super.play();
-	}
-
-	override public function stop():Void {
-		if (waitingOnVlc()) {
-			pendingStop = true;
-			hush();
-			return;
+	public function load(path:String, ?options:Array<String>):Bool {
+		var loop = false;
+		if (options != null) {
+			for (opt in options) {
+				if (opt != null && opt.indexOf('input-repeat=') == 0) {
+					loop = true;
+					break;
+				}
+			}
 		}
-		super.stop();
+		return loadVideo(path, loop);
 	}
 
-	override public function destroy():Void {
-		if (waitingOnVlc()) {
-			pendingDestroy = true;
-			hush();
-			kill();
-			if (!parked.contains(this))
-				parked.push(this);
-			return;
-		}
-		super.destroy();
+	public function play():Bool {
+		return playVideo();
 	}
 
-	inline function waitingOnVlc():Bool
-		return played && !formatReady && bitmap != null;
-
-	// muted and hidden, and running so VLC can finish setting up the format -JloorDev
-	function hush():Void {
-		visible = false;
-		bitmap.volume = 0;
-		bitmap.resume();
+	public function pause():Void {
+		pauseVideo();
 	}
 
-	// this fires with hxvlc's texture lock held, the real stop goes on the next frame -JloorDev
-	function onFormatReady():Void {
-		formatReady = true;
-		if (pendingStop || pendingDestroy)
-			haxe.Timer.delay(finishPending, 0);
+	public function resume():Void {
+		resumeVideo();
 	}
 
-	function finishPending():Void {
-		if (pendingDestroy) {
-			pendingDestroy = false;
-			pendingStop = false;
-			parked.remove(this);
-			super.stop();
-			super.destroy();
-		} else if (pendingStop) {
-			pendingStop = false;
-			super.stop();
-		}
+	public function stop():Void {
+		stopVideo();
+	}
+
+	function get_bitmap():SafeVideoSprite {
+		return this;
+	}
+
+	function get_onFormatSetupCompat()
+		return onFormatSetup;
+
+	function get_onEndReachedCompat()
+		return onEndReached;
+
+	function get_onEncounteredErrorCompat()
+		return onEncounteredError;
+
+	function get_volume():Float
+		return _volumeValue;
+
+	function set_volume(v:Float):Float {
+		_volumeValue = v;
+		setVolume(v);
+		return _volumeValue;
 	}
 }
 #end

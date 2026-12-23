@@ -90,9 +90,20 @@ class SongAudio extends FlxTypedGroup<FlxSound> {
 	public function playAll():Void {
 		if (inst == null)
 			return;
-		vocalsAudio.setTime(inst.time);
-		forEachAlive(function(s:FlxSound) if (s != null)
-			s.play());
+
+		var startTime = inst.time;
+		vocalsAudio.setTime(startTime);
+
+		var stems:Array<Sound> = [];
+		forEachAlive(function(s:FlxSound) {
+			var sound = Std.isOfType(s, Sound) ? cast(s, Sound) : null;
+			if (sound != null)
+				stems.push(sound);
+			else if (s != null)
+				s.play();
+		});
+
+		Sound.playTogether(stems, startTime);
 	}
 
 	public function volumeVocs(SONG:SongConfig, isMiss:Bool, elapsed:Float):Void

@@ -2,8 +2,20 @@
     "dependencies": [
         {
             "name": "lime",
-            "type": "haxelib",
-            "version": "8.3.2"
+            "type": "git",
+            "url": "https://github.com/openfl/lime"
+        },
+        {
+            "name": "format",
+            "type": "haxelib"
+        },
+        {
+            "name": "hxp",
+            "type": "haxelib"
+        },
+        {
+            "name": "crossbyte",
+            "type": "haxelib"
         },
         {
             "name": "openfl",
@@ -46,11 +58,6 @@
             "name": "libhxcpp",
             "type": "haxelib",
             "version": "6.0.4"
-        },
-        {
-            "name": "hxvlc",
-            "type": "haxelib",
-            "version": "2.3.5"
         },
         {
             "name": "hxdiscord_rpc",

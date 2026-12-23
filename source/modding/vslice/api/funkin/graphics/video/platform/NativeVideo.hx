@@ -1,6 +1,6 @@
 package funkin.graphics.video.platform;
 
-#if (hxvlc && VIDEO_ALLOWED)
+#if VIDEO_ALLOWED
 import funkin.graphics.video.FunkinVideoSprite;
 
 class NativeVideo extends FunkinVideoSprite implements IPlatformVideo {
@@ -17,14 +17,12 @@ class NativeVideo extends FunkinVideoSprite implements IPlatformVideo {
 		if (assetPath == null || assetPath == '')
 			return false;
 
-		precache(assetPath, getVideoFileOptions());
-
-		if (bitmap == null) {
+		if (!load(assetPath, getVideoFileOptions())) {
 			trace('Could not load native video!');
 			return false;
 		}
 
-		bitmap.onVideoFormatSetup.add(function():Void {
+		bitmap.onFormatSetup.add(function():Void {
 			if (bitmap != null && bitmap.bitmapData != null) {
 				final scale:Float = Math.min(FlxG.width / bitmap.bitmapData.width, FlxG.height / bitmap.bitmapData.height);
 				setGraphicSize(bitmap.bitmapData.width * scale, bitmap.bitmapData.height * scale);
@@ -63,8 +61,8 @@ class NativeVideo extends FunkinVideoSprite implements IPlatformVideo {
 	public function restartPlayback():Void {
 		if (bitmap == null)
 			return;
-		bitmap.time = 0;
-		resume();
+		stop();
+		play();
 	}
 
 	public function pausePlayback():Void {

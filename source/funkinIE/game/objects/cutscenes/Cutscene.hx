@@ -30,17 +30,17 @@ class Cutscene {
 		video = new SafeVideoSprite();
 		video.scrollFactor.set(0, 0);
 
-		video.bitmap.onFormatSetup.add(() -> {
-			if (video?.bitmap?.bitmapData == null)
+		video.onFormatSetup.add(() -> {
+			if (video?.bitmapData == null)
 				return;
-			var d = video.bitmap.bitmapData;
+			var d = video.bitmapData;
 			var s = Math.min(FlxG.width / d.width, FlxG.height / d.height);
 			video.setGraphicSize(d.width * s, d.height * s);
 			video.updateHitbox();
 			video.screenCenter();
 		});
 
-		video.bitmap.onEndReached.add(() -> {
+		video.onEndReached.add(() -> {
 			skip();
 		});
 

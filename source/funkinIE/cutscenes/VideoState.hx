@@ -1,58 +1,47 @@
 package funkinIE.cutscenes;
 
 #if VIDEO_ALLOWED
-import hxvlc.util.Handle;
-import hxvlc.flixel.FlxVideo;
+import core.video.LimeVideoBridge;
 
-class VideoState extends FlxVideo {
+class VideoState extends LimeVideoBridge {
 	public var finishCallback:Void->Void;
 	public var errorCallback:String->Void;
 	public var loadCallback:Void->Void;
 
-	public var isLoaded:Bool = false;
-
 	override public function new(path:String, ?loop:Bool = false, ?smoothing:Bool = true, ?loadCallback:Void->Void, ?finishCallback:Void->Void,
 			?errorCallback:String->Void) {
-		super(smoothing);
+		super(0, 0, smoothing);
 		this.loadCallback = loadCallback;
 		this.finishCallback = finishCallback;
 		this.errorCallback = errorCallback;
-
 		init(path, loop);
 	}
 
-	function init(path:String, loop:Bool) {
-		Handle.initAsync(function(success:Bool):Void {
-			if (!success)
-				return;
-
-			onEncounteredError.add(function(message:String) {
-				Console.log('VLC not load: $message', true);
-
-				if (errorCallback != null)
-					errorCallback(message);
-			});
-
-			onEndReached.add(function() {
-				if (finishCallback != null)
-					finishCallback();
-			});
-
-			onFormatSetup.add(function():Void {
-				isLoaded = true;
-
-				if (loadCallback != null)
-					loadCallback();
-			});
-
-			try {
-				if (load(path, loop ? ['input-repeat=65545'] : null)) {
-					play();
-				}
-			} catch (e:Dynamic) {
-				Console.log('VLC not load!: $e', true);
-			}
+	function init(path:String, loop:Bool):Void {
+		onEncounteredError.add(function(message:String) {
+			Console.log('Video not load: $message', true);
+			if (errorCallback != null)
+				errorCallback(message);
 		});
+
+		onEndReached.add(function() {
+			if (finishCallback != null)
+				finishCallback();
+		});
+
+		onFormatSetup.add(function():Void {
+			isLoaded = true;
+			if (loadCallback != null)
+				loadCallback();
+		});
+
+		try {
+			if (loadVideo(path, loop)) {
+				playVideo();
+			}
+		} catch (e:Dynamic) {
+			Console.log('Video not load!: $e', true);
+		}
 	}
 }
 #end
