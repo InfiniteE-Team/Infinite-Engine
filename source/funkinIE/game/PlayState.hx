@@ -115,7 +115,6 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 				camSubtitles = new Camera();
 				camSubtitles.bgColor.alpha = 0;
 				cameraController = new CameraController(camGame, camHUD);
-				titleGameplay();
 				setDiscordPresence();
 			case 2:
 				subtitleManager = new Subtitle();
@@ -214,9 +213,6 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		});
 		#end
 	}
-
-	inline function titleGameplay()
-		lime.app.Application.current.window.title = modding.mods.ModData.ModConfig.title + " - Song: " + curSong;
 
 	public function addCameras() {
 		if (camGame != null)
@@ -325,8 +321,10 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 	public function applyStageProps(char:Character, id:String):Void {
 		if (char == null || stage == null)
 			return;
-		stage.applyCharProps(char, id);
-		var stageProps = stage.charProps.get(id);
+
+		var role = Lambda.find(SONG.chars, c -> c.id == char.id)?.role;
+		stage.applyCharProps(char, char.id, role);
+		var stageProps = stage.findCharProps(char, char.id, role);
 		if (stageProps?.camPos != null) {
 			char.cameraOffset.x += stageProps.camPos[0];
 			char.cameraOffset.y += stageProps.camPos[1];

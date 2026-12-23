@@ -18,6 +18,7 @@ typedef CharacterData = {
 typedef MetaData = {
 	var ?isPlayer:Bool;
 	var ?flipAsPlayer:Bool;
+	var ?ids:Array<String>; // ids stages/charts, etc
 }
 
 // gameplay for chars

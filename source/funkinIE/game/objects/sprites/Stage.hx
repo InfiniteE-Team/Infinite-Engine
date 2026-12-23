@@ -4,6 +4,7 @@ import flixel.FlxBasic;
 import core.graphics.sprites.FunkinSprite;
 import core.schema.data.game.objects.StageData;
 import flixel.group.FlxGroup.FlxTypedGroup;
+import funkinIE.game.controllers.CharacterController;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end
@@ -197,11 +198,11 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 		var ctrl = funkinIE.game.PlayState.instance?.chars;
 		if (ctrl == null)
 			return null;
-		if (funkinIE.game.controllers.CharacterController.namesPlayer.contains(role))
+		if (CharacterController.namesPlayer.contains(role))
 			return ctrl.boyfriend;
-		if (funkinIE.game.controllers.CharacterController.namesOpponent.contains(role))
+		if (CharacterController.namesOpponent.contains(role))
 			return ctrl.dad;
-		if (funkinIE.game.controllers.CharacterController.namesGf.contains(role))
+		if (CharacterController.namesGf.contains(role))
 			return ctrl.gf;
 
 		for (m in charLayer.members) {
@@ -212,8 +213,38 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 		return null;
 	}
 
-	public function applyCharProps(char:FunkinSprite, id:String) {
-		var props = charProps.get(id);
+	// order: chart ID, character name, their JSON IDs, and finally the role
+	public function findCharProps(char:FunkinSprite, id:String, ?role:String):Null<StageElement> {
+		var names:Array<String> = [id];
+
+		var character = Std.downcast(char, Character);
+		if (character != null) {
+			names.push(character.curCharacter);
+			var aliases = character.characterData?.meta?.ids;
+			if (aliases != null)
+				names = names.concat(aliases);
+		}
+
+		for (name in names)
+			if (charProps.exists(name))
+				return charProps.get(name);
+
+		if (role != null)
+			for (group in [
+				CharacterController.namesPlayer,
+				CharacterController.namesOpponent,
+				CharacterController.namesGf
+			])
+				if (group.contains(role))
+					for (name in group)
+						if (charProps.exists(name))
+							return charProps.get(name);
+
+		return null;
+	}
+
+	public function applyCharProps(char:FunkinSprite, id:String, ?role:String) {
+		var props = findCharProps(char, id, role);
 		if (props == null) {
 			Console.log('Not exist chars $id', true);
 			return;

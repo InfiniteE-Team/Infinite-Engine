@@ -116,6 +116,20 @@ class CharacterController extends FunkinSpriteRegistry {
 		}
 	}
 
+	// first the chart ID, then the character's name or the IDs from their JSON
+	override public function get(id:String):Null<core.graphics.sprites.FunkinSprite> {
+		var exact = super.get(id);
+		if (exact != null || id == null)
+			return exact;
+
+		for (list in [opponentChars, playerChars, gfChars])
+			for (char in list)
+				if (char.curCharacter == id || char.characterData?.meta?.ids?.contains(id) == true)
+					return char;
+
+		return null;
+	}
+
 	public function loadCharacter(id:String, name:String, role:String, targetGroup:FlxTypedGroup<flixel.FlxBasic>, script:ScriptHandler):Character {
 		if (hasId(id))
 			return cast(get(id), Character);
