@@ -1,6 +1,9 @@
 package core.util;
 
+#if windows
 import winapi.WindowsAPI;
+#end
+
 import openfl.system.System;
 
 /**
