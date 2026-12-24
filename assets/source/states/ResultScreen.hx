@@ -51,6 +51,11 @@ class ResultScreen extends ScriptState {
 		bg.scrollFactor.set();
 		add(bg);
 
+		var bg2:FunkinSprite = new FunkinSprite(0, 0, true).loadGraphic(Paths.image('menus/menuBG'));
+		bg2.alpha = 0.6;
+		bg2.screenCenter();
+		add(bg2);
+
 		var soundSystem:FunkinSprite = new FunkinSprite(-15, -200, true);
 		soundSystem.frames = Paths.animated('menus/resultScreen/sound-system');
 		soundSystem.antialiasing = SaveData.data.antialiasing;
@@ -278,10 +283,13 @@ class ResultScreen extends ScriptState {
 
 		new FlxTimer().start(3.687, function(_) {
 			MasterAudio.playMusic(Paths.music('menus/resultScreen/$ratingPath/results'), 0.6, 126);
+
 			new FlxTimer().start(0.3, function(_) {
 				FlxTween.tween(rating, {x: FlxG.width * 0.6}, 0.6, {ease: FlxEase.elasticInOut});
+
 				new FlxTimer().start(0.4, function(_) {
 					FlxG.sound.play(Paths.sound('menus/confirmMenu'));
+
 					if (SaveData.data.flashingLights)
 						FlxG.camera.flash(0xFFFFFFFF, 0.4);
 				});

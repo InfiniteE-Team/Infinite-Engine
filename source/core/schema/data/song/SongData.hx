@@ -16,11 +16,14 @@ typedef MetaData = {
 	var ?instPrefix:Null<String>;
 	var ?vocPrefix:Null<String>;
 	var ?vocs:Null<Array<String>>;
+
+	// var ?comboSkin:String;
 }
 
 typedef GameplayData = {
 	var chars:Array<CharDataJson>;
 	var events:Array<EventsData>;
+	var ?ownEvents:Bool;
 }
 
 typedef CharDataJson = {

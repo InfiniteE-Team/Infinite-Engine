@@ -7,6 +7,7 @@ import core.util.SpriteUtil;
 import flixel.graphics.FlxGraphic;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.graphics.frames.FlxFramesCollection;
+import openfl.utils.Assets;
 
 /**
  * Handles the caching, GPU VRAM uploading, and cleanup of textures and sounds
@@ -177,7 +178,9 @@ class Memory {
 	public static function clearModCache(force:Bool = false):Void {
 		var pathsToRemove = [
 			for (k => v in pathCache)
-				if (v == null || v.startsWith(Library.modsFolder) #if V_SLICE_SUPPORT || modding.vslice.VSliceUtil.ownsPath(v, Library.baseFolder) #end) k
+				if (v == null
+					|| v.startsWith(Library.modsFolder) #if V_SLICE_SUPPORT
+						|| modding.vslice.VSliceUtil.ownsPath(v, Library.baseFolder) #end) k
 		];
 		for (trash in pathsToRemove)
 			pathCache.remove(trash);
@@ -412,9 +415,73 @@ class Memory {
 			core.graphics.sprites.FunkinSprite.cacheOffsets.clear();
 		core.graphics.sprites.FunkinSprite.clearMissingCaches();
 		try {
-			openfl.utils.Assets.cache.clear();
+			Assets.cache.clear();
 		} catch (e:Dynamic) {}
 		openfl.system.System.gc();
+	}
+
+	/**
+	 * Remove from the cache only the items that originated from the files that have changed. 
+	 * Destroy textures: call this when no state is using them anymore.
+	 */
+	public static function evict(changed:Array<String>):Void {
+		pathCache.clear();
+		persistentPathCache.clear();
+
+		var files:Array<String> = [for (file in changed) normalizePath(file)];
+
+		for (key in [for (k in cache.keys()) if (comesFrom(k, files)) k]) {
+			var asset:Null<Dynamic> = cache.get(key);
+			cache.remove(key);
+			kept.remove(key);
+			@:nullSafety(Off)
+			if (asset is FlxFramesCollection) {
+				var frames:FlxFramesCollection = cast asset;
+				if (frames.parent != null)
+					FlxG.bitmap.remove(frames.parent);
+			} else if (asset is FlxGraphic)
+				FlxG.bitmap.remove(cast asset);
+		}
+
+		for (key in [for (k in graphicCache.keys()) if (comesFrom(k, files)) k]) {
+			var graphic = graphicCache.get(key);
+			graphicCache.remove(key);
+			kept.remove(key);
+			@:nullSafety(Off)
+			if (graphic != null)
+				FlxG.bitmap.remove(graphic);
+		}
+
+		for (key in [for (k in Sound.streamedCache.keys()) if (comesFrom(k, files)) k]) {
+			Sound.streamedCache.remove(key);
+			kept.remove(key);
+		}
+
+		for (file in changed)
+			FlxG.bitmap.removeByKey(file);
+
+		soundSizes.clear();
+		core.schema.data.game.objects.NoteSkinData.NoteSkinDataConfig.clearCache();
+
+		if (core.graphics.sprites.FunkinSprite.cacheOffsets != null)
+			core.graphics.sprites.FunkinSprite.cacheOffsets.clear();
+		core.graphics.sprites.FunkinSprite.clearMissingCaches();
+		try {
+			Assets.cache.clear();
+		} catch (e:Dynamic) {}
+	}
+
+	static function normalizePath(path:String):String
+		return haxe.io.Path.normalize(sys.FileSystem.absolutePath(path));
+
+	static function comesFrom(key:String, files:Array<String>):Bool {
+		var abs:String = normalizePath(key);
+		var stem:String = haxe.io.Path.withoutExtension(abs);
+		for (file in files) {
+			if (file == abs || haxe.io.Path.directory(file) == abs || haxe.io.Path.withoutExtension(file) == stem)
+				return true;
+		}
+		return false;
 	}
 
 	public static function clearGlobalCache(includeKept:Bool = false):Void {

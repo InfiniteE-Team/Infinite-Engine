@@ -22,6 +22,9 @@ class JsonWatcher {
 		callbacks.push(callback ?? FlxG.resetState);
 	}
 
+	public static function isWatching(path:String):Bool
+		return paths.contains(path);
+
 	public static function watchAndRead<T>(path:String, ?callback:Void->Void):Null<T> {
 		watch(path, callback);
 		return FormatJson.readJson(path);

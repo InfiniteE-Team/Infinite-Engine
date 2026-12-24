@@ -519,6 +519,7 @@ class ModsState extends MusicBeatState {
 					#end
 					#if HSCRIPT_ALLOWED
 					modding.scripting.ScriptModule.clearCache();
+					modding.scripting.ScriptsGlobals.instance?.onCloseMod();
 					#end
 
 					FlxG.switchState(() -> new core.ConfigMain());

@@ -39,6 +39,9 @@ class SongConfig {
 		if (Paths.exists(candidate))
 			osuPath = candidate;
 
+		var nativeMeta:Bool = false;
+		var nativeChart:Bool = false;
+
 		if (osuPath != null) {
 			songData = ChartPorter.tryConvertOsu(osuPath);
 			Console.log('SongData: load Song path: $osuPath');
@@ -58,9 +61,10 @@ class SongConfig {
 			if (meta == null)
 				meta = VSliceUtil.baseMetadata(songFolder, diff);
 
+			nativeMeta = raw.meta != null;
+			nativeChart = raw.gameplay != null;
 			var converted = ChartPorter.tryConvert(raw, diff, meta);
 			songData = converted ?? cast raw;
-			loadSeparateMeta(raw, songFolder);
 
 			if (raw.lbase != null) {
 				lbase = cast raw.lbase;
@@ -73,7 +77,8 @@ class SongConfig {
 		if (songData == null)
 			return;
 
-		loadSeparateEvents(songFolder);
+		applyExternalMeta(rel -> Library.findLib('game/songs/$songFolder/$rel'), diff, nativeMeta);
+		loadSeparateEvents(rel -> Library.findLib('game/songs/$songFolder/$rel'), diff, nativeChart);
 
 		songName = songData.meta.song ?? 'Fresh';
 		bpmSong = songData.meta.bpm ?? 120;
@@ -100,14 +105,20 @@ class SongConfig {
 		}
 	}
 
-	public static function getSongName(songFolder:String):String {
-		var metaPath = Library.findLib('game/songs/$songFolder/meta.json');
-		if (metaPath != null) {
-			var file:Dynamic = FormatJson.readJson(metaPath);
-			if (file?.displayName != null)
-				return file.displayName;
-			if (file?.song != null)
-				return file.song;
+	public static function getSongName(songFolder:String, ?diff:String):String {
+		var resolve = (rel:String) -> Library.findLib('game/songs/$songFolder/$rel');
+
+		var layers:Array<Dynamic> = [];
+		if (diff != null) {
+			layers.push(FormatJson.readJson(resolve('charts/$diff.json'))?.meta);
+			layers.push(FormatJson.readJson(resolve('meta/$diff.json')));
+		}
+		layers.push(FormatJson.readJson(resolve('meta.json')));
+
+		for (layer in layers) {
+			var name:Null<String> = layer?.displayName ?? layer?.song;
+			if (name != null)
+				return name;
 		}
 
 		if (VSliceUtil.active() != null) {
@@ -135,6 +146,9 @@ class SongConfig {
 		var chartsPath = '$folderPath/charts';
 		var chartPath = '$chartsPath/$diff.json';
 
+		var nativeMeta:Bool = false;
+		var nativeChart:Bool = false;
+
 		var osuPath = '$chartsPath/$diff.osu';
 		if (Paths.exists(osuPath))
 			songData = ChartPorter.tryConvertOsu(osuPath);
@@ -146,17 +160,8 @@ class SongConfig {
 			if (raw == null)
 				return;
 
-			var metaPath = '$folderPath/meta.json';
-			if (Paths.exists(metaPath)) {
-				var file:Dynamic = FormatJson.readJson(metaPath);
-				if (file != null) {
-					var base:Dynamic = raw.meta ?? {};
-					for (key in Reflect.fields(file))
-						Reflect.setField(base, key, Reflect.field(file, key));
-					raw.meta = base;
-				}
-			}
-
+			nativeMeta = raw.meta != null;
+			nativeChart = raw.gameplay != null;
 			var converted = ChartPorter.tryConvert(raw, diff, null);
 			songData = converted ?? cast raw;
 		}
@@ -164,18 +169,9 @@ class SongConfig {
 		if (songData == null)
 			return;
 
-		var eventsPath = '$folderPath/events.json';
-		if (Paths.exists(eventsPath)) {
-			var raw:Dynamic = FormatJson.readJson(eventsPath);
-			if (raw != null) {
-				var list:Dynamic = Std.isOfType(raw, Array) ? raw : Reflect.field(raw, 'events');
-				if (list != null && Std.isOfType(list, Array)) {
-					if (songData.gameplay == null)
-						songData.gameplay = cast {chars: [], events: []};
-					songData.gameplay.events = cast list;
-				}
-			}
-		}
+		applyExternalMeta(rel -> '$folderPath/$rel', diff, nativeMeta);
+
+		loadSeparateEvents(rel -> '$folderPath/$rel', diff, nativeChart);
 
 		songName = songData.meta.song ?? 'Fresh';
 		bpmSong = songData.meta.bpm ?? 120;
@@ -196,10 +192,16 @@ class SongConfig {
 		this.absolutePath = folderPath;
 	}
 
-	private function loadSeparateEvents(songFolder:String):Void {
-		var path = Library.findLib('game/songs/$songFolder/events.json');
+	private function loadSeparateEvents(resolve:String->Null<String>, diff:String, nativeChart:Bool):Void {
+		if (nativeChart && songData.gameplay != null) {
+			var own = songData.gameplay.events;
+			if (songData.gameplay.ownEvents == true || (own != null && own.length > 0))
+				return;
+		}
+
+		var path = resolve('events/$diff.json');
 		if (path == null || !Paths.exists(path))
-			return;
+			path = resolve('events.json');
 
 		var raw:Dynamic = FormatJson.readJson(path);
 		if (raw == null)
@@ -227,18 +229,25 @@ class SongConfig {
 		Console.log('SongData: events loaded from $path');
 	}
 
-	private function loadSeparateMeta(raw:Dynamic, songFolder:String):Void {
-		var path = Library.findLib('game/songs/$songFolder/meta.json');
-		if (path == null || !Paths.exists(path))
+	private function applyExternalMeta(resolve:String->Null<String>, diff:String, nativeMeta:Bool):Void {
+		var external:Dynamic = {};
+		mergeMeta(external, FormatJson.readJson(resolve('meta.json')));
+		mergeMeta(external, FormatJson.readJson(resolve('meta/$diff.json')));
+
+		var result:Dynamic = {};
+		mergeMeta(result, nativeMeta ? external : songData.meta);
+		mergeMeta(result, nativeMeta ? songData.meta : external);
+		songData.meta = cast result;
+	}
+
+	private static function mergeMeta(target:Dynamic, source:Dynamic):Void {
+		if (source == null)
 			return;
 
-		var file:Dynamic = FormatJson.readJson(path);
-		if (file == null)
-			return;
-
-		var base:Dynamic = raw.meta ?? {};
-		for (key in Reflect.fields(file))
-			Reflect.setField(base, key, Reflect.field(file, key));
-		raw.meta = base;
+		for (key in Reflect.fields(source)) {
+			var value:Dynamic = Reflect.field(source, key);
+			if (value != null)
+				Reflect.setField(target, key, value);
+		}
 	}
 }

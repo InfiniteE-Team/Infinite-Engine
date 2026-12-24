@@ -97,6 +97,14 @@ class GameplayEditor extends MusicBeatState {
 	static var resumeDirty:Bool = false;
 	static var resumePosition:Float = 0;
 	static var resumeRow:Int = 0;
+	static var resumeMetaTarget:String = 'chart';
+	static var resumeEventsTarget:String = 'chart';
+
+	var metaTarget:String = 'chart';
+
+	var eventsTarget:String = 'chart';
+
+	static final SAVE_TARGETS:Array<String> = ['chart', 'diff', 'song'];
 
 	var removeArmed:Int = -1;
 
@@ -176,6 +184,7 @@ class GameplayEditor extends MusicBeatState {
 	var isNewChart:Bool = false;
 
 	var hasAudio:Bool = false;
+	var audioDirty:Bool = false;
 	var songLength:Float = 0;
 
 	static final SILENT_MIN_MS:Float = 120000;
@@ -275,7 +284,7 @@ class GameplayEditor extends MusicBeatState {
 
 		#if DISCORD_ALLOWED
 		core.api.DiscordAPI.instance.setPresence({
-			details: "Editing " + SongConfig.getSongName(songDir),
+			details: "Editing " + SongConfig.getSongName(songDir, chartDiff),
 			state: 'Difficulty: ' + core.rhythm.DiffsUtils.difficulties[funkinIE.menus.FreeplayState.curDiff].toUpperCase(),
 			largeImageKey: "ge"
 		});
@@ -341,6 +350,8 @@ class GameplayEditor extends MusicBeatState {
 		resumeDirty = dirty;
 		resumePosition = RhythmCore.songPosition;
 		resumeRow = panelRow;
+		resumeMetaTarget = metaTarget;
+		resumeEventsTarget = eventsTarget;
 		folder = songDir;
 		diff = chartDiff;
 		prompt.close(false);
@@ -350,6 +361,8 @@ class GameplayEditor extends MusicBeatState {
 
 	function resumeAfterRestart():Void {
 		resumeActive = false;
+		metaTarget = resumeMetaTarget;
+		eventsTarget = resumeEventsTarget;
 		if (resumeDirty) {
 			dirty = true;
 			setStatus('Unsaved changes (${DesktopAPI.commandKey}+S to save)', 0xFFFFCC33);
@@ -430,9 +443,7 @@ class GameplayEditor extends MusicBeatState {
 		}
 	}
 
-	function buildEditor():Void {
-		prepareChart();
-
+	function setupAudio():Void {
 		add(songAudio);
 
 		Paths.currentSong = songDir;
@@ -450,6 +461,53 @@ class GameplayEditor extends MusicBeatState {
 			};
 		} else
 			Console.log('Error loading the audio');
+	}
+
+	function reloadAudio():Void {
+		audioDirty = false;
+		if (isPlaying)
+			togglePlay();
+
+		songAudio.stopAll();
+		remove(songAudio, true);
+		songAudio.destroy();
+		songAudio = new SongAudio();
+		setupAudio();
+
+		songLength = songLengthMs();
+		buildGrid(songLength);
+
+		if (hasAudio) {
+			songAudio.setTime(RhythmCore.songPosition);
+			applySpeed();
+		}
+
+		var missing:Array<String> = missingAudio();
+		if (missing.length > 0)
+			setStatus('Audio not found: ${missing.join(', ')}', 0xFFFF5555);
+	}
+
+	function missingAudio():Array<String> {
+		var names:Array<String> = ['Inst' + (SONG.instPrefix ?? '')];
+		if (SONG.needVoices) {
+			var vocs:Array<String> = [for (v in (SONG.vocs ?? [])) if (v != null && v != '') v];
+			if (vocs.length == 0)
+				names.push('Voices' + (SONG.vocPrefix ?? ''));
+			else
+				names = names.concat(vocs);
+		}
+
+		return names.filter(name -> {
+			while (Paths.songAudio(name) == null && name.lastIndexOf('-') > 0)
+				name = name.substr(0, name.lastIndexOf('-'));
+			return Paths.songAudio(name) == null;
+		});
+	}
+
+	function buildEditor():Void {
+		prepareChart();
+
+		setupAudio();
 
 		RhythmCore.reset(SONG.bpmSong);
 		tracker.reset();
@@ -556,6 +614,7 @@ class GameplayEditor extends MusicBeatState {
 		}
 
 		isNewChart = !chartOnDisk();
+		detectSaveTargets();
 
 		for (fix in ChartDefaults.repair(SONG.songData, songDir))
 			startupNotes.push(fix);
@@ -565,6 +624,38 @@ class GameplayEditor extends MusicBeatState {
 		SONG.speed = SONG.songData.meta.speed;
 		SONG.stage = SONG.songData.meta.stage ?? ChartDefaults.FALLBACK_STAGE;
 		SONG.chars = SONG.songData.gameplay.chars;
+	}
+
+	function detectSaveTargets():Void {
+		var raw:Dynamic = null;
+		var chartPath = Library.findLib('game/songs/$songDir/charts/$chartDiff.json');
+		if (chartPath != null && Paths.exists(chartPath))
+			raw = FormatJson.readJson(chartPath);
+
+		var events:Array<Dynamic> = raw?.gameplay?.events;
+		var ownEvents:Bool = raw?.gameplay?.ownEvents == true || (events != null && events.length > 0);
+
+		metaTarget = raw?.meta == null && hasDiffFile('meta') ? 'diff' : 'chart';
+		eventsTarget = !ownEvents && hasDiffFile('events') ? 'diff' : 'chart';
+	}
+
+	function hasDiffFile(kind:String):Bool {
+		var path = Library.findLib('game/songs/$songDir/$kind/$chartDiff.json');
+		return path != null && Paths.exists(path);
+	}
+
+	function targetName(kind:String, target:String):String {
+		return switch (target) {
+			case 'diff': '$kind/$chartDiff.json';
+			case 'song': '$kind.json (all diffs)';
+			default: 'inside the chart';
+		}
+	}
+
+	function cycleTarget(current:String, dir:Int):String {
+		var index:Int = SAVE_TARGETS.indexOf(current);
+		markDirty();
+		return SAVE_TARGETS[(index + dir + SAVE_TARGETS.length) % SAVE_TARGETS.length];
 	}
 
 	static final NEW_CHART_QUESTIONS:Array<String> = [
@@ -605,6 +696,8 @@ class GameplayEditor extends MusicBeatState {
 		SONG.songName = songDir;
 		SONG.songData.meta.song = songDir;
 		isNewChart = true;
+		metaTarget = 'chart';
+		eventsTarget = 'chart';
 
 		var bpm:Float = Std.parseFloat(newChartAnswers[2]);
 		applyBpm(Math.isNaN(bpm) || bpm <= 0 ? ChartDefaults.DEFAULT_BPM : bpm);
@@ -1723,7 +1816,12 @@ class GameplayEditor extends MusicBeatState {
 
 	function buildHeaders():Void {
 		headerGroup = new flixel.group.FlxGroup();
-		add(headerGroup);
+
+		var panelIndex:Int = panel != null ? members.indexOf(panel) : -1;
+		if (panelIndex >= 0)
+			insert(panelIndex, headerGroup);
+		else
+			add(headerGroup);
 
 		for (i in 0...columnLabels.length) {
 			var label = columnLabels[i];
@@ -1862,7 +1960,7 @@ class GameplayEditor extends MusicBeatState {
 				var onMod = modding.mods.ModsRegistry.onMod && modding.mods.ModsRegistry.currentMod != '';
 				var songDst = onMod ? 'mods/${modding.mods.ModsRegistry.currentMod}/game/songs/$folderName' : 'assets/game/songs/$folderName';
 
-				var existsInEngine = Paths.exists(songDst) || Library.findLib('game/songs/$folderName/meta.json') != null;
+				var existsInEngine = Paths.exists(songDst) || Library.findLib('game/songs/$folderName/charts') != null;
 
 				if (!existsInEngine) {
 					var audioSrc = '$path/audio';
@@ -1883,11 +1981,23 @@ class GameplayEditor extends MusicBeatState {
 								sys.io.File.copy(src, '$songDst/charts/$file');
 						}
 					}
+					for (dir in ['meta', 'events']) {
+						var dirSrc = '$path/$dir';
+						if (!Paths.exists(dirSrc))
+							continue;
+						ChartDefaults.makeDirs('$songDst/$dir');
+						for (file in sys.FileSystem.readDirectory(dirSrc)) {
+							var src = '$dirSrc/$file';
+							if (!sys.FileSystem.isDirectory(src))
+								sys.io.File.copy(src, '$songDst/$dir/$file');
+						}
+					}
 					for (file in ['meta.json', 'events.json']) {
 						var src = '$path/$file';
 						if (Paths.exists(src))
 							sys.io.File.copy(src, '$songDst/$file');
 					}
+					ChartDefaults.forgetSongPaths(folderName);
 					setStatus('Imported "$folderName" into engine.', 0xFF66DD66);
 				}
 
@@ -1933,31 +2043,42 @@ class GameplayEditor extends MusicBeatState {
 			SONG.songData.gameplay.events.sort((a, b) -> a.time < b.time ? -1 : (a.time > b.time ? 1 : 0));
 			var events = SONG.songData.gameplay.events;
 			var gameplayCopy:Dynamic = Reflect.copy(SONG.songData.gameplay);
-			Reflect.setField(gameplayCopy, 'events', []);
+			Reflect.deleteField(gameplayCopy, 'ownEvents');
 			var chartCopy:Dynamic = Reflect.copy(SONG.songData);
 			Reflect.setField(chartCopy, 'gameplay', gameplayCopy);
-			Reflect.deleteField(chartCopy, 'meta');
-
-			var metaPath = Library.findLib('game/songs/$songDir/meta.json');
-			if (metaPath == null || !Paths.exists(metaPath)) {
-				metaPath = ChartDefaults.newMetaPath(songDir);
-				ChartDefaults.makeDirs(haxe.io.Path.directory(metaPath));
+			var metaFile:Null<String> = switch (metaTarget) {
+				case 'diff': 'game/songs/$songDir/meta/$chartDiff.json';
+				case 'song': 'game/songs/$songDir/meta.json';
+				default: null;
+			}
+			if (metaFile != null) {
+				Reflect.deleteField(chartCopy, 'meta');
+				ChartDefaults.saveFile(metaFile, haxe.Json.stringify(SONG.songData.meta, null, '\t'));
 			}
 
-			var eventsPath = Library.findLib('game/songs/$songDir/events.json');
-			if (eventsPath == null || !Paths.exists(eventsPath)) {
-				eventsPath = ChartDefaults.newEventsPath(songDir);
-				ChartDefaults.makeDirs(haxe.io.Path.directory(eventsPath));
+			var eventsFile:Null<String> = switch (eventsTarget) {
+				case 'diff': 'game/songs/$songDir/events/$chartDiff.json';
+				case 'song': 'game/songs/$songDir/events.json';
+				default: null;
 			}
-
-			sys.io.File.saveContent(metaPath, haxe.Json.stringify(SONG.songData.meta, null, '\t'));
-			sys.io.File.saveContent(eventsPath, haxe.Json.stringify({events: events}, null, '\t'));
+			if (eventsFile != null) {
+				Reflect.setField(gameplayCopy, 'events', []);
+				ChartDefaults.saveFile(eventsFile, haxe.Json.stringify({events: events}, null, '\t'));
+			} else
+				Reflect.setField(gameplayCopy, 'ownEvents', true);
 
 			var lbase:Float = SONG.lbase > 0 ? SONG.lbase : 27500.0 / 1001.0;
 			var v2Notes = NoteDataUtil.toV2(SONG.songData.notes, lbase);
 			Reflect.setField(chartCopy, 'notes', v2Notes);
 			Reflect.setField(chartCopy, 'lbase', lbase);
 			sys.io.File.saveContent(path, haxe.Json.stringify(chartCopy));
+
+			var shadowed:Array<String> = [];
+			for (kind => target in ['meta' => metaTarget, 'events' => eventsTarget]) {
+				if (target == 'song' && Paths.exists(ChartDefaults.writablePath('game/songs/$songDir/$kind/$chartDiff.json')))
+					shadowed.push('$kind/$chartDiff.json');
+			}
+			ChartDefaults.forgetSongPaths(songDir);
 
 			dirty = false;
 			leaveArmed = false;
@@ -1970,7 +2091,10 @@ class GameplayEditor extends MusicBeatState {
 					funkinIE.menus.FreeplayState.curDiff = index;
 				setStatus('Chart created: $path', 0xFF66DD66);
 			} else
-				setStatus('Saved: $path (meta.json and events.json)', 0xFF66DD66);
+				setStatus('Saved: $path (meta ${targetName('meta', metaTarget)}, events ${targetName('events', eventsTarget)})', 0xFF66DD66);
+
+			if (shadowed.length > 0)
+				setStatus('Saved, but ${shadowed.join(' and ')} still overrides the shared file. Delete it to use the shared one.', 0xFFFFCC33);
 		} catch (e:Dynamic) {
 			setStatus('Could not save: $e', 0xFFFF5555);
 		}
@@ -2063,6 +2187,9 @@ class GameplayEditor extends MusicBeatState {
 		if (!keysLocked && FlxG.keys.justPressed.SPACE)
 			togglePlay();
 
+		if (audioDirty)
+			reloadAudio();
+
 		var totalMs:Float = songLength;
 
 		if (FlxG.mouse.wheel != 0 && !isPlaying && !(panel != null && panel.contains(FlxG.mouse.gameX, FlxG.mouse.gameY))) {
@@ -2149,7 +2276,9 @@ class GameplayEditor extends MusicBeatState {
 		if (menuBar == null)
 			return;
 
-		var title:String = '${SongConfig.getSongName(songDir)} / $chartDiff' + (dirty ? '  *' : '');
+		var meta:Dynamic = SONG.songData.meta;
+		var displayName:String = meta.displayName ?? meta.song;
+		var title:String = '$displayName / $chartDiff' + (dirty ? '  *' : '');
 		if (DEBUG_INPUT) {
 			var wp = FlxG.mouse.getWorldPosition(camEditor, mousePoint);
 			var col:Int = Math.floor((wp.x - GRID_X) / GRID_SIZE);
@@ -2754,9 +2883,9 @@ class GameplayEditor extends MusicBeatState {
 
 	function panelRowCount():Int {
 		if (panelMode == 'setup')
-			return SONG.chars.length + 4;
+			return SONG.chars.length + 6;
 		if (panelMode == 'audio')
-			return SONG.vocs.length ?? 0 + 4;
+			return (SONG.vocs.length ?? 0) + 4;
 		if (panelMode == 'event')
 			return 4 + eventFields().length;
 		return 1;
@@ -2937,6 +3066,10 @@ class GameplayEditor extends MusicBeatState {
 						typeRow();
 				} else if (row == chars + 3) {
 					openCharacterPicker();
+				} else if (row == chars + 4) {
+					metaTarget = cycleTarget(metaTarget, dir != 0 ? dir : 1);
+				} else if (row == chars + 5) {
+					eventsTarget = cycleTarget(eventsTarget, dir != 0 ? dir : 1);
 				}
 			case 'event':
 				if (panelEvent != null) {
@@ -3094,6 +3227,10 @@ class GameplayEditor extends MusicBeatState {
 			setSpeedValue(SONG.songData.meta.speed + dir * (big ? 1 : 0.1));
 		else if (panelRow == chars + 2)
 			applyBpm(SONG.songData.meta.bpm + dir * (big ? 10 : 1));
+		else if (panelRow == chars + 4)
+			metaTarget = cycleTarget(metaTarget, dir);
+		else if (panelRow == chars + 5)
+			eventsTarget = cycleTarget(eventsTarget, dir);
 	}
 
 	function changeAudioRow(dir:Int):Void {
@@ -3105,26 +3242,30 @@ class GameplayEditor extends MusicBeatState {
 	function setNeedVoices(value:Bool):Void {
 		SONG.needVoices = value;
 		SONG.songData.meta.needVoices = value;
+		audioDirty = true;
 		markDirty();
 	}
 
 	function setInstPrefix(value:String):Void {
 		SONG.instPrefix = value;
 		SONG.songData.meta.instPrefix = value;
+		audioDirty = true;
 		markDirty();
 	}
 
 	function setVocPrefix(value:String):Void {
 		SONG.vocPrefix = value;
 		SONG.songData.meta.vocPrefix = value;
+		audioDirty = true;
 		markDirty();
 	}
 
 	function setVoc(index:Int, value:String):Void {
-		if (index < 0 || index >= SONG.vocs.length ?? 0)
+		if (SONG.vocs == null || index < 0 || index >= SONG.vocs.length)
 			return;
 		SONG.vocs[index] = value;
 		SONG.songData.meta.vocs = SONG.vocs;
+		audioDirty = true;
 		markDirty();
 	}
 
@@ -3134,7 +3275,7 @@ class GameplayEditor extends MusicBeatState {
 		SONG.vocs.push('');
 		SONG.songData.meta.vocs = SONG.vocs;
 		markDirty();
-		var index:Int = SONG.vocs.length ?? 0 - 1;
+		var index:Int = SONG.vocs.length - 1;
 		panelRow = index + 3;
 		prompt.open('Voice file ' + (index + 1), '', function(text:String) {
 			setVoc(index, text);
@@ -3142,10 +3283,11 @@ class GameplayEditor extends MusicBeatState {
 	}
 
 	function removeVoc(index:Int):Void {
-		if (index < 0 || index >= SONG.vocs.length ?? 0)
+		if (SONG.vocs == null || index < 0 || index >= SONG.vocs.length)
 			return;
 		SONG.vocs.splice(index, 1);
 		SONG.songData.meta.vocs = SONG.vocs;
+		audioDirty = true;
 		markDirty();
 	}
 
@@ -3227,10 +3369,13 @@ class GameplayEditor extends MusicBeatState {
 				prompt.open('Voices prefix', SONG.vocPrefix, function(text:String) {
 					setVocPrefix(text);
 				});
-			else if (panelRow >= 3 && panelRow <= SONG.vocs.length ?? 0 + 2)
-				prompt.open('Voice file ' + panelRow, SONG.vocs[panelRow - 3], function(text:String) {
-					setVoc(panelRow - 3, text);
+			else if (panelRow >= 3 && panelRow <= (SONG.vocs.length ?? 0) + 2)
+			{
+				var index:Int = panelRow - 3;
+				prompt.open('Voice file ' + (index + 1), SONG.vocs[index], function(text:String) {
+					setVoc(index, text);
 				});
+			}
 		}
 	}
 
@@ -3287,6 +3432,8 @@ class GameplayEditor extends MusicBeatState {
 			rows.push({label: 'Scroll speed', value: Std.string(SONG.songData.meta.speed), arrows: true});
 			rows.push({label: 'BPM', value: Std.string(SONG.songData.meta.bpm), arrows: true});
 			rows.push({label: '+ Add character', value: '', wide: true});
+			rows.push({label: 'Save meta', value: targetName('meta', metaTarget), arrows: true});
+			rows.push({label: 'Save events', value: targetName('events', eventsTarget), arrows: true});
 
 			footer = 'The grid follows the "Change BPM" events, each step keeps its length in time.';
 			if (prompt.active)

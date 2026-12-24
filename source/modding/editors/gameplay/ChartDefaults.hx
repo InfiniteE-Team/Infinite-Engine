@@ -60,8 +60,12 @@ class ChartDefaults {
 			data.meta = {song: songFolder, bpm: DEFAULT_BPM, speed: DEFAULT_SPEED};
 			fixes.push('The chart had no meta: using BPM $DEFAULT_BPM.');
 		}
-		if (Reflect.field(data.meta, 'song') == null)
-			data.meta.song = songFolder;
+
+		var song:Null<String> = Reflect.field(data.meta, 'song');
+		if (song == null || song.toLowerCase() == 'unknown') {
+			var name:String = core.schema.data.song.SongConfig.getSongName(songFolder);
+			data.meta.song = name.toLowerCase() == 'unknown' ? songFolder : name;
+		}
 		if (Reflect.field(data.meta, 'bpm') == null || data.meta.bpm <= 0) {
 			data.meta.bpm = DEFAULT_BPM;
 			fixes.push('The chart had no valid BPM: using $DEFAULT_BPM.');
@@ -188,13 +192,32 @@ class ChartDefaults {
 	}
 
 	public static function newChartPath(songFolder:String, diff:String):String
-		return Library.findLib('game/songs/$songFolder/charts/$diff.json');
+		return writablePath('game/songs/$songFolder/charts/$diff.json');
 
-	public static function newMetaPath(songFolder:String):String
-		return Library.findLib('game/songs/$songFolder/meta.json');
+	public static function writablePath(file:String):String {
+		var found = Library.findLib(file);
+		if (found != null && Paths.exists(found))
+			return found;
 
-	public static function newEventsPath(songFolder:String):String
-		return Library.findLib('game/songs/$songFolder/events.json');
+		var onMod = ModsRegistry.onMod && ModsRegistry.currentMod != null && ModsRegistry.currentMod != '';
+		return onMod ? '${Library.modsFolder}/${ModsRegistry.currentMod}/$file' : '${Library.baseFolder}/$file';
+	}
+
+	public static function saveFile(file:String, content:String):String {
+		var path = writablePath(file);
+		makeDirs(haxe.io.Path.directory(path));
+		sys.io.File.saveContent(path, content);
+		return path;
+	}
+
+	@:access(core.system.Memory)
+	public static function forgetSongPaths(songFolder:String):Void {
+		var prefix = 'game/songs/$songFolder/';
+		for (cache in [core.system.Memory.pathCache, core.system.Memory.persistentPathCache]) {
+			for (key in [for (k in cache.keys()) if (StringTools.startsWith(k, prefix)) k])
+				cache.remove(key);
+		}
+	}
 
 	public static function makeDirs(path:String):Void {
 		if (path == '' || Paths.exists(path))

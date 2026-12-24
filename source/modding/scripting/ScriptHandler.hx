@@ -200,25 +200,15 @@ class ScriptHandler {
 		if (ScriptModule.moduleRegistry.exists(entry.path))
 			ScriptModule.moduleRegistry.get(entry.path).snapshot();
 
-		invalidateCacheForScript(entry.script);
-
 		final content = ScriptModule.scanAndLoadImports(sys.io.File.getContent(entry.path), entry.path);
 		entry.script.parse(content);
 		setupScript(entry.script);
 		entry.script.start();
 
+		callCache.clear();
+
 		entry.lastModified = newMtime;
 		Console.log('ScriptHandler: hot-reloaded: ${entry.path}');
-	}
-
-	function invalidateCacheForScript(script:Script):Void {
-		for (key in callCache.keys()) {
-			final fns = callCache.get(key);
-
-			final filtered = fns.filter(fn -> fn.script != script);
-			if (filtered.length != fns.length)
-				callCache.set(key, filtered);
-		}
 	}
 
 	function safeCall(script:Script, fun:Dynamic, args:Array<Dynamic>):Dynamic {

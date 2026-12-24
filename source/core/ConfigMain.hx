@@ -79,11 +79,11 @@ class ConfigMain extends flixel.FlxState {
 		#if HSCRIPT_ALLOWED
 		ImportsGlobals.init();
 
-		globalData.loadScriptsGlobals();
-
 		if (ScriptsGlobals.instance != null)
 			FlxG.plugins.remove(ScriptsGlobals.instance);
 		FlxG.plugins.addPlugin(new ScriptsGlobals());
+
+		ScriptsGlobals.instance?.loadScript();
 		#end
 
 		if (core.ui.SoundTray.instance != null)
@@ -97,6 +97,8 @@ class ConfigMain extends flixel.FlxState {
 
 		#if HSCRIPT_ALLOWED
 		FlxG.plugins.addPlugin(new modding.HotReloadStates());
+
+		modding.mods.ModWatcher.start();
 
 		if (mainState != null) {
 			var innerState:() -> MusicBeatState = () -> {

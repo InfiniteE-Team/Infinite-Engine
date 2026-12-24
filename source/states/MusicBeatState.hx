@@ -65,7 +65,7 @@ class MusicBeatState extends State {
 
 		super.update(elapsed);
 
-		if (!(Std.isOfType(FlxG.state, funkinIE.game.PlayState)) ?? !(Std.isOfType(FlxG.state, funkinIE.game.PauseMenuSubstate)) && FlxG.sound.music != null && FlxG.sound.music.playing)
+		if (!Std.isOfType(FlxG.state, funkinIE.game.PlayState) && FlxG.sound.music != null && FlxG.sound.music.playing)
 			RhythmCore.songPosition = FlxG.sound.music.time;
 
 		tracker.check(stepHit, beatHit);
@@ -90,27 +90,37 @@ class MusicBeatState extends State {
 			JsonWatcher.updateSwitch();
 
 		var built = state();
+		var next = reusable(built, state);
 		var isGlobalSkip = core.ConfigMain.globalData != null && core.ConfigMain.globalData.skipTrans == true;
 		var skipOut = skipNextTransOut || isGlobalSkip;
 
 		if (packName != null && packName.length > 0) {
 			nextStickerPack = packName;
 			funkinIE.transitions.StickerTransition.instance().show(packName, function() {
-				FlxG.switchState(() -> built);
+				FlxG.switchState(next);
 			});
 			return;
 		}
 
 		if (skipOut) {
 			skipNextTransOut = false;
-			FlxG.switchState(() -> built);
+			FlxG.switchState(next);
 			return;
 		}
 
 		if (FlxG.state != null)
-			FlxG.state.openSubState(new Transition(false, 0.2, function() FlxG.switchState(() -> built)));
+			FlxG.state.openSubState(new Transition(false, 0.2, function() FlxG.switchState(next)));
 		else
-			FlxG.switchState(state);
+			FlxG.switchState(next);
+	}
+
+	static function reusable(built:MusicBeatState, factory:() -> MusicBeatState):() -> MusicBeatState {
+		var pending:MusicBeatState = built;
+		return () -> {
+			var next:MusicBeatState = pending ?? factory();
+			pending = null;
+			return next;
+		};
 	}
 
 	public function stepHit(step:Int) {

@@ -4,6 +4,9 @@ import flixel.system.ui.FlxSoundTray;
 import openfl.display.Bitmap;
 import openfl.utils.Assets;
 import flixel.system.FlxAssets.FlxSoundAsset;
+#if HSCRIPT_ALLOWED
+import modding.scripting.ScriptsGlobals;
+#end
 
 /**
  *  Extends the default flixel soundtray, but with some art
@@ -111,7 +114,7 @@ class SoundTray extends FlxSoundTray {
 		moveTrayMakeVisible(true);
 		saveVolumePreferences();
 		#if HSCRIPT_ALLOWED
-		GlobalConfig.scriptsGlobals.call('onVolumeUp', [FlxG.sound.volume]);
+		ScriptsGlobals.script.call('onVolumeUp', [FlxG.sound.volume]);
 		#end
 	}
 
@@ -119,7 +122,7 @@ class SoundTray extends FlxSoundTray {
 		moveTrayMakeVisible(false);
 		saveVolumePreferences();
 		#if HSCRIPT_ALLOWED
-		GlobalConfig.scriptsGlobals.call('onVolumeDown', [FlxG.sound.volume]);
+		ScriptsGlobals.script.call('onVolumeDown', [FlxG.sound.volume]);
 		#end
 	}
 
@@ -127,7 +130,7 @@ class SoundTray extends FlxSoundTray {
 		showTray();
 
 		#if HSCRIPT_ALLOWED
-		GlobalConfig.scriptsGlobals.call('onVolumeChange', [FlxG.sound.volume, up]);
+		ScriptsGlobals.script.call('onVolumeChange', [FlxG.sound.volume, up]);
 		#end
 
 		if (!silent) {
@@ -148,7 +151,7 @@ class SoundTray extends FlxSoundTray {
 		alphaTarget = 1;
 
 		#if HSCRIPT_ALLOWED
-		GlobalConfig.scriptsGlobals.call('onSoundTrayShow', []);
+		ScriptsGlobals.script.call('onSoundTrayShow', []);
 		#end
 
 		updateBars();
@@ -161,7 +164,7 @@ class SoundTray extends FlxSoundTray {
 			_bars[i].visible = i < globalVolume;
 
 		#if HSCRIPT_ALLOWED
-		GlobalConfig.scriptsGlobals.call('onUpdateBars', [_bars, globalVolume]);
+		ScriptsGlobals.script.call('onUpdateBars', [_bars, globalVolume]);
 		#end
 	}
 
@@ -192,7 +195,7 @@ class SoundTray extends FlxSoundTray {
 	// reload for mod support, since the soundtray is a sprite and not a FlxObject, it doesn't get destroyed when switching states
 	public function reload():Void {
 		#if HSCRIPT_ALLOWED
-		GlobalConfig.scriptsGlobals.call('onSoundTrayReload', []);
+		ScriptsGlobals.script.call('onSoundTrayReload', []);
 		#end
 		removeChildren();
 
@@ -232,7 +235,7 @@ class SoundTray extends FlxSoundTray {
 		volumeMaxSound = Paths.sound("general/soundtray/VolMAX");
 
 		#if HSCRIPT_ALLOWED
-		GlobalConfig.scriptsGlobals.call('postSoundTrayCreate', [bg, backingBar, _bars, graphicScale]);
+		ScriptsGlobals.script.call('postSoundTrayCreate', [bg, backingBar, _bars, graphicScale]);
 		#end
 
 		updateBars();

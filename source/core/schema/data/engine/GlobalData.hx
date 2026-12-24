@@ -1,6 +1,5 @@
 package core.schema.data.engine;
 
-import modding.scripting.ScriptHandler;
 
 typedef GlobalData = {
 	var ?developerMode:Bool;
@@ -35,19 +34,4 @@ class GlobalConfig {
 			startState = globalData.startState;
 		}
 	}
-
-	#if HSCRIPT_ALLOWED
-	public static var scriptsGlobals:ScriptHandler = new modding.scripting.ScriptHandler(null);
-
-	public function loadScriptsGlobals():Void {
-		if (scriptsGlobals != null) {
-			scriptsGlobals.call('onDestroy', []);
-			scriptsGlobals.destroy();
-		}
-		scriptsGlobals = new modding.scripting.ScriptHandler(null);
-		scriptsGlobals.loadFolder('general');
-		scriptsGlobals.executeAll();
-		scriptsGlobals.call('onInit', []);
-	}
-	#end
 }

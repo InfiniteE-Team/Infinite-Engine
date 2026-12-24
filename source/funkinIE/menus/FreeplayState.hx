@@ -79,12 +79,6 @@ class FreeplayState extends MusicBeatState {
 
 		stickerPackFreeplay = 'default';
 
-		#if HSCRIPT_ALLOWED
-		initScript();
-		script.executeAll();
-		script.call("onCreate", []);
-		#end
-
 		#if DISCORD_ALLOWED
 		core.api.DiscordAPI.instance.setPresence({
 			state: "In the Menu",
