@@ -10,7 +10,18 @@ import openfl.display.StageQuality;
 
 #if desktop
 class DesktopAPI {
-	public static final commandKey:String = #if mac 'Cmd'; #else 'Ctrl'; #end
+	public static final commandKey:String = #if !mac 'Ctrl'; #else 'Cmd'; #end
+	public static var ctrl(get, never):Bool;
+
+	static inline function get_ctrl():Bool {
+		if (FlxG.keys == null)
+			return false;
+		#if mac
+		return FlxG.keys.pressed.COMMAND;
+		#else
+		return FlxG.keys.pressed.CONTROL;
+		#end
+	}
 
 	public static function init() {
 		#if windows
@@ -55,7 +66,7 @@ class DesktopAPI {
 				DesktopAPI.setBorderless(true);
 		}
 		FlxG.stage.quality = StageQuality.HIGH;
-	}	
+	}
 }
 #else
 class DesktopAPI {

@@ -54,11 +54,10 @@ class DebugMenu extends MusicBeatState {
 				case 0:
 					MusicBeatState.switchState(() -> new CharacterEditor('bf'));
 				case 1:
-					Console.log("Gameplay Editor for now, it only opens during gameplay..");
+					// Console.log("Gameplay Editor for now, it only opens during gameplay..");
 					MusicBeatState.switchState(() -> new GameplayEditor());
 				case 2:
-					Console.log("Stage Editor is not implemented yet.");
-					//MusicBeatState.switchState(() -> new StageEditor());
+					MusicBeatState.switchState(() -> new StageEditor());
 			}
 		}
 

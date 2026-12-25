@@ -55,6 +55,7 @@ class CrashState extends MusicBeatState {
 				var exePath = Sys.programPath();
 				new sys.io.Process(exePath, []);
 				#end
+
 				Sys.exit(0);
 			});
 		}

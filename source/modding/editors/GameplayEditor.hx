@@ -7,14 +7,15 @@ import funkinIE.game.audio.SongAudio;
 import core.schema.data.song.SongConfig;
 import core.schema.data.song.SongData.NoteDataUtil;
 import flixel.addons.display.FlxGridOverlay;
-import modding.editors.gameplay.ChartDefaults;
-import modding.editors.gameplay.EditorWidgets;
-import modding.editors.gameplay.PreviewEvents;
 import funkinIE.game.controllers.events.EventManager;
 import funkinIE.game.objects.sprites.Subtitle;
 import funkinIE.game.objects.sprites.hud.Icon;
 import core.assets.NoteSkinLoader;
 import flixel.FlxSprite;
+import modding.editors.gameplay.ChartDefaults;
+import modding.editors.gameplay.EditorWidgets;
+import modding.editors.gameplay.PreviewEvents;
+import modding.editors.ui.MenuBar;
 
 typedef NoteEntry = {
 	var data:core.schema.data.song.SongData.NoteData;
@@ -1348,9 +1349,7 @@ class GameplayEditor extends MusicBeatState {
 			return;
 
 		if (dragEntry == null && moveOrigins == null && !boxActive) {
-			var modifier:Bool = FlxG.keys.pressed.CONTROL || FlxG.keys.pressed.WINDOWS;
-
-			if (modifier) {
+			if (DesktopAPI.ctrl) {
 				if (FlxG.keys.justPressed.A)
 					selectAll();
 
@@ -2329,13 +2328,12 @@ class GameplayEditor extends MusicBeatState {
 			var charIndex:Int = index;
 			if (pickSkin) {
 				var c = SONG.chars[charIndex];
-				openPicker('Note skin for ${roleName(label.role)}', NoteSkinLoader.list(), c.strums?.noteSkin ?? SONG.noteSkin,
-					function(skin:String) {
-						if (c.strums == null)
-							c.strums = {};
-						c.strums.noteSkin = skin;
-						restartEditor();
-					});
+				openPicker('Note skin for ${roleName(label.role)}', NoteSkinLoader.list(), c.strums?.noteSkin ?? SONG.noteSkin, function(skin:String) {
+					if (c.strums == null)
+						c.strums = {};
+					c.strums.noteSkin = skin;
+					restartEditor();
+				});
 				return true;
 			}
 			openPicker('Character for ${roleName(label.role)}', ChartDefaults.listNames('characters'), SONG.chars[charIndex].name ?? '',
@@ -2997,8 +2995,7 @@ class GameplayEditor extends MusicBeatState {
 			return;
 		pushUndoOnce();
 		panelEvent.data.name = name;
-		panelEvent.data.arguments = EventManager.defaultArgs(EventManager.findSchema(name),
-			charIds(), SONG.songData.meta.bpm);
+		panelEvent.data.arguments = EventManager.defaultArgs(EventManager.findSchema(name), charIds(), SONG.songData.meta.bpm);
 		lastEventName = name;
 		refreshEvent(panelEvent);
 		markDirty();
@@ -3369,8 +3366,7 @@ class GameplayEditor extends MusicBeatState {
 				prompt.open('Voices prefix', SONG.vocPrefix, function(text:String) {
 					setVocPrefix(text);
 				});
-			else if (panelRow >= 3 && panelRow <= (SONG.vocs.length ?? 0) + 2)
-			{
+			else if (panelRow >= 3 && panelRow <= (SONG.vocs.length ?? 0) + 2) {
 				var index:Int = panelRow - 3;
 				prompt.open('Voice file ' + (index + 1), SONG.vocs[index], function(text:String) {
 					setVoc(index, text);
