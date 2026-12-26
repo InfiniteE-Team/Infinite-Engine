@@ -74,21 +74,21 @@ class FunkinSprite extends animate.FlxAnimate {
 
 				var xmlPath = path.substr(0, path.lastIndexOf('.')) + '.xml';
 				if (Paths.exists(xmlPath)) {
-					frames = FlxAtlasFrames.fromSparrow(flxGraphic, InfiniteUtil.readText(xmlPath));
+					frames = FlxAtlasFrames.fromSparrow(flxGraphic, Paths.readText(xmlPath));
 					assetLoaded = true;
 					return this;
 				}
 
 				var jsonPath = path.substr(0, path.lastIndexOf('.')) + '.json';
 				if (Paths.exists(jsonPath) && core.util.SpriteUtil.isAtlasJson(jsonPath)) {
-					frames = FlxAtlasFrames.fromTexturePackerJson(flxGraphic, InfiniteUtil.readText(jsonPath));
+					frames = FlxAtlasFrames.fromTexturePackerJson(flxGraphic, Paths.readText(jsonPath));
 					assetLoaded = true;
 					return this;
 				}
 
 				var txtPath = path.substr(0, path.lastIndexOf('.')) + '.txt';
 				if (Paths.exists(txtPath)) {
-					frames = FlxAtlasFrames.fromLibGdx(flxGraphic, InfiniteUtil.readText(txtPath));
+					frames = FlxAtlasFrames.fromLibGdx(flxGraphic, Paths.readText(txtPath));
 					assetLoaded = true;
 					return this;
 				}

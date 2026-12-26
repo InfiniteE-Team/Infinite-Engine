@@ -24,6 +24,7 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 
 	// data already in memory for editor
 	var presetData:Null<StageData> = null;
+
 	public var charProps:Map<String, StageElement> = [];
 	public var hideGF:Bool = false;
 
@@ -296,14 +297,20 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 		switch (type) {
 			case 'animated' | 'sprite':
 				var sprite:FunkinSprite;
+				#if V_SLICE_SUPPORT
 				if (element.zIndex != null) {
 					var prop = new funkin.play.stage.StageProp(0, 0);
 					prop.zIndex = element.zIndex;
 					prop.danceEvery = element.props?.danceEvery ?? 0;
 					prop.bopAnims = element.props?.bopAnims;
 					sprite = prop;
-				} else
+				}
+				else {
+				#end
 					sprite = new FunkinSprite();
+				#if V_SLICE_SUPPORT
+				}
+				#end
 				sprite.loadProps(element.props, 'game/stages');
 				elements.push(sprite);
 				elementData.push(element);
@@ -335,11 +342,13 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 					objectMap.set(element.props.name, sprite);
 			case 'graphic' | 'solid':
 				var sprite:FunkinSprite = new FunkinSprite();
+				#if V_SLICE_SUPPORT
 				if (element.zIndex != null) {
 					var prop = new funkin.play.stage.StageProp(0, 0);
 					prop.zIndex = element.zIndex;
 					sprite = prop;
 				}
+				#end
 				sprite.loadSolidGraphic(element.props);
 				elements.push(sprite);
 				elementData.push(element);
@@ -386,14 +395,14 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 			if (Std.isOfType(el, funkin.play.stage.StageProp))
 				cast(el, funkin.play.stage.StageProp).beatDance(beat);
 		}
+		#if V_SLICE_SUPPORT
 		for (char in extraChars)
 			if (char.danceEvery <= 0 || beat % char.danceEvery == 0)
 				char.dance();
+		modding.vslice.VSliceHooks.call(vsliceScript, 'onBeatHit', modding.vslice.VSliceHooks.event('BEAT_HIT', {beat: beat}));
+		#end
 		#if HSCRIPT_ALLOWED
 		stageScript.call('onBeatHit', [beat]);
-		#end
-		#if V_SLICE_SUPPORT
-		modding.vslice.VSliceHooks.call(vsliceScript, 'onBeatHit', modding.vslice.VSliceHooks.event('BEAT_HIT', {beat: beat}));
 		#end
 	}
 

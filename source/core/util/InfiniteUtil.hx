@@ -7,16 +7,6 @@ class InfiniteUtil {
 	public static function floats(value:Null<Array<Float>>, x:Float, y:Float):Array<Float>
 		return value != null ? value : [x, y];
 
-	// fix BOM, invisible caracter - JloorDev
-	public static function readText(path:String):String {
-		if (!Paths.exists(path))
-			return "";
-		var text = sys.io.File.getContent(path);
-		if (text.length > 0 && text.charCodeAt(0) == 0xFEFF)
-			text = text.substr(1);
-		return text;
-	}
-
 	public static function formatNumber(number:Int):String {
 		var isNegative:Bool = number < 0;
 		var absNumber:Int = isNegative ? -number : number;

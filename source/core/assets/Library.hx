@@ -106,8 +106,9 @@ class Library {
 	private static inline function hasActiveMod():Bool
 		return ModsRegistry.onMod && ModsRegistry.currentMod != null && ModsRegistry.currentMod != '';
 
-	private static inline function cacheModPath(key:String, value:Null<String>):Void
+	private static inline function cacheModPath(key:String, value:Null<String>):Void {
 		@:privateAccess Memory.pathCache.set(key, value);
+	}
 
 	private static function ensureDirectory(path:String):Void {
 		if (Paths.exists(path))

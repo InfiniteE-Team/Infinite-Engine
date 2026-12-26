@@ -158,14 +158,16 @@ class CharacterController extends FunkinSpriteRegistry {
 	public function processInput(noteController:NoteController, songAudio:SongAudio, playStateConfig:PlayStateConfig):Void {
 		for (char in playerChars) {
 			var sl = noteController.getStrumline(char.id);
-			if (sl == null) continue;
+			if (sl == null)
+				continue;
 			var strumsArr = sl.strums.members;
 			#if HSCRIPT_ALLOWED
 			var charScript = scriptMap.get(char.id);
 			#end
 
 			for (i in 0...strumsArr.length) {
-				if (strumsArr[i] == null) continue;
+				if (strumsArr[i] == null)
+					continue;
 				if (playStateConfig.botplayOn) {
 					processBotplayLane(char, strumsArr, i, noteController, playStateConfig);
 				} else {
@@ -177,14 +179,16 @@ class CharacterController extends FunkinSpriteRegistry {
 		// opponent / cpu
 		for (char in opponentChars) {
 			var sl = noteController.getStrumline(char.id);
-			if (sl == null) continue;
+			if (sl == null)
+				continue;
 			var strumsArr = sl.strums.members;
 			#if HSCRIPT_ALLOWED
 			var charScript = scriptMap.get(char.id);
 			#end
 
 			for (i in 0...strumsArr.length) {
-				if (strumsArr[i] == null) continue;
+				if (strumsArr[i] == null)
+					continue;
 				var note = noteController.getHittableNote(char.id, i, false);
 				if (note != null) {
 					input.isCPUHit(strumsArr, noteController, char.id, i, false);
@@ -258,7 +262,8 @@ class CharacterController extends FunkinSpriteRegistry {
 		#end
 	}
 
-	function processBotplayLane(char:Character, strums:Array<funkinIE.game.objects.sprites.notes.StrumNote>, i:Int, nc:NoteController, cfg:PlayStateConfig):Void {
+	function processBotplayLane(char:Character, strums:Array<funkinIE.game.objects.sprites.notes.StrumNote>, i:Int, nc:NoteController,
+			cfg:PlayStateConfig):Void {
 		var note = nc.getHittableNote(char.id, i, true);
 		if (note != null) {
 			var diff = note.strumTime - RhythmCore.songPosition;
@@ -282,7 +287,7 @@ class CharacterController extends FunkinSpriteRegistry {
 				note.kill();
 				strums[i].confirmHoldTimer = 0;
 				if (ratingType != null && ratingType.splash)
-					nc.getStrumline(char.id)?.spawnSplash(strums[i], i, note.noteType);
+					nc.spawnSplash(strums[i], i, note.noteType);
 				setSing(char, note.direction);
 				char.isMiss = false;
 				#if V_SLICE_SUPPORT
@@ -340,11 +345,13 @@ class CharacterController extends FunkinSpriteRegistry {
 	public function isSinging(noteController:NoteController):Void {
 		for (char in opponentChars) {
 			var sl = noteController.getStrumline(char.id);
-			if (sl == null) continue;
+			if (sl == null)
+				continue;
 			var strumsArr = sl.strums.members;
 			var globalLane = noteController.charStrumOffsets.get(char.id);
 			for (i in 0...strumsArr.length) {
-				if (strumsArr[i] == null) continue;
+				if (strumsArr[i] == null)
+					continue;
 				var note = noteController.getHittableNote(char.id, i, false);
 				if (note != null) {
 					setSing(char, note.direction);

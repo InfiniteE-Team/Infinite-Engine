@@ -1,34 +1,23 @@
 package core.schema.data;
 
 import core.schema.data.JsonWatcher;
-import ale.json.Json as AleJson;
-import ale.json.Config;
+import jsonmod.Json as JsonMod;
 
 class FormatJson {
-	public static var _configured:Bool = false;
-
-	public static function _configure() {
-		if (_configured)
-			return;
-		_configured = true;
-		Config.FILE_CHECKER = Paths.exists;
-		Config.FILE_READER = InfiniteUtil.readText;
-		Config.PATH = '';
-		Config.EXTENSION = '';
-	}
-
 	public static function readJson<T>(data:String, ?callback:Void->Void):Null<T> {
 		if (data == null || !Paths.exists(data))
 			return null;
 
+		var content:Null<String> = Paths.readText(data);
+		if (content == null)
+			return null;
+
 		#if HSCRIPT_ALLOWED
-		if (core.ConfigMain.globalData.developerMode)
+		if (core.ConfigMain.globalData.developerMode && callback != null)
 			JsonWatcher.watch(data, callback);
 		#end
 
-		_configure();
-
-		return cast AleJson.parse(data);
+		return cast JsonMod.parse(content);
 	}
 
 	public static function getIconDataPlaceholder(?customData:core.schema.data.game.objects.CharacterData.IconData):core.schema.data.game.objects.CharacterData.IconData {

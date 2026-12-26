@@ -303,7 +303,7 @@ class Memory {
 			}
 			try {
 				if (atlasPath != null) {
-					final text = InfiniteUtil.readText(atlasPath);
+					final text = Paths.readText(atlasPath);
 					rawData = text;
 				}
 			} catch (e:Dynamic) {}

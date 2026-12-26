@@ -231,6 +231,7 @@ class Strumline {
 		} else {
 			splash = new NoteSplash(keys, strum.x, strum.y, splashesSkinData, noteSkin, direction % keys, noteType);
 		}
+		splash.strumline = this;
 		splash.alpha = _alpha;
 		splashes.add(splash);
 	}

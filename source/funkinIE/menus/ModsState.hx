@@ -137,6 +137,8 @@ class ModsState extends MusicBeatState {
 	override public function create() {
 		super.create();
 
+		Library.reloadMods();
+
 		if (!FlxG.mouse.visible)
 			FlxG.mouse.visible = true;
 

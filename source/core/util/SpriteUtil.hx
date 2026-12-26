@@ -43,7 +43,7 @@ class SpriteUtil {
 	 * A ".json" next to a PNG is not always an atlas (ex: "bf.json" is the character data next to "bf.png")
 	 */
 	public static function isAtlasJson(jsonPath:String):Bool {
-		final parsed:Dynamic = try Json.parse(InfiniteUtil.readText(jsonPath)) catch (_:Dynamic) null;
+		final parsed:Dynamic = try FormatJson.readJson(jsonPath) catch (_:Dynamic) null;
 		return parsed != null && (Reflect.field(parsed, 'frames') != null || Reflect.field(parsed, 'textures') != null);
 	}
 }

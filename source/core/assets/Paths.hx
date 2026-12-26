@@ -82,6 +82,16 @@ class Paths {
 		return resolve(fullPath, () -> Library.findLib(resolveScript(fullPath)));
 	}
 
+	// fix BOM, invisible caracter - JloorDev
+	public static function readText(path:String):String {
+		if (!exists(path))
+			return "";
+		var text = sys.io.File.getContent(path);
+		if (text.length > 0 && text.charCodeAt(0) == 0xFEFF)
+			text = text.substr(1);
+		return text;
+	}
+
 	/**
 	 * This determines whether or not a file exists
 	 * @param path File path
@@ -167,11 +177,11 @@ class Paths {
 
 		final result:Null<Dynamic> = switch (source) {
 			case Sparrow(_, xml):
-				FlxAtlasFrames.fromSparrow(graphic, InfiniteUtil.readText(xml));
+				FlxAtlasFrames.fromSparrow(graphic, Paths.readText(xml));
 			case LibGDX(_, txt):
-				FlxAtlasFrames.fromLibGdx(graphic, InfiniteUtil.readText(txt));
+				FlxAtlasFrames.fromLibGdx(graphic, Paths.readText(txt));
 			case Texture_PACKER(_, json):
-				FlxAtlasFrames.fromTexturePackerJson(graphic, InfiniteUtil.readText(json));
+				FlxAtlasFrames.fromTexturePackerJson(graphic, Paths.readText(json));
 			case Static_IMAGE(_):
 				graphic;
 			case Animate(_):

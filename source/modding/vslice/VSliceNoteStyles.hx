@@ -252,7 +252,7 @@ class VSliceNoteStyles {
 		if (xml == null)
 			return null;
 		var tag = ~/<SubTexture\b[^>]*>/;
-		var rest = InfiniteUtil.readText(xml);
+		var rest = Paths.readText(xml);
 		while (tag.match(rest)) {
 			var t = tag.matched(0);
 			rest = tag.matchedRight();

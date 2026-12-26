@@ -89,6 +89,7 @@ class Hud extends FlxSpriteContainer {
 		healthBar = new Bar(healthBarBG.x + 4, healthBarBG.y + 4, PlayState.instance.config.health, 'LEFT_TO_RIGHT', 2);
 		healthBar.scrollFactor.set();
 		healthBar.createFilledBar([dadColor, bfColor]);
+		healthBar.antialiasing = SaveData.data.antialiasing;
 		add(healthBar);
 
 		scoreText = new Scoring(0, healthBarY + 40, scriptHUD);

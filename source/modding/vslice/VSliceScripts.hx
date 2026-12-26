@@ -52,7 +52,7 @@ class VSliceScripts {
 			}
 			if (!StringTools.endsWith(f, '.hxc') && !(path.indexOf('/source/') >= 0 && StringTools.endsWith(f, '.hx')))
 				continue;
-			if (!CLASS_DECL.match(InfiniteUtil.readText(path)))
+			if (!CLASS_DECL.match(Paths.readText(path)))
 				continue;
 
 			var entry:ScriptEntry = {path: path, className: CLASS_DECL.matched(1), base: CLASS_DECL.matched(2) ?? ''};
@@ -169,7 +169,7 @@ class VSliceScripts {
 	}
 
 	static function moduleOf(entry:ScriptEntry, base:Null<Class<Dynamic>>):{module:hxscript.Module, typeName:String, src:String} {
-		var src = InfiniteUtil.readText(entry.path);
+		var src = Paths.readText(entry.path);
 		// hxscript only finds types whose name starts with a capital letter - JloorDev
 		var typeName = entry.className.charAt(0).toUpperCase() + entry.className.substr(1);
 		if (typeName != entry.className)

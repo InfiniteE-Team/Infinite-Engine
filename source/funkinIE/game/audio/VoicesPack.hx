@@ -149,7 +149,7 @@ class VoicesPack {
 				voice.volume = 0;
 	}
 
-	public function resync(targetTime:Float, ?threshold:Float = 40):Void {
+	public function resync(targetTime:Float, ?threshold:Float = 20):Void {
 		for (voice in group) {
 			if (voice == null || voice.length <= 0)
 				continue;
