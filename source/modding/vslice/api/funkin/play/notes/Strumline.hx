@@ -26,6 +26,7 @@ class Strumline {
 	}
 
 	var _alpha:Float = 1.0;
+
 	public var alpha(get, set):Float;
 	public var visible(get, set):Bool;
 
@@ -135,36 +136,36 @@ class Strumline {
 			s.playAnim('confirm', true);
 	}
 
+	var _fallbackX:Float = 0;
+	var _fallbackY:Float = 0;
+
 	public var x(get, set):Float;
 
-	function get_x():Float
-		return groupX();
+	function get_x():Float {
+		var sl = getStrumlineBase();
+		return sl != null ? sl.x : _fallbackX;
+	}
 
 	function set_x(v:Float):Float {
-		var a = arrows();
-		if (a.length == 0)
-			return v;
-		var offset = v - groupX();
-		for (s in a)
-			s.x += offset;
-		_groupX = v;
+		_fallbackX = v;
+		var sl = getStrumlineBase();
+		if (sl != null)
+			sl.x = v;
 		return v;
 	}
 
 	public var y(get, set):Float;
 
 	function get_y():Float {
-		var a = arrows();
-		return a.length > 0 ? a[0].y : 0;
+		var sl = getStrumlineBase();
+		return sl != null ? sl.y : _fallbackY;
 	}
 
 	function set_y(v:Float):Float {
-		var a = arrows();
-		if (a.length == 0)
-			return v;
-		var offset = v - a[0].y;
-		for (s in a)
-			s.y += offset;
+		_fallbackY = v;
+		var sl = getStrumlineBase();
+		if (sl != null)
+			sl.y = v;
 		return v;
 	}
 

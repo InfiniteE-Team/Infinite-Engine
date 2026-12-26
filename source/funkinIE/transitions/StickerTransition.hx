@@ -200,8 +200,12 @@ class StickerTransition extends flixel.FlxBasic {
 	}
 
 	function onStateSwitched():Void {
-		if (isPlaying && covered && !leaving)
-			leave();
+		if (!isPlaying)
+			return;
+
+		onCovered = null;
+		leaving = false;
+		leave(leaveCallback);
 	}
 
 	private function startTimer(seconds:Float, cb:Void->Void):Void {

@@ -16,8 +16,8 @@ class CustomShader {
 		return new FlxRuntimeShader(sys.io.File.getContent(shaderPath));
 	}
 
-	public static inline function applyToCamera(name:String, cam:Camera):FlxRuntimeShader {
-		return applyToCameras(name, [cam]);
+	public static function applyToCamera(shader:Dynamic, cam:Camera):FlxRuntimeShader {
+		return applyToCameras(shader, [cam]);
 	}
 
 	public static function applyToCameras(shader:Dynamic, cameras:Array<Camera>):FlxRuntimeShader {
@@ -56,7 +56,8 @@ class CustomShader {
 	public static function clearAll():Void {
 		for (cam in appliedFilters.keys()) {
 			if (!appliedFilters.exists(cam))
-				return;
+				continue;
+
 			var filters = appliedFilters.get(cam);
 			if (cam.filters != null) {
 				cam.filters = cam.filters.filter(f -> {

@@ -25,7 +25,7 @@ enum abstract ScriptHooks(String) from String to String {
 		ON_COUNTDOWN => [ON_COUNTDOWN, "countdown"],
 		ON_START_SONG => [ON_START_SONG, "onSongStart", "postSongStart", "startSong"],
 		ON_END_SONG => [ON_END_SONG, "onEndSong", "endSong", "finish"],
-		ON_BEAT_HIT => [ON_BEAT_HIT, "beatHit"],
+		ON_BEAT_HIT => [ON_BEAT_HIT, "postBeatHit", "beatHit"],
 		ON_STEP_HIT => [ON_STEP_HIT, "stepHit"],
 	];
 

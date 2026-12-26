@@ -250,8 +250,9 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 				vsliceFailed('playAnimation', e);
 				playAnimRaw(name, force);
 			}
-		} else #end
-			playAnimRaw(name, force);
+		} else
+		#end
+		playAnimRaw(name, force);
 
 		if (special) {
 			isSpecial = true;
@@ -351,6 +352,18 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 		return layers[0].existsAnim(name);
 	}
 
+	// helper color in layers
+	override public function setColorTransform(redMultiplier:Float = 1, greenMultiplier:Float = 1, blueMultiplier:Float = 1, alphaMultiplier:Float = 1,
+			redOffset:Float = 0, greenOffset:Float = 0, blueOffset:Float = 0, alphaOffset:Float = 0):Void {
+		super.setColorTransform(redMultiplier, greenMultiplier, blueMultiplier, alphaMultiplier, redOffset, greenOffset, blueOffset, alphaOffset);
+		if (layers == null)
+			return;
+		for (layer in layers) {
+			if (layer != null)
+				layer.setColorTransform(redMultiplier, greenMultiplier, blueMultiplier, alphaMultiplier, redOffset, greenOffset, blueOffset, alphaOffset);
+		}
+	}
+
 	override public function destroy() {
 		#if V_SLICE_SUPPORT
 		detachVSlice();
@@ -410,6 +423,5 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 		vslice = null;
 	}
 	#end
-
 	//
 }

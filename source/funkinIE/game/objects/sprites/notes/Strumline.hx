@@ -9,9 +9,9 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import modding.scripting.ScriptHandler;
 #end
 
-/*
-	The Strumline class serves as a collection of strums, 
-	notes, splashes, and sustains, organized by character.
+/**
+ * The Strumline class serves as a collection of strums, 
+ * notes, splashes, and sustains, organized by character.
  */
 class Strumline {
 	public var charId:String;
@@ -62,6 +62,68 @@ class Strumline {
 	#if HSCRIPT_ALLOWED
 	var script:ScriptHandler;
 	#end
+
+	public var x(get, set):Float;
+
+	function get_x():Float
+		return getStrumX();
+
+	function set_x(v:Float):Float {
+		if (strums == null)
+			return v;
+		var currentX = getStrumX();
+		var delta = v - currentX;
+		for (i in 0...strums.members.length) {
+			var s = strums.members[i];
+			if (s != null)
+				s.x += delta;
+			if (i < baseX.length)
+				baseX[i] += delta;
+		}
+		if (blackBack != null)
+			blackBack.x += delta;
+		return v;
+	}
+
+	public var y(get, set):Float;
+
+	function get_y():Float
+		return getStrumY();
+
+	function set_y(v:Float):Float {
+		if (strums == null)
+			return v;
+		var currentY = getStrumY();
+		var delta = v - currentY;
+		for (i in 0...strums.members.length) {
+			var s = strums.members[i];
+			if (s != null)
+				s.y += delta;
+			if (i < baseY.length)
+				baseY[i] += delta;
+		}
+		if (blackBack != null)
+			blackBack.y += delta;
+		return v;
+	}
+
+	function getStrumX():Float {
+		if (strums == null)
+			return 0;
+		for (s in strums.members)
+			if (s != null)
+				return s.x;
+		return 0;
+	}
+
+	function getStrumY():Float {
+		if (strums == null)
+			return 0;
+		for (s in strums.members)
+			if (s != null)
+				return s.y;
+		return 0;
+	}
 
 	var _alpha:Float = 1.0;
 
