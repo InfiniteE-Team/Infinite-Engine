@@ -33,8 +33,10 @@
 	<!-- Path Settings -->
 
 	<set name="BUILD_DIR" value="export" />
+	<set name="INFINITE_UI_ASSETS" value="assets/menus/editors/ui" />
+
 	<source path="source" />
-	<source path="source/modding/vslice/api" if="V_SLICE_SUPPORT"/>
+	<source path="source/modding/vslice/api" if="V_SLICE_SUPPORT" />
 
 	<assets path="assets" />
 
@@ -46,6 +48,10 @@
 	<haxelib name="flxsoundfilters" />
 
 	<haxelib name="openfl" />
+
+	<!-- External Libraries -->
+
+	<haxelib name="infinite-ui" />
 
 	<haxelib name="hxscript" if="HSCRIPT_ALLOWED" />
 
@@ -61,9 +67,6 @@
 
 	<haxelib name="extension-androidtools" if="android" />
 	<haxelib name="extension-orientation" if="mobile" />
-
-	<!--<haxelib
-	name="window-modcharting"/>-->
 
 	<!-- Haxedefines -->
 

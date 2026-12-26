@@ -45,6 +45,11 @@
             "url": "https://github.com/TheZoroForce240/FlxSoundFilters"
         },
         {
+            "name": "infinite-ui",
+            "type": "git",
+            "url": "https://github.com/Manux123/Infinite-UI"
+        },
+        {
             "name": "hxscript",
             "type": "haxelib",
             "version": "2.1.0"

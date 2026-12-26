@@ -60,6 +60,10 @@ class ConfigMain extends flixel.FlxState {
 
 		core.config.SaveScore.load();
 
+		// config ui
+		ui.Utils.font = Paths.font('Funkin.otf');
+		ui.Utils.antialiasing = SaveData.data.antialiasing;
+
 		core.ui.FPSCounter.instance.updateVisibility();
 
 		#if DISCORD_ALLOWED

@@ -7,12 +7,11 @@ import flixel.util.FlxColor;
 import flixel.FlxSprite;
 import core.graphics.sprites.FunkinSprite;
 import funkinIE.game.objects.sprites.Character;
-import modding.editors.ui.SelectionObj;
 import core.schema.data.editors.EditorAction;
 import flixel.addons.display.FlxGridOverlay;
 import funkinIE.game.objects.sprites.hud.Icon;
 // ui
-import modding.editors.ui.*;
+import ui.*;
 
 class CharacterEditor extends MusicBeatState {
 	var camEditor:Camera;
@@ -75,7 +74,7 @@ class CharacterEditor extends MusicBeatState {
 	var previewBar:FlxSprite = null;
 	var previewBarContainer:flixel.group.FlxGroup = null;
 
-	var iconPathInput:flixel.text.FlxInputText;
+	var iconPathInput:InputText;
 	var iconSizeStepper:NumberStepper;
 	var iconBeatStepper:NumberStepper;
 	var iconBumpBox:CheckBox;
@@ -327,7 +326,7 @@ class CharacterEditor extends MusicBeatState {
 
 	function buildAnimTab() {
 		final pan:FlxSprite = new FlxSprite();
-		pan.loadGraphic(modding.editors.ui.Utils.roundGraphic(261.6, 49.8));
+		pan.loadGraphic(ui.Utils.roundGraphic(261.6, 49.8));
 		pan.scrollFactor.set(0, 0);
 		pan.antialiasing = SaveData.data.antialiasing;
 		pan.cameras = [camHud];
@@ -369,7 +368,7 @@ class CharacterEditor extends MusicBeatState {
 	var charPropGroup:flixel.group.FlxGroup;
 
 	var filesText:FlxText;
-	var gameOverInput:flixel.text.FlxInputText;
+	var gameOverInput:InputText;
 	var camX:NumberStepper;
 	var camY:NumberStepper;
 	var charX:NumberStepper;
@@ -391,9 +390,9 @@ class CharacterEditor extends MusicBeatState {
 	var scrollTrack:FlxSprite;
 	var scrollThumb:FlxSprite;
 	var draggingThumb:Bool = false;
-	var animNameInput:flixel.text.FlxInputText;
-	var animPrefixInput:flixel.text.FlxInputText;
-	var healthBarColorInput:flixel.text.FlxInputText;
+	var animNameInput:InputText;
+	var animPrefixInput:InputText;
+	var healthBarColorInput:InputText;
 	var offsetX:NumberStepper;
 	var offsetY:NumberStepper;
 	var fpsStepper:NumberStepper;
@@ -646,13 +645,8 @@ class CharacterEditor extends MusicBeatState {
 		g.add(filesText);
 
 		label(g, col2 + 60, y, 'Game Over:');
-		final inputBg = new FlxSprite(col2 + 60, y + 20).loadGraphic(Paths.font('menus/editors/ui/inputText'));
-		inputBg.scale.set(0.6, 0.6);
-		inputBg.updateHitbox();
-		inputBg.cameras = [camHud];
-		g.add(inputBg);
 
-		gameOverInput = new flixel.text.FlxInputText(inputBg.x + 4, inputBg.y + 1, inputBg.width - 8, '', 10, FlxColor.BLACK, FlxColor.TRANSPARENT);
+		gameOverInput = new InputText(col2 + 60, y + 20, 0.6, 10);
 		gameOverInput.cameras = [camHud];
 		gameOverInput.onTextChange.add((text, _) -> setDeathCharacter(text));
 		g.add(gameOverInput);
@@ -693,15 +687,10 @@ class CharacterEditor extends MusicBeatState {
 		sizeStepper.x += 18;
 
 		label(null, col1, rows + 160, 'Bar Color:');
-		final colorInputBg = new FlxSprite(col1, rows + 176).loadGraphic(Paths.image('menus/editors/ui/inputText'));
-		colorInputBg.scale.set(0.6, 0.6);
-		colorInputBg.updateHitbox();
-		colorInputBg.cameras = [camHud];
-		add(colorInputBg);
-		healthBarColorInput = new flixel.text.FlxInputText(colorInputBg.x + 4, colorInputBg.y + 1, colorInputBg.width - 8, '', 10, FlxColor.BLACK,
-			FlxColor.TRANSPARENT);
+
+		healthBarColorInput = new InputText(col1, rows + 176, 0.6, 10);
 		healthBarColorInput.cameras = [camHud];
-		healthBarColorInput.onTextChange.add((text, _) -> setHealthBarColor(text));
+		healthBarColorInput.input.onTextChange.add((text, _) -> setHealthBarColor(text));
 		add(healthBarColorInput);
 
 		final saveButton = new Button(col1 + 80, y + 20, 'Save', saveCharacter, camHud, 70, 25.9);
@@ -731,23 +720,16 @@ class CharacterEditor extends MusicBeatState {
 		label(g, px + 180, y + 147, '(Enter to apply)').size = 16;
 	}
 
-	function input(group:flixel.group.FlxGroup, x:Float, y:Float):flixel.text.FlxInputText {
-		final bg = new FlxSprite(x, y).loadGraphic(Paths.image('menus/editors/ui/inputText'));
-		bg.scale.set(0.6, 0.6);
-		bg.updateHitbox();
-		bg.cameras = [camHud];
-		if (group != null)
-			group.add(bg);
-		else
-			add(bg);
+	function input(group:flixel.group.FlxGroup, x:Float, y:Float, ?onChange:(String, String) -> Void):InputText {
+		final widget = new InputText(x, y, 0.6, 10, FlxColor.BLACK, '', onChange);
+		widget.cameras = [camHud];
 
-		final field = new flixel.text.FlxInputText(x + 4, y + 1, bg.width - 8, '', 10, FlxColor.BLACK, FlxColor.TRANSPARENT);
-		field.cameras = [camHud];
 		if (group != null)
-			group.add(field);
+			group.add(widget);
 		else
-			add(field);
-		return field;
+			add(widget);
+
+		return widget;
 	}
 
 	function isTyping():Bool {
