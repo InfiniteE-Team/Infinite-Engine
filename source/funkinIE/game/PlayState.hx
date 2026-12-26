@@ -39,6 +39,8 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 	public var subtitleManager:Subtitle;
 
+	public var config:PlayStateConfig; // data for health, strum line, etc
+
 	/** SONG INFO!
 	 * 
 	 * There are two variables that contain information about the name of the music
@@ -55,8 +57,6 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		return SONG?.songName ?? SongConfig.getSongName(songFolder);
 	}
 
-	public var curDifficulty:Int = 0;
-
 	public var countDown:Countdown;
 
 	// notes
@@ -65,30 +65,16 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 	public var noteController:NoteController;
 	public var modchartSystem:funkinIE.game.modchart.ModchartSystem;
 
-	// public var windowMod:WindowModManager = null;
 	// visuals
 	public var chars:CharacterController;
 	public var stage:Stage;
 	public var controllerHUD:Hud;
 
-	// configs
-	public var playStateConfig:PlayStateConfig; // data for health, strum line, etc
-
-	public var osuMode:Bool = false;
-
-	public var paused:Bool = false;
-	public var isRewind:Bool = false;
-
-	var hasEvents:Bool = false;
-
-	public var isInCountdown:Bool = false;
-
-	public static var startTime:Float = 0;
+	public var startTime:Float = 0;
 
 	#if VIDEO_ALLOWED
 	public var cutscene:Cutscene;
 	#end
-	public var isInCutscene:Bool = false;
 
 	// loading state
 	public var prebuilt:Bool = false;
@@ -101,11 +87,11 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		switch (prePhase++) {
 			case 0:
 				instance = this;
-				if (playStateConfig != null)
-					playStateConfig.reset();
+				if (config != null)
+					config.reset();
 
 				SONG = new SongConfig();
-				SONG.configSong(songFolder, DiffsUtils.difficulties[curDifficulty]);
+				SONG.configSong(songFolder, DiffsUtils.difficulties[config.curDifficulty]);
 			case 1:
 				camGame = new Camera();
 				camHUD = new Camera();
@@ -130,17 +116,15 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		super();
 		songAudio = new SongAudio();
 		events = new EventManager();
-		playStateConfig = new PlayStateConfig();
+		config = new PlayStateConfig();
 		if (songFolder != null) {
 			this.songFolder = songFolder;
 		}
-		this.curDifficulty = curDifficulty;
+		config.curDifficulty = curDifficulty;
 	}
 
 	override public function create() {
 		instance = this;
-
-		startTime = 0;
 
 		if (FlxG.mouse != null)
 			FlxG.mouse.visible = false;
@@ -208,7 +192,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		#if DISCORD_ALLOWED
 		core.api.DiscordAPI.instance.setPresence({
 			details: 'Playing: ${curSong}',
-			state: 'Difficulty: ' + DiffsUtils.difficulties[curDifficulty].toUpperCase(),
+			state: 'Difficulty: ' + DiffsUtils.difficulties[config.curDifficulty].toUpperCase(),
 			largeImageKey: "album-volume1"
 		});
 		#end
@@ -231,7 +215,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 			script.hotReload();
 		#end
 		if (funkinIE.game.PlayState.instance != null)
-			MusicBeatState.switchState(() -> funkinIE.transitions.loading.LoadingState.forSong(songFolder, curDifficulty));
+			MusicBeatState.switchState(() -> funkinIE.transitions.loading.LoadingState.forSong(songFolder, config.curDifficulty));
 	}
 
 	function buildStageAndChars():Void {
@@ -242,11 +226,11 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		stage = new Stage(SONG.stage);
 		cameraController.defaultZoom = stage.defaultZoom;
 		cameraController.stageZoom = stage.defaultZoom;
-		if (!osuMode)
+		if (!config.osuMode)
 			add(stage);
 
 		chars = new CharacterController();
-		if (!osuMode)
+		if (!config.osuMode)
 			stage.charLayer.add(chars);
 
 		for (data in SONG.chars) {
@@ -334,7 +318,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 	function buildStrumsAndNotes():Void {
 		countDown = new Countdown(0, 0, SONG.countdown);
 
-		noteController = new NoteController(SONG, SaveData.data.downscroll, SaveData.data.ghosttaping, script, playStateConfig, songAudio);
+		noteController = new NoteController(SONG, SaveData.data.downscroll, SaveData.data.ghosttaping, script, config, songAudio);
 		noteController.charController = chars;
 		core.ConfigMain.controls.loadPreset(noteController.keys);
 
@@ -343,7 +327,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 		addStrumAndNotes();
 
-		chars.initControllers(noteController, songAudio, playStateConfig);
+		chars.initControllers(noteController, songAudio, config);
 	}
 
 	function addStrumAndNotes():Void {
@@ -368,8 +352,8 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 			if (SONG.songData.notes != null && noteController != null)
 				noteController.generateNotes(startTime, SONG);
 
-			hasEvents = SONG.songData.gameplay?.events != null;
-			if (hasEvents && events != null) {
+			config.hasEvents = SONG.songData.gameplay?.events != null;
+			if (config.hasEvents && events != null) {
 				events.loadEvents(SONG.songData.gameplay.events);
 				#if V_SLICE_SUPPORT if (!modding.vslice.VSlice.isActive()) #end
 				events.updateEvents(0);
@@ -413,7 +397,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 	#end
 
 	public function startCountdown(#if V_SLICE_SUPPORT skipVSlice:Bool = false #end) {
-		isRewind = false;
+		config.isRewind = false;
 		#if V_SLICE_SUPPORT
 		var countdownEvent = VSliceHooks.event('COUNTDOWN_START');
 		if (!skipVSlice)
@@ -436,7 +420,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		#if HSCRIPT_ALLOWED
 		script.call("onCountdown", []);
 		#end
-		isInCountdown = true;
+		config.isInCountdown = true;
 
 		var crochet:Float = (60 / SONG.bpmSong) * 1000;
 		RhythmCore.songPosition = startTime > 0 ? startTime : -crochet * 4;
@@ -476,7 +460,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 	}
 
 	public function initSong() {
-		isInCountdown = false;
+		config.isInCountdown = false;
 		songAudio.playAll();
 		RhythmCore.resume(songAudio);
 
@@ -528,7 +512,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		var doTransition = () -> {
 		#end
 			if (!PlayStateConfig.isStoryMode) {
-				core.config.SaveScore.saveSong(songFolder, PlayStateConfig.score, curDifficulty);
+				core.config.SaveScore.saveSong(songFolder, PlayStateConfig.score, config.curDifficulty);
 				new flixel.util.FlxTimer().start(0.9, (_) -> {
 					modding.scripting.types.ScriptClass.switchState('ResultScreen');
 				});
@@ -538,10 +522,10 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 					var nextSong = PlayStateConfig.storyPlaylist[0];
 					PlayStateConfig.storyPlaylist.shift();
 					new flixel.util.FlxTimer().start(0.9, (_) -> {
-						MusicBeatState.switchState(() -> funkinIE.transitions.loading.LoadingState.forSong(nextSong, curDifficulty));
+						MusicBeatState.switchState(() -> funkinIE.transitions.loading.LoadingState.forSong(nextSong, config.curDifficulty));
 					});
 				} else {
-					core.config.SaveScore.saveWeek(PlayStateConfig.storyWeekName, PlayStateConfig.storyScore, curDifficulty);
+					core.config.SaveScore.saveWeek(PlayStateConfig.storyWeekName, PlayStateConfig.storyScore, config.curDifficulty);
 					new flixel.util.FlxTimer().start(0.9, (_) -> {
 						PlayStateConfig.isStoryMode = false;
 						PlayStateConfig.storyScore = 0;
@@ -564,7 +548,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 	// Other screens idk
 	public function pauseMenu() {
-		if (paused)
+		if (config.paused)
 			return;
 
 		#if HSCRIPT_ALLOWED
@@ -578,7 +562,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 		persistentUpdate = false;
 		persistentDraw = true;
-		paused = true;
+		config.paused = true;
 
 		countDown.pause();
 
@@ -620,7 +604,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 
 		persistentUpdate = false;
 		persistentDraw = false;
-		paused = true;
+		config.paused = true;
 
 		FlxG.sound.music?.stop();
 		if (songAudio != null)
@@ -635,7 +619,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		#if VIDEO_ALLOWED
 		cutscene?.resume();
 		#end
-		paused = false;
+		config.paused = false;
 		RhythmCore.resume(songAudio);
 
 		#if HSCRIPT_ALLOWED
@@ -696,7 +680,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		FlxTween.globalManager.clear();
 
 		endSongCalled = false;
-		isRewind = true;
+		config.isRewind = true;
 
 		cutscene?.destroy();
 		cutscene = new Cutscene();
@@ -741,8 +725,8 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		RhythmCore.reset(SONG.bpmSong);
 		tracker.reset(); // reset steps and beats
 
-		if (playStateConfig != null)
-			playStateConfig.reset();
+		if (config != null)
+			config.reset();
 
 		#if HSCRIPT_ALLOWED
 		startScript();
@@ -795,10 +779,10 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		super.update(elapsed);
 
 		#if V_SLICE_SUPPORT
-		if (!paused)
+		if (!config.paused)
 			VSliceHooks.dispatch('onUpdate', VSliceHooks.event('UPDATE', {elapsed: elapsed}));
 
-		if (vsliceCountdownHeld && !paused && !isInCutscene) {
+		if (vsliceCountdownHeld && !config.paused && !config.isInCutscene) {
 			vsliceHeldTime += elapsed;
 			if (VSliceHooks.failures > vsliceHeldFailures || vsliceHeldTime > 60) {
 				Console.log('V-Slice: the song script held the countdown and its cutscene did not finish, starting the song', true);
@@ -817,14 +801,14 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 			modding.editors.GameplayEditor.SONG = SONG;
 			// instance is null when the editor opens, so I pass folder and diff here -JloorDev
 			modding.editors.GameplayEditor.folder = songFolder;
-			modding.editors.GameplayEditor.diff = DiffsUtils.difficulties[curDifficulty];
+			modding.editors.GameplayEditor.diff = DiffsUtils.difficulties[config.curDifficulty];
 			MusicBeatState.switchState(() -> new modding.editors.GameplayEditor());
 		}
 
-		if (!paused && !isInCutscene #if V_SLICE_SUPPORT && !vsliceCountdownHeld #end) {
+		if (!config.paused && !config.isInCutscene #if V_SLICE_SUPPORT && !vsliceCountdownHeld #end) {
 			RhythmCore.songPosition += elapsed * 1000;
 
-			if (!isInCountdown && songAudio != null && songAudio.inst != null && songAudio.inst.playing) {
+			if (!config.isInCountdown && songAudio != null && songAudio.inst != null && songAudio.inst.playing) {
 				final window:Float = 20;
 
 				if (Math.abs(songAudio.inst.time - RhythmCore.songPosition) >= window)
@@ -835,27 +819,27 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		if (songAudio != null && chars != null && SONG != null)
 			songAudio.volumeVocs(SONG, chars.isPlayerMissing(), elapsed);
 
-		if (!paused) {
+		if (!config.paused) {
 			if (cameraController != null)
 				cameraController.update(elapsed);
 
 			if (noteController != null)
 				noteController.update(RhythmCore.songPosition);
 
-			if (playStateConfig != null && playStateConfig.health <= 0)
+			if (config != null && config.health <= 0)
 				isDeath();
 
-			if (hasEvents && events != null)
+			if (config.hasEvents && events != null)
 				events.updateEvents(RhythmCore.songPosition);
 
 			if (chars != null) {
-				if (!osuMode)
+				if (!config.osuMode)
 					chars.isSinging(noteController);
 
-				if (!isInCutscene)
-					chars.processInput(noteController, songAudio, playStateConfig);
+				if (!config.isInCutscene)
+					chars.processInput(noteController, songAudio, config);
 
-				if (!osuMode && cameraController != null) {
+				if (!config.osuMode && cameraController != null) {
 					if (!cameraController.existsCamEvents) {
 						var singing = chars.getActiveSingingChar();
 						if (singing != null)
@@ -868,7 +852,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		if (Controls.ACCEPT)
 			pauseMenu();
 
-		if (Controls.GAME_DEATH && !isInCountdown)
+		if (Controls.GAME_DEATH && !config.isInCountdown)
 			isDeath();
 
 		#if HSCRIPT_ALLOWED
@@ -901,7 +885,7 @@ class PlayState extends MusicBeatState implements core.schema.interfaces.HotRelo
 		if (controllerHUD != null)
 			controllerHUD.beatHit(beat);
 
-		if (!osuMode || !paused)
+		if (!config.osuMode || !config.paused)
 			chars.danceAll();
 
 		if (stage != null)

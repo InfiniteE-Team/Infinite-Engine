@@ -225,27 +225,11 @@ class CharacterEditor extends MusicBeatState {
 
 		tabRight();
 
-		final path = Paths.raw('game/characters');
-		var chars:Array<String> = [];
-
-		if (Paths.exists(path) && sys.FileSystem.isDirectory(path)) {
-			for (entry in sys.FileSystem.readDirectory(path)) {
-				var fullPath = haxe.io.Path.join([path, entry]);
-				if (sys.FileSystem.isDirectory(fullPath)) {
-					var jsonPath = haxe.io.Path.join([fullPath, '$entry.json']);
-					if (sys.FileSystem.exists(jsonPath))
-						chars.push(entry);
-				} else if (StringTools.endsWith(entry, '.json'))
-					chars.push(entry.substr(0, entry.length - 5));
-			}
-			if (chars.length > 0)
-				curCharacter = chars[0];
-		} else
-			Console.log('Chars data not loading in list');
+		final chars = core.assets.Library.listJsonAssets('game/characters');
 
 		final dd2 = new DropDown(0, 30, curCharacter, chars, function(selected) {
 			for (layer in ghostChar.layers)
-				remove(ghostChar, true);
+				remove(layer, true);
 			remove(ghostChar, true);
 			ghostChar.destroy();
 			ghostChar = null;
@@ -1007,11 +991,8 @@ class CharacterEditor extends MusicBeatState {
 		});
 	}
 
-	function getCharAssetDir():String {
-		var base = modding.mods.ModsRegistry.onMod
-			&& modding.mods.ModsRegistry.currentMod != '' ? '${core.assets.Library.modsFolder}/${modding.mods.ModsRegistry.currentMod}' : core.assets.Library.baseFolder;
-		return '$base/game/characters/$curCharacter/$curCharacter';
-	}
+	function getCharAssetDir():String
+		return core.assets.Library.writePath('game/characters/$curCharacter/$curCharacter');
 
 	function importAsset(path:String) {
 		if (path == null || path.length == 0)

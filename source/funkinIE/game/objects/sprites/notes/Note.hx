@@ -114,11 +114,23 @@ class Note extends FunkinSprite {
 	}
 
 	public function updatePosition(songTime:Float):Void {
+		var modchart = funkinIE.game.PlayState.instance?.modchartSystem;
+		if (modchart != null) {
+			var offset = modchart.pathOffset(direction, songTime, strumTime, scrollMult, noteDownscroll);
+			x = strum.x + offset.x;
+			y = strum.y + offset.y;
+			return;
+		}
+
 		x = strum.x;
 		var timeDiff = (strumTime - songTime) * scrollMult;
 		y = noteDownscroll ? strum.y - timeDiff : strum.y + timeDiff;
 	}
 
-	public function isOffscreen():Bool
+	public function isOffscreen():Bool {
+		if (strumTime > RhythmCore.songPosition)
+			return false;
+
 		return noteDownscroll ? y > FlxG.height : y + frameHeight * scale.y < 0;
+	}
 }

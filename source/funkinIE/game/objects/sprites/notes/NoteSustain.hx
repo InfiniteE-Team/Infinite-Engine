@@ -107,6 +107,11 @@ class NoteSustain extends Note {
 	}
 
 	public function updateEnd(body:NoteSustain):Void {
+		// the trail draws its own end
+		if ((body is NoteSustainTrail)) {
+			alpha = 0;
+			return;
+		}
 		x = body.x;
 		origin.y = 0;
 		flipY = noteDownscroll;

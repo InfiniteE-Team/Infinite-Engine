@@ -461,13 +461,21 @@ class NoteController {
 
 	function makeSustain(strums:Strumline, strum:StrumNote, data:NoteData, time:Float, length:Float, isEnd:Bool, skinData:NoteSkinData,
 			skinName:String):NoteSustain {
-		var sustain:NoteSustain;
-		if (strums.sustainPool.length > 0) {
-			sustain = strums.sustainPool.pop();
+		var sustain:NoteSustain = null;
+		var i = strums.sustainPool.length;
+		while (--i >= 0)
+			if ((strums.sustainPool[i] is NoteSustainTrail) != isEnd) {
+				sustain = strums.sustainPool.splice(i, 1)[0];
+				break;
+			}
+
+		if (sustain != null) {
 			sustain.revive();
 			sustain.reinitSustain(time, keys, strum.x, 0, skinData, skinName, data.lane, length, data.type, isEnd);
-		} else
+		} else if (isEnd)
 			sustain = new NoteSustain(time, keys, strum.x, 0, skinData, skinName, data.lane, length, data.type, isEnd);
+		else
+			sustain = new NoteSustainTrail(time, keys, strum.x, 0, skinData, skinName, data.lane, length, data.type, isEnd);
 		sustain.flipY = strums.isDownscroll;
 		sustain.origin.y = 0;
 		return sustain;

@@ -751,7 +751,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 		if (ps.noteController != null)
 			ps.noteController.updateLaneBackdropAlpha();
 
-		ps.playStateConfig.isBotplay = SaveData.data.botplay;
+		ps.config.isBotplay = SaveData.data.botplay;
 
 		// V-Slice scripts lay out their own HUD (space notes...) once, from where the arrows are; reload so they redo it -JloorDev
 		#if V_SLICE_SUPPORT
@@ -759,7 +759,7 @@ class OptionsMenuSubstate extends states.substates.BlurSubstate {
 			|| ps.noteController.isMiddlescroll != SaveData.data.middlescroll;
 		if (layoutChanged && modding.vslice.VSlice.isActive() && modding.vslice.VSliceHooks.active) {
 			var song = ps.songFolder;
-			var diff = ps.curDifficulty;
+			var diff = ps.config.curDifficulty;
 			MusicBeatState.switchState(() -> funkinIE.transitions.loading.LoadingState.forSong(song, diff));
 			return;
 		}

@@ -19,7 +19,7 @@ class Strumline {
 		return playerSide;
 
 	function set_isPlayer(v:Bool):Bool {
-		var cfg = funkinIE.game.PlayState.instance?.playStateConfig;
+		var cfg = funkinIE.game.PlayState.instance?.config;
 		if (playerSide && cfg != null)
 			cfg.autoPlay = !v;
 		return v;

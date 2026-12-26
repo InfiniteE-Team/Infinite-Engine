@@ -7,6 +7,9 @@ import core.system.Memory;
 #if V_SLICE_SUPPORT
 import modding.vslice.VSliceUtil;
 #end
+#if android
+import extension.androidtools.content.Context;
+#end
 
 class Library {
 	public static var baseFolder:String = "assets";
@@ -16,7 +19,7 @@ class Library {
 
 	public static function initPaths():Void {
 		#if android
-		var externalBase = extension.androidtools.content.Context.getExternalFilesDir();
+		var externalBase = Context.getExternalFilesDir();
 		if (externalBase == null || externalBase == '') {
 			externalBase = '/sdcard/Android/data/com.infiniteTeam.infiniteEngine/files';
 		}
@@ -114,5 +117,42 @@ class Library {
 		} catch (e:Dynamic) {
 			Console.log('Could not create $path: $e', true);
 		}
+	}
+
+	// base folder first, then the active mod (priority)
+	public static function getRoots():Array<String> {
+		var roots = [baseFolder];
+		if (hasActiveMod())
+			roots.push(Path.join([modsFolder, ModsRegistry.currentMod]));
+		return roots;
+	}
+
+	public static function writePath(file:String):String {
+		var roots = getRoots();
+		return Path.join([roots[roots.length - 1], file]);
+	}
+
+	// names of every name.json in a folder, base and mod together
+	public static function listJsonAssets(folder:String):Array<String> {
+		var names:Array<String> = [];
+		for (root in getRoots()) {
+			var path = Path.join([root, folder]);
+			if (!Paths.exists(path) || !FileSystem.isDirectory(path))
+				continue;
+
+			for (entry in FileSystem.readDirectory(path)) {
+				var name:String = null;
+				if (FileSystem.isDirectory('$path/$entry')) {
+					if (Paths.exists('$path/$entry/$entry.json'))
+						name = entry;
+				} else if (StringTools.endsWith(entry, '.json'))
+					name = Path.withoutExtension(entry);
+
+				if (name != null && !names.contains(name))
+					names.push(name);
+			}
+		}
+		names.sort(Reflect.compare);
+		return names;
 	}
 }

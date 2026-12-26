@@ -1,5 +1,9 @@
 package funkinIE.game;
 
+/**
+ * Centralized gameplay config and session state for PlayState
+ */
+@:nullSafety
 class PlayStateConfig {
 	public static inline var strumLineY:Float = 40.0;
 
@@ -10,11 +14,23 @@ class PlayStateConfig {
 		return health = flixel.math.FlxMath.bound(value, 0, 2);
 	}
 
+	public var curDifficulty:Int = 0;
+
 	public var rating:String = "sick";
 	public var isBotplay:Bool = false;
 	// set by scripts for a moment (a minigame), never saved -JloorDev
 	public var autoPlay:Bool = false;
 	public var inputLocked:Bool = false;
+
+	public var osuMode:Bool = false;
+
+	// states
+	public var paused:Bool = false;
+	public var isRewind:Bool = false;
+	public var isInCountdown:Bool = false;
+	public var isInCutscene:Bool = false;
+
+	public var hasEvents:Bool = false;
 
 	public var botplayOn(get, never):Bool;
 
@@ -53,5 +69,7 @@ class PlayStateConfig {
 		hitNotes = 0;
 		totalNotes = 0;
 		comboSkin = 'default';
+		autoPlay = false;
+		inputLocked = false;
 	}
 }

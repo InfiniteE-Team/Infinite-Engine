@@ -7,6 +7,7 @@ import flixel.util.FlxColor;
 import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
 import states.substates.BlurSubstate;
+import core.rhythm.DiffsUtils;
 
 class PauseMenuSubstate extends BlurSubstate {
 	var bg:FlxSprite;
@@ -52,7 +53,7 @@ class PauseMenuSubstate extends BlurSubstate {
 		script.call("onCreate", []);
 		#end
 
-		if (PlayState.instance.isInCutscene)
+		if (PlayState.instance.config.isInCutscene)
 			options = optionsCutscene;
 
 		pauseMenuMusic = new Sound(MUSIC, Paths.music('menus/pause/pauseInfinite'), false);
@@ -84,7 +85,7 @@ class PauseMenuSubstate extends BlurSubstate {
 
 		var textInfo:Array<String> = [
 			PlayState.instance.curSong,
-			'Difficulty: ${core.rhythm.DiffsUtils.difficulties[PlayState.instance.curDifficulty].toUpperCase()}',
+			'Difficulty: ${DiffsUtils.difficulties[PlayState.instance.config.curDifficulty].toUpperCase()}',
 			'Blue Balled: ${PlayStateConfig.blueBalled}'
 		];
 
@@ -149,7 +150,7 @@ class PauseMenuSubstate extends BlurSubstate {
 		if (Controls.BACK) {
 			if (modeDifficultyChanging) {
 				modeDifficultyChanging = false;
-				if (PlayState.instance.isInCutscene)
+				if (PlayState.instance.config.isInCutscene)
 					options = optionsCutscene;
 				else
 					options = defaultOptions;
@@ -175,7 +176,7 @@ class PauseMenuSubstate extends BlurSubstate {
 						close();
 					case "Skip Cutscene":
 						resumeFunction();
-						if (PlayState.instance.isInCutscene)
+						if (PlayState.instance.config.isInCutscene)
 							PlayState.instance.cutscene.skip();
 						close();
 					case "Restart Song":
@@ -186,7 +187,7 @@ class PauseMenuSubstate extends BlurSubstate {
 					case "Change Difficulty":
 						modeDifficultyChanging = true;
 						options = [];
-						for (diff in core.rhythm.DiffsUtils.difficulties) {
+						for (diff in DiffsUtils.difficulties) {
 							options.push(diff.toUpperCase());
 						}
 						options.push('Exit to Menu');
@@ -203,17 +204,17 @@ class PauseMenuSubstate extends BlurSubstate {
 			} else {
 				if (options[curSelect] == 'Exit to Menu' || options[curSelect] == 'Back') {
 					modeDifficultyChanging = false;
-					if (PlayState.instance.isInCutscene)
+					if (PlayState.instance.config.isInCutscene)
 						options = optionsCutscene;
 					else
 						options = defaultOptions;
 					reloadMenuOptions();
 				} else { // Change Difficulty
 					var selectedDiffString = options[curSelect].toLowerCase();
-					var diffIndex = core.rhythm.DiffsUtils.difficulties.indexOf(selectedDiffString);
+					var diffIndex = DiffsUtils.difficulties.indexOf(selectedDiffString);
 					if (diffIndex == -1)
 						diffIndex = 0;
-					core.rhythm.DiffsUtils.diffCurrent = core.rhythm.DiffsUtils.difficulties[diffIndex];
+					DiffsUtils.diffCurrent = DiffsUtils.difficulties[diffIndex];
 					PlayStateConfig.blueBalled = 0;
 					var currentSongName = PlayState.instance.songFolder;
 
@@ -243,7 +244,7 @@ class PauseMenuSubstate extends BlurSubstate {
 
 	function resumeFunction() {
 		if (PlayState.instance != null) {
-			PlayState.instance.paused = false;
+			PlayState.instance.config.paused = false;
 			PlayState.instance.countDown.resume();
 		}
 		if (pauseMenuMusic != null)

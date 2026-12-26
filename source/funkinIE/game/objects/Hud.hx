@@ -86,7 +86,7 @@ class Hud extends FlxSpriteContainer {
 				iconP2 = icon;
 		}
 
-		healthBar = new Bar(healthBarBG.x + 4, healthBarBG.y + 4, PlayState.instance.playStateConfig.health, 'LEFT_TO_RIGHT', 2);
+		healthBar = new Bar(healthBarBG.x + 4, healthBarBG.y + 4, PlayState.instance.config.health, 'LEFT_TO_RIGHT', 2);
 		healthBar.scrollFactor.set();
 		healthBar.createFilledBar([dadColor, bfColor]);
 		add(healthBar);
@@ -115,7 +115,7 @@ class Hud extends FlxSpriteContainer {
 	override public function update(elapsed:Float):Void {
 		super.update(elapsed);
 
-		var config = PlayState.instance?.playStateConfig;
+		var config = PlayState.instance?.config;
 		if (config == null)
 			return;
 
@@ -154,7 +154,7 @@ class Hud extends FlxSpriteContainer {
 		if (healthBarBG == null)
 			return;
 
-		var health = PlayState.instance.playStateConfig.health;
+		var health = PlayState.instance.config.health;
 		var ratio = 1.0 - FlxMath.bound(health / 2.0, 0.0, 1.0);
 		var centerX = healthBarBG.x + healthBarBG.width * ratio;
 		var lerpVal = instant ? 1.0 : FlxMath.bound(elapsed * 12, 0.0, 1.0);

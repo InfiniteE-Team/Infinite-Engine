@@ -44,6 +44,9 @@ class ModchartSystem extends FlxBasic {
 	var _baseAngle:Array<Float> = [];
 	var _baseAlpha:Array<Float> = [];
 	var _currentZ:Array<Float> = [];
+	var _lastAlpha:Array<Float> = [];
+
+	var _order:Array<StrumNote> = [];
 
 	var _wasZActive:Bool = false;
 
@@ -53,6 +56,7 @@ class ModchartSystem extends FlxBasic {
 	}
 
 	public function cacheStrumBase():Void {
+		_order = [];
 		baseX = [];
 		baseY = [];
 		_lastX = [];
@@ -61,33 +65,52 @@ class ModchartSystem extends FlxBasic {
 		_baseScaleY = [];
 		_baseAngle = [];
 		_baseAlpha = [];
+		_lastAlpha = [];
 		_currentZ = [];
+		refreshOrder();
+	}
 
-		for (i in 0..._nc.strums.length) {
-			final s = _nc.strums.members[i];
-			if (s == null)
-				continue;
+	function cacheStrum(i:Int, s:StrumNote):Void {
+		baseX[i] = s.x;
+		baseY[i] = s.y;
+		_lastX[i] = s.x;
+		_lastY[i] = s.y;
+		_baseScaleX[i] = s.scale.x;
+		_baseScaleY[i] = s.scale.y;
+		_baseAngle[i] = s.angle;
+		_baseAlpha[i] = s.alpha;
+		_lastAlpha[i] = s.alpha;
+		_currentZ[i] = 0.0;
+	}
+
+	function refreshOrder():Void {
+		var i = _order.length - 1;
+		while (i >= 0) {
+			if (_nc.strums.members.indexOf(_order[i]) < 0) {
+				_order.splice(i, 1);
+				for (list in [baseX, baseY, _baseScaleX, _baseScaleY, _baseAngle, _baseAlpha, _lastAlpha, _currentZ])
+					list.splice(i, 1);
+				_lastX.splice(i, 1);
+				_lastY.splice(i, 1);
+			}
+			i--;
+		}
+
+		for (s in _nc.strums.members)
+			if (s != null && _order.indexOf(s) < 0)
+				cacheStrum(_order.push(s) - 1, s);
+	}
+
+	public function syncBase():Void {
+		for (i in 0..._order.length) {
+			final s = _order[i];
 			baseX[i] = s.x;
 			baseY[i] = s.y;
 			_lastX[i] = s.x;
 			_lastY[i] = s.y;
+			// a new skin can bring another scale lel
 			_baseScaleX[i] = s.scale.x;
 			_baseScaleY[i] = s.scale.y;
-			_baseAngle[i] = s.angle;
-			_baseAlpha[i] = s.alpha;
-			_currentZ[i] = 0.0;
-		}
-	}
-
-	public function syncBase():Void {
-		for (i in 0..._nc.strums.length) {
-			final s = _nc.strums.members[i];
-			if (s != null) {
-				baseX[i] = s.x;
-				baseY[i] = s.y;
-				_lastX[i] = s.x;
-				_lastY[i] = s.y;
-			}
 		}
 	}
 
@@ -152,6 +175,16 @@ class ModchartSystem extends FlxBasic {
 			}
 			mod.markDirty();
 		});
+	}
+
+	public function pathOffset(lane:Int, songTime:Float, time:Float, scrollMult:Float, downscroll:Bool):{x:Float, y:Float} {
+		final crochet:Float = RhythmCore.crochet;
+		if (_modList.length == 0 || crochet <= 0)
+			return {x: 0.0, y: (time - songTime) * scrollMult * (downscroll ? -1 : 1)};
+
+		final now = evaluateNotePos(lane, songTime / crochet, 0, scrollMult, downscroll);
+		final point = evaluateNotePos(lane, time / crochet, time - songTime, scrollMult, downscroll);
+		return {x: point.x - now.x, y: point.y - now.y};
 	}
 
 	public function evaluateNotePos(lane:Int, beat:Float, timeDiff:Float, scrollMult:Float, downscroll:Bool):{x:Float, y:Float} {
@@ -318,23 +351,26 @@ class ModchartSystem extends FlxBasic {
 		var hasZ = false;
 		var rspeed = Math.NaN;
 
-		for (i in 0..._nc.strums.length) {
-			final strum = _nc.strums.members[i];
-			if (strum == null)
-				continue;
+		refreshOrder();
+
+		for (i in 0..._order.length) {
+			final strum = _order[i];
 
 			// a script moved the strum since last frame, keep that move -JloorDev
-			if (i < baseX.length && _lastX[i] != null && strum.x != _lastX[i])
+			if (_lastX[i] != null && strum.x != _lastX[i])
 				baseX[i] += strum.x - _lastX[i];
-			if (i < baseY.length && _lastY[i] != null && strum.y != _lastY[i])
+			if (_lastY[i] != null && strum.y != _lastY[i])
 				baseY[i] += strum.y - _lastY[i];
+			// same for alpha, else the modifier alpha piles up every frame
+			if (strum.alpha != _lastAlpha[i])
+				_baseAlpha[i] = strum.alpha;
 
-			final bx = baseX[i] ?? strum.x;
-			final by = baseY[i] ?? strum.y;
-			final bsx = _baseScaleX[i] ?? strum.scale.x;
-			final bsy = _baseScaleY[i] ?? strum.scale.y;
-			final ba = _baseAngle[i] ?? strum.angle;
-			final bal = strum.alpha;
+			final bx = baseX[i];
+			final by = baseY[i];
+			final bsx = _baseScaleX[i];
+			final bsy = _baseScaleY[i];
+			final ba = _baseAngle[i];
+			final bal = _baseAlpha[i];
 
 			var rx = 0.0, ry = 0.0, rz = 0.0;
 			var rangle = 0.0;
@@ -384,16 +420,14 @@ class ModchartSystem extends FlxBasic {
 			_lastY[i] = finalY;
 			strum.angle = ba + rangle;
 			strum.alpha = bal * ralpha;
+			_lastAlpha[i] = strum.alpha;
 			strum.scale.set(finalSX, finalSY);
 		}
 
-		if (hasZ || _wasZActive) {
+		if (hasZ) {
 			final zBySprite = new Map<StrumNote, Float>();
-			for (i in 0..._nc.strums.length) {
-				final s = _nc.strums.members[i];
-				if (s != null)
-					zBySprite.set(s, _currentZ[i] ?? 0.0);
-			}
+			for (i in 0..._order.length)
+				zBySprite.set(_order[i], _currentZ[i]);
 			_nc.strums.members.sort((a, b) -> {
 				if (a == null || b == null)
 					return 0;
@@ -403,8 +437,11 @@ class ModchartSystem extends FlxBasic {
 					return 0;
 				return zA > zB ? -1 : 1;
 			});
-			_wasZActive = hasZ;
+		} else if (_wasZActive) {
+			for (i in 0..._order.length)
+				_nc.strums.members[i] = _order[i];
 		}
+		_wasZActive = hasZ;
 
 		if (!Math.isNaN(rspeed))
 			_nc.scrollSpeed = rspeed;

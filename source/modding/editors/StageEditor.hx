@@ -1,30 +1,49 @@
 package modding.editors;
 
 import haxe.Json;
-import flixel.FlxSprite;
 import core.api.platforms.DesktopAPI;
+// visual
+import flixel.FlxSprite;
 import core.schema.data.game.objects.StageData;
-import funkinIE.game.controllers.CharacterController;
+import funkinIE.game.objects.sprites.Stage;
 import funkinIE.game.objects.sprites.Character;
+import funkinIE.game.controllers.CharacterController;
 import flixel.math.FlxPoint;
 import flixel.util.FlxColor;
-import funkinIE.game.objects.sprites.Stage;
-import modding.editors.ui.MenuBar;
+import flixel.group.FlxGroup;
 import core.graphics.Camera;
 import modding.scripting.types.ScriptClass;
+import flixel.util.FlxDestroyUtil;
+// ui
+import ui.*;
+import modding.editors.ui.MenuBar;
 
 private typedef StageSnapshot = {
 	var json:String;
-	var selectedIndex:Int;
+	var selected:SelectTarget;
 }
 
 private enum SelectTarget {
 	None;
-	StageElement(dataIndex:Int);
+	StageElement(index:Int);
 	CharActor(id:String);
 }
 
+private typedef LayerUnit = {
+	var items:Array<Dynamic>;
+	var z:Int;
+}
+
 class StageEditor extends MusicBeatState {
+	// tabs curselection yep
+	static final TAB_CHARS:Int = 0;
+	static final TAB_LAYERS:Int = 1;
+	static final TAB_OBJECT:Int = 2;
+	static final TAB_STAGE:Int = 3;
+
+	static final PANEL_W:Int = 352;
+	static final DRAG_THRESHOLD:Float = 2;
+
 	public var defaultZoom:Float = 0.4;
 	public var curStage:String = 'stage';
 
@@ -34,15 +53,33 @@ class StageEditor extends MusicBeatState {
 
 	var stageView:Stage;
 
-	var chars:CharacterController;
+	// chars
+	var previewChars:Map<String, Character> = new Map();
 
-	var selectionBox:FlxSprite;
+	var previewNames:Map<String, String> = new Map();
 
-	var selectedTarget:SelectTarget = None;
+	var slots:Array<String> = [];
 
-	var selectedIndex:Int = -1;
-	var draggingElement:Bool = false;
-	var dragOffset:FlxPoint = FlxPoint.get();
+	var panelTabs:SectionTab;
+	var panelLayer:FlxGroup;
+	var panel:FlxGroup;
+	var panelTab:Int = 0;
+	var panelDirty:Bool = true;
+	var shownSelection:SelectTarget = None;
+	var inputs:Array<InputText> = [];
+
+	var lastEdit:String = '';
+
+	var selectionObj:SelectionObj;
+
+	var charArea:FlxSprite = new FlxSprite();
+	var selected:SelectTarget = None;
+
+	var dragging:Bool = false;
+	var dragMoved:Bool = false;
+	var dragStartMouse:FlxPoint = FlxPoint.get();
+	var dragStartPos:FlxPoint = FlxPoint.get();
+	var dragStartData:FlxPoint = FlxPoint.get();
 
 	var panningCamera:Bool = false;
 	var lastMouseScreen:FlxPoint = FlxPoint.get();
@@ -75,6 +112,7 @@ class StageEditor extends MusicBeatState {
 
 		createCameras();
 		stageBuild();
+		panelHUD();
 		editorHUD();
 	}
 
@@ -90,67 +128,579 @@ class StageEditor extends MusicBeatState {
 	}
 
 	function stageBuild() {
-		clearStageView();
-
-		stageView = new Stage(curStage);
-		stageView.cameras = [camEditor];
-		add(stageView);
+		buildStageView();
 
 		if (stageView.stageData != null) {
 			defaultZoom = stageView.stageData.defaultZoom;
 			camEditor.zoom = defaultZoom;
 		}
+	}
+
+	function buildStageView(?data:StageData) {
+		clearStageView();
+
+		stageView = new Stage(curStage, data);
+		stageView.cameras = [camEditor];
+		add(stageView);
+
+		if (stageView.members.indexOf(stageView.charLayer) < 0)
+			stageView.add(stageView.charLayer);
 
 		rebuildCharacters();
 
-		selectionBox = new FlxSprite();
-		selectionBox.cameras = [camEditor];
-		selectionBox.visible = false;
-		add(selectionBox);
+		if (selectionObj == null) {
+			selectionObj = new SelectionObj();
+			selectionObj.cameras = [camEditor];
+		}
+		add(selectionObj);
 	}
 
 	function clearStageView() {
-		if (selectionBox != null) {
-			remove(selectionBox, true);
-			selectionBox.destroy();
-			selectionBox = null;
-		}
-		if (chars != null) {
-			chars.destroy();
-			chars = null;
-		}
+		dragging = false;
+		if (selectionObj != null)
+			remove(selectionObj, true);
+		clearCharacters();
 		if (stageView != null) {
-			if (stageView.charLayer != null)
-				stageView.charLayer.clear();
 			remove(stageView, true);
 			stageView.destroy();
 			stageView = null;
 		}
 	}
 
-	function rebuildCharacters() {
-		if (chars != null) {
-			chars.destroy();
-			chars = null;
+	function clearCharacters() {
+		for (char in previewChars) {
+			if (stageView != null && stageView.charLayer != null) {
+				for (layer in char.layers)
+					stageView.charLayer.remove(layer, true);
+				stageView.charLayer.remove(char, true);
+			}
+			char.destroy();
 		}
-		if (!showChars || stageView == null)
+		previewChars.clear();
+	}
+
+	function characterEntries():Array<Dynamic> {
+		var list:Array<Dynamic> = cast(stageView?.stageData?.elements ?? []);
+		return [for (e in list) if (Std.string(e.type) == 'character' && e.id != null) e];
+	}
+
+	function charSlots():Array<String> {
+		var ids:Array<String> = [for (e in characterEntries()) Std.string(e.id)];
+		var result:Array<String> = [];
+
+		var groups = [
+			{names: CharacterController.namesGf, fallback: 'gf'},
+			{names: CharacterController.namesOpponent, fallback: 'dad'},
+			{names: CharacterController.namesPlayer, fallback: 'bf'}
+		];
+		for (group in groups)
+			result.push(Lambda.find(ids, id -> group.names.contains(id)) ?? group.fallback);
+
+		for (id in ids)
+			if (!result.contains(id))
+				result.push(id);
+
+		return result;
+	}
+
+	function roleOf(id:String):String {
+		if (CharacterController.namesPlayer.contains(id))
+			return 'bf';
+		if (CharacterController.namesOpponent.contains(id))
+			return 'dad';
+		if (CharacterController.namesGf.contains(id))
+			return 'gf';
+		return id;
+	}
+
+	function characterFor(slot:String):String {
+		var name = previewNames.get(slot);
+		if (name != null)
+			return name;
+		if (availableCharacters().contains(slot))
+			return slot;
+		var role = roleOf(slot);
+		return (role == 'bf' || role == 'gf') ? role : 'dad';
+	}
+
+	function rebuildCharacters() {
+		clearCharacters();
+		if (stageView == null)
 			return;
 
-		chars = new CharacterController();
-		stageView.charLayer.add(chars);
+		slots = charSlots();
+		if (!showChars)
+			return;
 
 		var hideGF = stageView.stageData?.hideGF ?? false;
-		var entries = [{id: 'bf', name: 'bf', role: 'bf'}, {id: 'dad', name: 'dad', role: 'dad'}];
-		if (!hideGF)
-			entries.push({id: 'gf', name: 'gf', role: 'gf'});
 
-		for (entry in entries) {
-			chars.loadCharacter(entry.id, entry.name, entry.role, stageView.charLayer, null);
-			var char = cast(chars.get(entry.id), Character);
-			if (char != null)
-				stageView.applyCharProps(char, entry.id, entry.role);
+		for (id in slots) {
+			var role = roleOf(id);
+			if (role == 'gf' && hideGF)
+				continue;
+
+			var char = new Character(id, characterFor(id));
+			char.isPlayer = role == 'bf' || (role == id && char.characterData?.meta?.isPlayer == true);
+			char.indexGroup = stageView.charLayer;
+			for (layer in char.layers)
+				stageView.charLayer.add(layer);
+			stageView.charLayer.add(char);
+			previewChars.set(id, char);
+
+			placeCharacter(char, id);
 		}
-		syncGFVisibility();
+	}
+
+	function placeCharacter(char:Character, id:String) {
+		stageView.applyCharProps(char, id, roleOf(id));
+
+		var props = stageView.findCharProps(char, id, roleOf(id));
+		if (!previewAnchorFeet && props != null && props.position != null && props.anchorFeet == true && char.layers.length > 0) {
+			var body = char.layers[0];
+			char.setPosition(char.x + body.width * 0.5, char.y + body.height);
+		}
+	}
+
+	function availableCharacters():Array<String> {
+		return core.assets.Library.listJsonAssets('game/characters');
+	}
+
+	function setSlotCharacter(slot:String, name:String) {
+		previewNames.set(slot, name);
+		rebuildCharacters();
+		panelDirty = true;
+	}
+
+	function cycleCharacter(id:String, step:Int) {
+		var list = availableCharacters();
+		if (list.length == 0)
+			return;
+
+		var index = list.indexOf(characterFor(id));
+		index = index < 0 ? 0 : (index + step + list.length) % list.length;
+		setSlotCharacter(id, list[index]);
+	}
+
+	function cycleSelectedCharacter(step:Int) {
+		switch (selected) {
+			case CharActor(id):
+				cycleCharacter(id, step);
+			default:
+		}
+	}
+
+	function reloadCharacters(select:SelectTarget) {
+		dirty = true;
+		lastEdit = '';
+		showChars = true;
+		buildStageView(stageView.stageData);
+		selected = select;
+		panelDirty = true;
+	}
+
+	function addCharacter(name:String) {
+		var data = stageView?.stageData;
+		if (data == null || data.elements == null)
+			return;
+
+		var id = name;
+		var n = 2;
+		while (slots.contains(id))
+			id = '$name${n++}';
+
+		var reference:Dynamic = Lambda.find(characterEntries(), e -> roleOf(e.id) == 'dad');
+		var pos:Array<Float> = InfiniteUtil.floats(reference?.position, 0, 0);
+
+		pushSnapshot();
+		var entry:Dynamic = {
+			type: 'character',
+			id: id,
+			position: [pos[0] + 64, pos[1]],
+			camPos: [0, 0],
+			anchorFeet: reference?.anchorFeet == true
+		};
+		data.elements.push(entry);
+		previewNames.set(id, name);
+		reloadCharacters(CharActor(id));
+	}
+
+	function removeCharacter(id:String) {
+		var entry:Dynamic = Lambda.find(characterEntries(), e -> e.id == id);
+		if (entry == null) {
+			notify('"$id" has no entry in this stage');
+			return;
+		}
+		pushSnapshot();
+		stageView.stageData.elements.remove(entry);
+		previewNames.remove(id);
+		reloadCharacters(None);
+	}
+
+	// the id is what a chart or character uses to find its spot
+	function renameCharacter(id:String, newId:String) {
+		newId = StringTools.trim(newId);
+		if (newId == '' || newId == id)
+			return;
+		if (slots.contains(newId)) {
+			notify('"$newId" already exists');
+			return;
+		}
+		pushSnapshot();
+		var name = characterFor(id);
+		charEntry(previewChars.get(id), id).id = newId;
+		previewNames.remove(id);
+		previewNames.set(newId, name);
+		reloadCharacters(CharActor(newId));
+	}
+
+	function panelHUD() {
+		var px = FlxG.width - PANEL_W - 8;
+		var py = MenuBar.HEIGHT + 8;
+
+		panelLayer = new FlxGroup();
+		add(panelLayer);
+
+		var back = new Tab(px, py, PANEL_W, 520);
+		back.cameras = [camHud];
+		panelLayer.add(back);
+
+		panelTabs = new SectionTab(px + 20, py + 15, PANEL_W - 40, 0.3, [{label: 'CHARS'}, {label: 'LAYERS'}, {label: 'OBJECT'}, {label: 'STAGE'}], camHud,
+			(index) -> {
+				panelTab = index;
+				panelDirty = true;
+			});
+		panelTabs.cameras = [camHud];
+		panelLayer.add(panelTabs);
+
+		panel = new FlxGroup();
+		panelLayer.add(panel);
+	}
+
+	function openTab(index:Int) {
+		panelTabs.selectTab(index);
+		panelTab = index;
+		panelDirty = true;
+	}
+
+	function refreshPanel() {
+		panelDirty = false;
+		shownSelection = selected;
+		lastEdit = '';
+		inputs = [];
+
+		for (member in panel.members)
+			if (member != null)
+				member.destroy();
+		panel.clear();
+
+		if (stageView?.stageData == null)
+			return;
+
+		var x = FlxG.width - PANEL_W + 12.0;
+		var y = MenuBar.HEIGHT + 80.0;
+
+		if (panelTab == TAB_CHARS)
+			buildCharPanel(x, y);
+		else if (panelTab == TAB_LAYERS)
+			buildLayersPanel(x, y);
+		else if (panelTab == TAB_OBJECT)
+			buildObjectPanel(x, y);
+		else
+			buildStagePanel(x, y);
+	}
+
+	function label(x:Float, y:Float, text:String) {
+		var t = new flixel.text.FlxText(x, y, 0, text);
+		t.setFormat(Paths.font('Funkin.otf'), 14, FlxColor.WHITE, LEFT);
+		t.cameras = [camHud];
+		panel.add(t);
+	}
+
+	function stepper(x:Float, y:Float, name:String, value:Float, step:Float, decimals:Int, onChange:Float->Void, min:Float = -99999, max:Float = 99999) {
+		label(x, y, name);
+		var s = new NumberStepper(x + 52, y, value, step, camHud, onChange, decimals, min, max);
+		s.cameras = [camHud];
+		panel.add(s);
+	}
+
+	function field(x:Float, y:Float, name:String, value:String, onEnter:String->Void) {
+		label(x, y, '$name (Enter)');
+		var widget = new InputText(x, y + 18, 0.6, 10, FlxColor.BLACK, '');
+		widget.text = value;
+		widget.cameras = [camHud];
+		widget.onEnter.add(onEnter);
+		panel.add(widget);
+		inputs.push(widget);
+	}
+
+	function check(x:Float, y:Float, name:String, value:Bool, onChange:Bool->Void) {
+		var box = new CheckBox(x, y, name, value, camHud, onChange);
+		box.cameras = [camHud];
+		panel.add(box);
+	}
+
+	function button(x:Float, y:Float, name:String, onClick:Void->Void) {
+		var b = new Button(x, y, name, onClick, camHud, 110, 25.9);
+		b.cameras = [camHud];
+		panel.add(b);
+	}
+
+	function dropdown(y:Float, current:String, options:Array<String>, onSelect:String->Void) {
+		var dd = new DropDown(FlxG.width - PANEL_W + 12, y, current, options, onSelect, camHud);
+		dd.cameras = [camHud];
+		panel.add(dd);
+	}
+
+	function isTyping():Bool {
+		return Lambda.exists(inputs, i -> i.hasFocus);
+	}
+
+	function notify(message:String) {
+		menuBar?.setRightText(message);
+		Console.log('StageEditor: $message', true);
+	}
+
+	function buildCharPanel(x:Float, y:Float) {
+		var list = availableCharacters();
+
+		label(x, y + 290, 'Add character:');
+		dropdown(y + 310, 'choose...', list, addCharacter);
+
+		switch (selected) {
+			case CharActor(id):
+				var entry:Dynamic = stageView.findCharProps(previewChars.get(id), id, roleOf(id));
+				var pos:Array<Float> = InfiniteUtil.floats(entry?.position, 0, 0);
+				var cam:Array<Float> = InfiniteUtil.floats(entry?.camPos, 0, 0);
+
+				field(x, y, 'Slot id', id, v -> renameCharacter(id, v));
+				stepper(x, y + 55, 'X:', pos[0], 5, 0, v -> setCharPosition(id, 0, v));
+				stepper(x + 165, y + 55, 'Y:', pos[1], 5, 0, v -> setCharPosition(id, 1, v));
+				stepper(x, y + 80, 'Cam X:', cam[0], 5, 0, v -> setCharCamera(id, 0, v));
+				stepper(x + 165, y + 80, 'Cam Y:', cam[1], 5, 0, v -> setCharCamera(id, 1, v));
+				stepper(x, y + 105, 'Alpha:', entry?.alpha ?? 1.0, 0.1, 1, v -> setCharField(id, 'alpha', v), 0, 1);
+				check(x, y + 135, 'Anchor feet', entry?.anchorFeet == true, v -> setCharField(id, 'anchorFeet', v));
+				button(x, y + 170, 'Remove', () -> removeCharacter(id));
+
+				label(x, y + 215, 'Preview as:');
+				dropdown(y + 235, characterFor(id), list, name -> setSlotCharacter(id, name));
+			default:
+				label(x, y, 'Click a character to edit it,\nor pick one below to add it.\n\nSlots: ${slots.join(', ')}');
+		}
+	}
+
+	function buildLayersPanel(x:Float, y:Float) {
+		label(x, y, 'wip');
+	}
+
+	function buildObjectPanel(x:Float, y:Float) {
+		var element:Dynamic = selectedElement();
+
+		button(x, y + 370, 'Import image', importImage);
+		if (element == null) {
+			label(x, y, 'Click an object to edit it,\nor import an image to add one.');
+			button(x + 125, y + 370, 'Add solid', () -> addElement('solid'));
+			return;
+		}
+
+		var props:Dynamic = element.props ?? {};
+		var type = Std.string(element.type ?? 'sprite');
+		var solid = type == 'solid' || type == 'graphic';
+		var pos:Array<Float> = InfiniteUtil.floats(props.position, 0, 0);
+		var scale:Array<Float> = InfiniteUtil.floats(props.scale, 1, 1);
+		var scroll:Array<Float> = InfiniteUtil.floats(props.scrollFactor, 1, 1);
+
+		field(x, y, 'Name', props.name ?? '', v -> setProp('name', v));
+		if (solid)
+			field(x, y + 50, 'Color', props.color ?? '#FFFFFF', v -> setProp('color', v));
+		else
+			field(x, y + 50, 'Path', props.path ?? '', v -> setProp('path', v));
+
+		stepper(x, y + 110, 'X:', pos[0], 5, 0, v -> setPair('position', 0, v, 0));
+		stepper(x + 165, y + 110, 'Y:', pos[1], 5, 0, v -> setPair('position', 1, v, 0));
+
+		if (solid) {
+			stepper(x, y + 140, 'Width:', props.width ?? 100, 10, 0, v -> setProp('width', Std.int(v)), 1);
+			stepper(x + 165, y + 140, 'Height:', props.height ?? 100, 10, 0, v -> setProp('height', Std.int(v)), 1);
+		} else {
+			stepper(x, y + 140, 'ScaleX:', scale[0], 0.05, 2, v -> setPair('scale', 0, v, 1), 0.05, 20);
+			stepper(x + 165, y + 140, 'ScaleY:', scale.length > 1 ? scale[1] : scale[0], 0.05, 2, v -> setPair('scale', 1, v, 1), 0.05, 20);
+		}
+
+		stepper(x, y + 170, 'ScrollX:', scroll[0], 0.05, 2, v -> setPair('scrollFactor', 0, v, 1), 0, 5);
+		stepper(x + 165, y + 170, 'ScrollY:', scroll[1], 0.05, 2, v -> setPair('scrollFactor', 1, v, 1), 0, 5);
+		stepper(x, y + 200, 'Alpha:', props.alpha ?? 1.0, 0.1, 1, v -> setProp('alpha', v), 0, 1);
+
+		check(x, y + 230, 'FlipX', props.flipX == true, v -> setProp('flipX', v));
+		check(x + 110, y + 230, 'FlipY', props.flipY == true, v -> setProp('flipY', v));
+		check(x + 220, y + 230, 'Smooth', props.antialiasing != false, v -> setProp('antialiasing', v));
+
+		button(x, y + 270, 'Forward', () -> moveLayer(1));
+		button(x + 125, y + 270, 'Backward', () -> moveLayer(-1));
+		button(x, y + 305, 'Duplicate', duplicateSelected);
+		button(x + 125, y + 305, 'Delete', deleteSelected);
+	}
+
+	function buildStagePanel(x:Float, y:Float) {
+		field(x, y, 'Stage file name', curStage, renameStage);
+		stepper(x, y + 60, 'Zoom:', stageView.stageData.defaultZoom ?? defaultZoom, 0.05, 2, setDefaultZoom, 0.1, 2.5);
+		check(x, y + 90, 'Hide GF', stageView.stageData.hideGF == true, _ -> toggleHideGF());
+		button(x, y + 125, 'New', newStage);
+		button(x + 125, y + 125, 'Save', saveStage);
+
+		label(x, y + 180, 'Open stage:');
+		dropdown(y + 200, curStage, core.assets.Library.listJsonAssets('game/stages'), openStage);
+	}
+
+	function beginEdit(key:String) {
+		if (lastEdit != key)
+			pushSnapshot();
+		lastEdit = key;
+		dirty = true;
+	}
+
+	function setCharPosition(id:String, axis:Int, value:Float) {
+		var char = previewChars.get(id);
+		if (char == null)
+			return;
+		beginEdit('$id.position');
+		var entry = charEntry(char, id);
+		var pos = entry.position ?? [0.0, 0.0];
+
+		var delta = value - pos[axis];
+		pos[axis] = value;
+		entry.position = pos;
+		char.setPosition(char.x + (axis == 0 ? delta : 0), char.y + (axis == 1 ? delta : 0));
+	}
+
+	function setCharCamera(id:String, axis:Int, value:Float) {
+		var char = previewChars.get(id);
+		if (char == null)
+			return;
+		beginEdit('$id.camPos');
+		var entry = charEntry(char, id);
+		var cam = entry.camPos ?? [0.0, 0.0];
+		cam[axis] = value;
+		entry.camPos = cam;
+	}
+
+	function setCharField(id:String, name:String, value:Dynamic) {
+		var char = previewChars.get(id);
+		if (char == null)
+			return;
+		beginEdit('$id.$name');
+		Reflect.setField(charEntry(char, id), name, value);
+		rebuildCharacters();
+	}
+
+	function setProp(name:String, value:Dynamic) {
+		var element:Dynamic = selectedElement();
+		if (element == null)
+			return;
+		beginEdit('object.$name');
+		if (element.props == null)
+			element.props = {};
+		Reflect.setField(element.props, name, value);
+
+		var edit = lastEdit;
+		refresh(element);
+		lastEdit = edit;
+	}
+
+	function setPair(name:String, axis:Int, value:Float, fallback:Float) {
+		var element:Dynamic = selectedElement();
+		if (element == null)
+			return;
+		var current:Array<Float> = element.props == null ? null : Reflect.field(element.props, name);
+		var pair:Array<Float> = current == null ? [fallback, fallback] : current.copy();
+		if (pair.length < 2)
+			pair.push(pair[0]);
+		pair[axis] = value;
+		setProp(name, pair);
+	}
+
+	function setDefaultZoom(value:Float) {
+		beginEdit('stage.zoom');
+		stageView.stageData.defaultZoom = value;
+		defaultZoom = value;
+		camEditor.zoom = value;
+	}
+
+	function stageDir():String {
+		return core.assets.Library.writePath('game/stages/$curStage');
+	}
+
+	function importImage() {
+		core.api.FileDialog.open('Select an image.', 'Images|*.png', function(path) {
+			// the dialog answers later, the editor may be gone by then
+			if (stageView == null || path == null || path == '')
+				return;
+
+			var source = haxe.io.Path.withoutExtension(path);
+			var baseName = haxe.io.Path.withoutDirectory(source);
+			var folder = stageDir();
+			try {
+				if (!Paths.exists(folder))
+					sys.FileSystem.createDirectory(folder);
+				for (ext in ['png', 'xml', 'json']) {
+					var from = '$source.$ext';
+					var to = '$folder/$baseName.$ext';
+
+					if (Paths.exists(from) && !Paths.exists(to) && !(ext == 'json' && baseName == curStage))
+						sys.io.File.copy(from, to);
+				}
+			} catch (e:Dynamic) {
+				notify('Import failed: $e');
+				return;
+			}
+
+			var assetPath = '$curStage/$baseName';
+			var element:Dynamic = selectedElement();
+			if (element != null && element.props?.path != null) {
+				lastEdit = '';
+				setProp('path', assetPath);
+			} else {
+				pushSnapshot();
+				insertElement({
+					type: 'sprite',
+					props: {
+						name: baseName,
+						path: assetPath,
+						position: [0.0, 0.0],
+						scale: [1.0, 1.0],
+						scrollFactor: [1.0, 1.0],
+						antialiasing: true
+					}
+				});
+			}
+			panelDirty = true;
+		});
+	}
+
+	function renameStage(name:String) {
+		name = StringTools.trim(name);
+		if (name == '' || name == curStage)
+			return;
+		if (core.assets.Library.listJsonAssets('game/stages').contains(name)) {
+			notify('Stage "$name" already exists');
+			panelDirty = true;
+			return;
+		}
+		curStage = name;
+		stageView.stageData.name = name;
+		dirty = true;
+		notify('Save to create "$name". Images stay in their old folder.');
+	}
+
+	function openStage(name:String) {
+		if (dirty) {
+			notify('Save first (or undo) before opening another stage');
+			panelDirty = true;
+			return;
+		}
+		curStage = name;
+		previewNames.clear();
+		resetHistory();
+		stageBuild();
 	}
 
 	function editorHUD() {
@@ -175,7 +725,7 @@ class StageEditor extends MusicBeatState {
 				title: 'File',
 				items: () -> [
 					item('New Stage', '${DesktopAPI.commandKey}+N', newStage),
-					item('Import Stage...', '${DesktopAPI.commandKey}+O', importStage),
+					item('Open Stage...', '${DesktopAPI.commandKey}+O', importStage),
 					line,
 					item(dirty ? 'Save*' : 'Save', '${DesktopAPI.commandKey}+S', saveStage),
 					line,
@@ -200,8 +750,8 @@ class StageEditor extends MusicBeatState {
 					item('Add Backdrop', null, () -> addElement('backdrop')),
 					item('Add Solid', null, () -> addElement('solid')),
 					line,
-					item('Bring Forward (zIndex +1)', ']', () -> adjustZIndex(1)),
-					item('Send Backward (zIndex -1)', '[', () -> adjustZIndex(-1)),
+					item('Bring Forward', '] / PgUp', () -> moveLayer(1)),
+					item('Send Backward', '[ / PgDn', () -> moveLayer(-1)),
 					line,
 					item('Toggle hideGF', null, toggleHideGF, () -> stageView?.stageData?.hideGF ?? false),
 					item('Zoom In', '=', () -> setZoom(camEditor.zoom + 0.1)),
@@ -209,13 +759,22 @@ class StageEditor extends MusicBeatState {
 				]
 			},
 			{
+				title: 'Characters',
+				items: () -> {
+					var items = [item('Add / edit...', null, () -> openTab(TAB_CHARS)), line];
+					for (slot in slots)
+						items.push(item('$slot: ${characterFor(slot)} (next)', null, () -> cycleCharacter(slot, 1)));
+					items.push(line);
+					items.push(item('Selected: previous', ',', () -> cycleSelectedCharacter(-1)));
+					items.push(item('Selected: next', '.', () -> cycleSelectedCharacter(1)));
+					return items;
+				}
+			},
+			{
 				title: 'View',
 				items: () -> [
 					item('Grid Snap (${gridSnap}px)', 'G', () -> snapEnabled = !snapEnabled, () -> snapEnabled),
-					item('Character', null, () -> {
-						showChars = !showChars;
-						rebuildCharacters();
-					}, () -> showChars),
+					item('Characters', null, toggleCharacters, () -> showChars),
 					item('Preview anchorFeet', null, () -> {
 						previewAnchorFeet = !previewAnchorFeet;
 						rebuildCharacters();
@@ -231,36 +790,76 @@ class StageEditor extends MusicBeatState {
 	}
 
 	override public function update(elapsed:Float) {
+		if (panelDirty || !Type.enumEq(shownSelection, selected))
+			refreshPanel();
+
+		panelLayer.active = menuBar == null || !menuBar.isOpen;
+		var typing = isTyping();
+
 		super.update(elapsed);
+		panelTabs.handleInput();
 
-		handleShortcuts();
+		if (!typing)
+			handleShortcuts();
 		var menuBlocking = handleMenuBar();
+		var overPanel = FlxG.mouse.getViewPosition(camHud).x >= FlxG.width - PANEL_W - 8;
 
-		if (!menuBlocking) {
+		if (!menuBlocking && !overPanel) {
 			handleCameraControls();
 			handleSelectionAndDrag();
 		}
-		updateSelectionBox();
+		if (FlxG.mouse.justReleased) {
+			if (dragging && dragMoved)
+				panelDirty = true;
+			dragging = false;
+		}
 
-		if (Controls.BACK)
+		updateSelection();
+
+		if (!typing && Controls.BACK)
 			leaveEditor();
 	}
 
 	function handleShortcuts() {
-		if (!DesktopAPI.ctrl)
+		if (DesktopAPI.ctrl) {
+			if (FlxG.keys.justPressed.Z) {
+				if (FlxG.keys.pressed.SHIFT)
+					redo()
+				else
+					undo();
+			} else if (FlxG.keys.justPressed.Y)
+				redo();
+			else if (FlxG.keys.justPressed.S)
+				saveStage();
+			else if (FlxG.keys.justPressed.D)
+				duplicateSelected();
+			else if (FlxG.keys.justPressed.N)
+				newStage();
+			else if (FlxG.keys.justPressed.O)
+				importStage();
 			return;
-
-		if (FlxG.keys.justPressed.Z) {
-			if (FlxG.keys.pressed.SHIFT)
-				redo() else
-				undo();
-		} else if (FlxG.keys.justPressed.Y) {
-			redo();
-		} else if (FlxG.keys.justPressed.S) {
-			saveStage();
-		} else if (FlxG.keys.justPressed.D) {
-			duplicateSelected();
 		}
+
+		if (FlxG.keys.justPressed.RBRACKET || FlxG.keys.justPressed.PAGEUP)
+			moveLayer(1);
+		else if (FlxG.keys.justPressed.LBRACKET || FlxG.keys.justPressed.PAGEDOWN)
+			moveLayer(-1);
+		else if (FlxG.keys.justPressed.DELETE)
+			deleteSelected();
+		else if (FlxG.keys.justPressed.COMMA)
+			cycleSelectedCharacter(-1);
+		else if (FlxG.keys.justPressed.PERIOD)
+			cycleSelectedCharacter(1);
+		else if (FlxG.keys.justPressed.G)
+			snapEnabled = !snapEnabled;
+		else if (FlxG.keys.justPressed.R)
+			resetCamera();
+		else if (FlxG.keys.justPressed.B)
+			triggerBeatDance();
+		else if (FlxG.keys.justPressed.PLUS)
+			setZoom(camEditor.zoom + 0.1);
+		else if (FlxG.keys.justPressed.MINUS)
+			setZoom(camEditor.zoom - 0.1);
 	}
 
 	function handleCameraControls() {
@@ -282,15 +881,6 @@ class StageEditor extends MusicBeatState {
 			camEditor.scroll.y -= dy;
 			lastMouseScreen.set(FlxG.mouse.screenX, FlxG.mouse.screenY);
 		}
-	}
-
-	function isMouseOverMenuBar():Bool {
-		if (menuBar == null || !menuBar.visible)
-			return false;
-		var p = FlxG.mouse.getScreenPosition(camHud);
-		var inside = menuBar.contains(p.x, p.y);
-		p.put();
-		return inside;
 	}
 
 	function handleMenuBar():Bool {
@@ -315,151 +905,305 @@ class StageEditor extends MusicBeatState {
 	}
 
 	function handleSelectionAndDrag() {
-		if (panningCamera || stageView == null || isMouseOverMenuBar())
+		if (panningCamera || stageView == null)
 			return;
 
-		var worldPos = FlxG.mouse.getWorldPosition(camEditor);
+		var mouse = FlxG.mouse.getWorldPosition(camEditor);
 
 		if (FlxG.mouse.justPressed) {
-			selectedIndex = findElementAt(worldPos.x, worldPos.y);
-			if (selectedIndex >= 0) {
-				pushSnapshot();
-				var sprite = stageView.elements[selectedIndex];
-				draggingElement = true;
-				dragOffset.set(worldPos.x - sprite.x, worldPos.y - sprite.y);
-			} else {
-				draggingElement = false;
+			selected = findTargetAt(mouse.x, mouse.y);
+			startDrag(mouse);
+		} else if (dragging && FlxG.mouse.pressed)
+			updateDrag(mouse);
+
+		mouse.put();
+	}
+
+	function findTargetAt(x:Float, y:Float):SelectTarget {
+		if (!FlxG.keys.pressed.ALT) {
+			var j = slots.length - 1;
+			while (j >= 0) {
+				var id = slots[j--];
+				var char = previewChars.get(id);
+				if (char != null && char.layers.length > 0 && overlaps(boundsOf(char), x, y))
+					return CharActor(id);
 			}
 		}
 
-		if (draggingElement && FlxG.mouse.pressed && selectedIndex >= 0) {
-			var sprite = stageView.elements[selectedIndex];
-			var nx = worldPos.x - dragOffset.x;
-			var ny = worldPos.y - dragOffset.y;
-			if (snapEnabled && gridSnap > 0) {
-				nx = Math.round(nx / gridSnap) * gridSnap;
-				ny = Math.round(ny / gridSnap) * gridSnap;
-			}
-			sprite.setPosition(nx, ny);
-			syncElementPositionToData(selectedIndex, nx, ny);
+		// objects front to back, in draw order
+		var i = stageView.members.length - 1;
+		while (i >= 0) {
+			var member:Dynamic = stageView.members[i--];
+			var index = member == null ? -1 : stageView.elements.indexOf(member);
+			if (index >= 0 && overlaps(stageView.elements[index], x, y))
+				return StageElement(index);
+		}
+		return None;
+	}
+
+	function overlaps(sprite:FlxSprite, x:Float, y:Float):Bool {
+		if (sprite == null || !sprite.visible)
+			return false;
+
+		var px = x - camEditor.scroll.x * (1 - sprite.scrollFactor.x);
+		var py = y - camEditor.scroll.y * (1 - sprite.scrollFactor.y);
+		return px >= sprite.x && px <= sprite.x + sprite.width && py >= sprite.y && py <= sprite.y + sprite.height;
+	}
+
+	function startDrag(mouse:FlxPoint) {
+		dragging = false;
+		dragMoved = false;
+
+		switch (selected) {
+			case None:
+				return;
+			case StageElement(index):
+				var sprite = stageView.elements[index];
+				dragStartPos.set(sprite.x, sprite.y);
+			case CharActor(id):
+				var char = previewChars.get(id);
+				var props = stageView.findCharProps(char, id, roleOf(id));
+				var pos = props?.position;
+				dragStartPos.set(char.x, char.y);
+				dragStartData.set(pos != null ? pos[0] : 0, pos != null ? pos[1] : 0);
+		}
+
+		dragStartMouse.set(mouse.x, mouse.y);
+		dragging = true;
+	}
+
+	function updateDrag(mouse:FlxPoint) {
+		var dx = mouse.x - dragStartMouse.x;
+		var dy = mouse.y - dragStartMouse.y;
+
+		if (!dragMoved) {
+			if (Math.abs(dx) + Math.abs(dy) < DRAG_THRESHOLD)
+				return;
+			pushSnapshot();
+			dragMoved = true;
 			dirty = true;
 		}
 
-		if (FlxG.mouse.justReleased)
-			draggingElement = false;
+		switch (selected) {
+			case None:
+			case StageElement(index):
+				var nx = snap(dragStartPos.x + dx);
+				var ny = snap(dragStartPos.y + dy);
+				stageView.elements[index].setPosition(nx, ny);
+
+				var element = stageView.elementData[index];
+				if (element.props == null)
+					element.props = cast {};
+				element.props.position = [nx, ny];
+			case CharActor(id):
+				var nx = snap(dragStartData.x + dx);
+				var ny = snap(dragStartData.y + dy);
+				var char = previewChars.get(id);
+				charEntry(char, id).position = [nx, ny];
+				char.setPosition(dragStartPos.x + nx - dragStartData.x, dragStartPos.y + ny - dragStartData.y);
+		}
 	}
 
-	function findElementAt(x:Float, y:Float):Int {
+	function snap(value:Float):Float {
+		return (snapEnabled && gridSnap > 0) ? Math.round(value / gridSnap) * gridSnap : value;
+	}
+
+	function charEntry(char:Character, id:String) {
+		var entry = stageView.findCharProps(char, id, roleOf(id));
+		if (entry == null) {
+			entry = {
+				type: 'character',
+				id: id,
+				position: [0, 0],
+				camPos: [0, 0]
+			};
+			stageView.stageData.elements.push(entry);
+			stageView.charProps.set(id, entry);
+		}
+		return entry;
+	}
+
+	function boundsOf(char:Character):FlxSprite {
+		var first = char.layers[0];
+		var left = first.x;
+		var top = first.y;
+		var right = first.x + first.width;
+		var bottom = first.y + first.height;
+
+		for (layer in char.layers) {
+			if (!layer.visible)
+				continue;
+			left = Math.min(left, layer.x);
+			top = Math.min(top, layer.y);
+			right = Math.max(right, layer.x + layer.width);
+			bottom = Math.max(bottom, layer.y + layer.height);
+		}
+
+		charArea.setPosition(left, top);
+		charArea.width = right - left;
+		charArea.height = bottom - top;
+		charArea.scrollFactor.set(first.scrollFactor.x, first.scrollFactor.y);
+		return charArea;
+	}
+
+	function selectedSprite():Null<FlxSprite> {
 		if (stageView == null)
-			return -1;
-		var i = stageView.elements.length - 1;
-		while (i >= 0) {
-			var el = stageView.elements[i];
-			if (el != null && el.visible && x >= el.x && x <= el.x + el.width && y >= el.y && y <= el.y + el.height)
-				return i;
-			i--;
-		}
-		return -1;
+			return null;
+
+		return switch (selected) {
+			case None: null;
+			case StageElement(index): stageView.elements[index];
+			case CharActor(id):
+				var char = previewChars.get(id);
+				(char != null && char.layers.length > 0) ? boundsOf(char) : null;
+		};
 	}
 
-	function updateSelectionBox() {
-		if (selectionBox == null || stageView == null || selectedIndex < 0 || selectedIndex >= stageView.elements.length) {
-			if (selectionBox != null)
-				selectionBox.visible = false;
+	function updateSelection() {
+		if (selectionObj == null)
 			return;
-		}
 
-		var target = stageView.elements[selectedIndex];
-		var w = Std.int(Math.max(8, target.width));
-		var h = Std.int(Math.max(8, target.height));
-		if (selectionBox.width != w || selectionBox.height != h)
-			selectionBox.makeGraphic(w, h, FlxColor.TRANSPARENT);
-
-		flixel.util.FlxSpriteUtil.drawRect(selectionBox, 0, 0, w, h, FlxColor.TRANSPARENT, {thickness: 3, color: FlxColor.LIME});
-		selectionBox.setPosition(target.x, target.y);
-		selectionBox.visible = true;
+		var target = selectedSprite();
+		if (target != null)
+			selectionObj.scrollFactor.set(target.scrollFactor.x, target.scrollFactor.y);
+		selectionObj.trackSprite(target);
 	}
 
-	function syncElementPositionToData(index:Int, x:Float, y:Float) {
-		var data = stageView?.stageData;
-		if (data == null || data.elements == null)
-			return;
-
-		var nonCharIndices = getNonCharIndices(data.elements);
-		if (index < 0 || index >= nonCharIndices.length)
-			return;
-
-		var el:Dynamic = data.elements[nonCharIndices[index]];
-		if (el == null)
-			return;
-		if (el.props == null)
-			el.props = {};
-
-		el.props.position = [x, y];
+	function takeSnapshot():StageSnapshot {
+		return {json: Json.stringify(stageView.stageData), selected: selected};
 	}
 
 	function pushSnapshot() {
 		if (stageView?.stageData == null)
 			return;
 
-		undoStack.push({
-			json: Json.stringify(stageView.stageData),
-			selectedIndex: selectedIndex
-		});
+		undoStack.push(takeSnapshot());
 		redoStack = [];
+		lastEdit = '';
 	}
 
 	function undo() {
 		if (undoStack.length == 0 || stageView?.stageData == null)
 			return;
 
-		redoStack.push({
-			json: Json.stringify(stageView.stageData),
-			selectedIndex: selectedIndex
-		});
-		var snap = undoStack.pop();
-		applySnapshot(snap);
+		redoStack.push(takeSnapshot());
+		applySnapshot(undoStack.pop());
 	}
 
 	function redo() {
 		if (redoStack.length == 0 || stageView?.stageData == null)
 			return;
-		undoStack.push({
-			json: Json.stringify(stageView.stageData),
-			selectedIndex: selectedIndex
-		});
-		var snap = redoStack.pop();
-		applySnapshot(snap);
+
+		undoStack.push(takeSnapshot());
+		applySnapshot(redoStack.pop());
 	}
 
-	function applySnapshot(snap:StageSnapshot) {
-		stageView.stageData = Json.parse(snap.json);
-		selectedIndex = snap.selectedIndex;
-		rebuildStageFromData();
+	function applySnapshot(snapshot:StageSnapshot) {
+		selected = snapshot.selected;
+		dirty = true;
+		buildStageView(Json.parse(snapshot.json));
+		lastEdit = '';
+		panelDirty = true;
 	}
 
-	function rebuildStageFromData() {
-		var savedData = stageView.stageData;
-		clearStageView();
-		stageView = new Stage(curStage);
-		stageView.stageData = savedData;
+	function refresh(?keep:Dynamic) {
+		dirty = true;
+		buildStageView(stageView.stageData);
 
-		while (stageView.members.length > 0)
-			stageView.members.pop();
+		var index = keep == null ? -1 : stageView.elementData.indexOf(keep);
+		selected = index >= 0 ? StageElement(index) : None;
+	}
 
-		stageView.elements = [];
-		stageView.objectMap.clear();
-		stageView.charProps.clear();
-		stageView.createStage();
-		stageView.cameras = [camEditor];
-		add(stageView);
+	function selectedElement():Dynamic {
+		return switch (selected) {
+			case StageElement(index): stageView?.elementData[index];
+			default: null;
+		};
+	}
 
-		rebuildCharacters();
+	// same rule Stage uses to decide whether to sort by zIndex
+	function usesZIndex():Bool {
+		#if V_SLICE_SUPPORT
+		return Lambda.exists(stageView.stageData.elements, e -> e.zIndex != null);
+		#else
+		return false;
+		#end
+	}
 
-		selectionBox = new FlxSprite();
-		selectionBox.cameras = [camEditor];
-		selectionBox.visible = false;
-		add(selectionBox);
+	function layerUnits():Array<LayerUnit> {
+		var units:Array<LayerUnit> = [];
+		var chars:Null<LayerUnit> = null;
+
+		for (raw in stageView.stageData.elements) {
+			var e:Dynamic = raw;
+			var z:Int = e.zIndex ?? 0;
+
+			if (Std.string(e.type ?? 'sprite') == 'character') {
+				if (chars == null) {
+					chars = {items: [], z: z};
+					units.push(chars);
+				}
+				chars.items.push(e);
+				if (z > chars.z)
+					chars.z = z;
+			} else if (stageView.elementData.indexOf(e) >= 0)
+				units.push({items: [e], z: z});
+		}
+
+		if (usesZIndex())
+			haxe.ds.ArraySort.sort(units, (a, b) -> a.z - b.z);
+
+		return units;
+	}
+
+	function moveLayer(delta:Int) {
+		var element:Dynamic = selectedElement();
+		if (element == null)
+			return;
+
+		var units = layerUnits();
+		var from = -1;
+		for (i in 0...units.length)
+			if (units[i].items[0] == element)
+				from = i;
+
+		var to = from + delta;
+		if (from < 0 || to < 0 || to >= units.length)
+			return;
+
+		pushSnapshot();
+		var list:Array<Dynamic> = cast stageView.stageData.elements;
+		var neighbor = units[to];
+		list.remove(element);
+
+		if (neighbor.items.length > 1) {
+			var at = list.indexOf(neighbor.items[0]);
+			for (c in neighbor.items)
+				list.remove(c);
+			for (i in 0...neighbor.items.length)
+				list.insert(at + i, neighbor.items[i]);
+		}
+
+		var zSorted = usesZIndex() || element.zIndex != null;
+		var index = delta > 0 ? list.indexOf(neighbor.items[neighbor.items.length - 1]) + 1 : list.indexOf(neighbor.items[0]);
+		list.insert(index, element);
+
+		if (zSorted)
+			element.zIndex = neighbor.z;
+
+		refresh(element);
+	}
+
+	function insertElement(element:Dynamic) {
+		if (usesZIndex()) {
+			var top = 0;
+			for (unit in layerUnits())
+				if (unit.z > top)
+					top = unit.z;
+			element.zIndex = top + 10;
+		}
+		stageView.stageData.elements.push(element);
+		refresh(element);
 	}
 
 	function addElement(type:String) {
@@ -467,131 +1211,49 @@ class StageEditor extends MusicBeatState {
 		if (data == null || data.elements == null)
 			return;
 
-		pushSnapshot();
-		var props:Dynamic = switch (type) {
-			case 'solid':
-				{
-					name: 'solid_${data.elements.length}',
-					position: [0.0, 0.0],
-					width: 400,
-					height: 120,
-					color: '#333333',
-					scrollFactor: [1.0, 1.0]
-				};
-			case 'backdrop':
-				{
-					name: 'backdrop_${data.elements.length}',
-					path: '',
-					position: [0.0, 0.0],
-					scrollFactor: [1.0, 1.0],
-					antialiasing: true
-				};
-			case 'animated':
-				{
-					name: 'prop_${data.elements.length}',
-					path: '',
-					position: [0.0, 0.0],
-					scale: [1.0, 1.0],
-					scrollFactor: [1.0, 1.0],
-					antialiasing: true
-				};
-			default:
-				{
-					name: 'sprite_${data.elements.length}',
-					path: '',
-					position: [0.0, 0.0],
-					scale: [1.0, 1.0],
-					scrollFactor: [1.0, 1.0],
-					antialiasing: true
-				};
-		};
+		var name = '${type}_${data.elements.length}';
+		var props:Dynamic = {name: name, position: [0.0, 0.0], scrollFactor: [1.0, 1.0]};
 
-		data.elements.push({
-			type: type,
-			props: props
-		});
-		dirty = true;
-		rebuildStageFromData();
+		if (type == 'solid') {
+			props.width = 400;
+			props.height = 120;
+			props.color = '#333333';
+		} else {
+			props.path = '';
+			props.antialiasing = true;
+			if (type != 'backdrop')
+				props.scale = [1.0, 1.0];
+		}
+
+		pushSnapshot();
+		insertElement({type: type, props: props});
 	}
 
 	function duplicateSelected() {
-		if (selectedIndex < 0 || stageView?.stageData == null)
+		var element:Dynamic = selectedElement();
+		if (element == null)
 			return;
 
-		pushSnapshot();
-		var nonChar = [
-			for (e in stageView.stageData.elements)
-				if (Std.string(e.type ?? 'sprite') != 'character') e
-		];
-
-		if (selectedIndex >= nonChar.length)
-			return;
-
-		var copy:Dynamic = Json.parse(Json.stringify(nonChar[selectedIndex]));
+		var copy:Dynamic = Json.parse(Json.stringify(element));
 		if (copy.props != null) {
-			var pos:Array<Dynamic> = copy.props.position;
-			var px:Float = (pos != null && pos.length > 0) ? pos[0] : 0.0;
-			var py:Float = (pos != null && pos.length > 1) ? pos[1] : 0.0;
+			var pos:Array<Float> = copy.props.position;
+			var px:Float = (pos != null && pos.length > 0) ? pos[0] : 0;
+			var py:Float = (pos != null && pos.length > 1) ? pos[1] : 0;
 			copy.props.position = [px + 32, py + 32];
 		}
 
-		stageView.stageData.elements.push(copy);
-		dirty = true;
-		rebuildStageFromData();
+		pushSnapshot();
+		insertElement(copy);
 	}
 
 	function deleteSelected() {
-		if (selectedIndex < 0 || stageView?.stageData == null)
-			return;
-		pushSnapshot();
-		var nonChar = [
-			for (e in stageView.stageData.elements)
-				if (Std.string(e.type ?? 'sprite') != 'character') e
-		];
-		if (selectedIndex >= nonChar.length)
-			return;
-
-		stageView.stageData.elements.remove(nonChar[selectedIndex]);
-		selectedIndex = -1;
-		dirty = true;
-		rebuildStageFromData();
-	}
-
-	function adjustZIndex(delta:Int) {
-		var data = stageView?.stageData;
-		if (selectedIndex < 0 || data == null || data.elements == null)
-			return;
-
-		var nonCharIndices = getNonCharIndices(data.elements);
-		if (selectedIndex >= nonCharIndices.length)
-			return;
-
-		var realIndex = nonCharIndices[selectedIndex];
-		var targetIndex = realIndex + delta;
-		if (targetIndex < 0 || targetIndex >= data.elements.length)
+		var element:Dynamic = selectedElement();
+		if (element == null)
 			return;
 
 		pushSnapshot();
-		var el = data.elements[realIndex];
-		data.elements.splice(realIndex, 1);
-		data.elements.insert(targetIndex, el);
-
-		var updatedNonChar = getNonCharIndices(data.elements);
-		var newPos = updatedNonChar.indexOf(targetIndex);
-		selectedIndex = newPos >= 0 ? newPos : -1;
-
-		dirty = true;
-		rebuildStageFromData();
-	}
-
-	function getNonCharIndices(elements:Array<Dynamic>):Array<Int> {
-		var indices:Array<Int> = [];
-		for (i in 0...elements.length) {
-			var e = elements[i];
-			if (e != null && Std.string(e.type ?? 'sprite') != 'character')
-				indices.push(i);
-		}
-		return indices;
+		stageView.stageData.elements.remove(element);
+		refresh();
 	}
 
 	function toggleHideGF() {
@@ -600,67 +1262,29 @@ class StageEditor extends MusicBeatState {
 		pushSnapshot();
 
 		stageView.stageData.hideGF = !(stageView.stageData.hideGF ?? false);
+		stageView.hideGF = stageView.stageData.hideGF;
 		dirty = true;
-		rebuildCharacters();
-		syncGFVisibility();
-	}
-
-	function syncGFVisibility():Void {
-		var hideGF = stageView?.stageData?.hideGF ?? false;
-		if (chars == null)
-			return;
-
-		var gf = cast(chars.get('gf'), Character);
-		if (gf != null) {
-			gf.visible = !hideGF;
-			gf.active = !hideGF;
-		}
-
-		if (stageView != null && stageView.charLayer != null) {
-			stageView.charLayer.forEach((obj) -> {
-				var c = Std.isOfType(obj, Character) ? cast(obj, Character) : null;
-				if (c != null && c.id == 'gf') {
-					c.visible = !hideGF;
-					c.active = !hideGF;
-				}
-			});
-		}
-	}
-
-	function syncCharPositionToData(id:String, x:Float, y:Float):Void {
-		var data = stageView?.stageData;
-		if (data == null || data.elements == null)
-			return;
-
-		for (raw in data.elements) {
-			var el:Dynamic = raw;
-			if (el != null && Std.string(el.type) == 'character' && Std.string(el.id) == id) {
-				el.position = [x, y];
-				return;
-			}
-		}
-
-		data.elements.push({
-			type: 'character',
-			id: id,
-			position: [x, y],
-			camPos: [0, 0]
-		});
-	}
-
-	function getSelectedSprite():Null<FlxSprite> {
-		return switch (selectedTarget) {
-			case None: null;
-			case StageElement(idx):
-				(stageView != null && idx >= 0 && idx < stageView.elements.length) ? stageView.elements[idx] : null;
+		switch (selected) {
 			case CharActor(id):
-				chars != null ? cast(chars.get(id), Character) : null;
-		};
+				if (stageView.hideGF && roleOf(id) == 'gf')
+					selected = None;
+			default:
+		}
+		panelDirty = true;
+		rebuildCharacters();
+	}
+
+	function toggleCharacters() {
+		showChars = !showChars;
+		if (!showChars && selected.match(CharActor(_)))
+			selected = None;
+		rebuildCharacters();
 	}
 
 	function triggerBeatDance() {
 		previewBeat += 1;
-		chars?.danceAll();
+		for (char in previewChars)
+			char.dance();
 		stageView?.onBeatHit(previewBeat);
 	}
 
@@ -673,25 +1297,61 @@ class StageEditor extends MusicBeatState {
 		camEditor.zoom = defaultZoom;
 	}
 
+	// a blank stage with the same character spots, under a name that is not taken
 	function newStage() {
-		curStage = 'stage';
-		selectedIndex = -1;
-		undoStack = [];
-		redoStack = [];
-		dirty = false;
-		stageBuild();
+		if (dirty) {
+			notify('Save first (or undo) before making a new stage');
+			return;
+		}
+		var taken = core.assets.Library.listJsonAssets('game/stages');
+		var name = 'new-stage';
+		var n = 2;
+		while (taken.contains(name))
+			name = 'new-stage-${n++}';
+
+		var elements:Array<Dynamic> = [for (e in characterEntries()) Json.parse(Json.stringify(e))];
+		if (elements.length == 0)
+			for (id in ['gf', 'dad', 'bf'])
+				elements.push({
+					type: 'character',
+					id: id,
+					position: [0, 0],
+					camPos: [0, 0]
+				});
+
+		var data:Dynamic = {name: name, defaultZoom: defaultZoom, elements: elements};
+		curStage = name;
+		resetHistory();
+		dirty = true;
+		buildStageView(data);
+		openTab(TAB_STAGE);
 	}
 
 	function importStage() {
-		stageBuild();
+		openTab(TAB_STAGE);
+	}
+
+	function resetHistory() {
+		selected = None;
+		undoStack = [];
+		redoStack = [];
+		dirty = false;
+		lastEdit = '';
+		panelDirty = true;
 	}
 
 	function saveStage() {
 		if (stageView?.stageData == null)
 			return;
-		var path = '${core.assets.Library.baseFolder}/game/stages/${curStage}/${curStage}.json';
+
+		var folder = stageDir();
+		var path = '$folder/$curStage.json';
+		if (!Paths.exists(folder))
+			sys.FileSystem.createDirectory(folder);
+
 		sys.io.File.saveContent(path, Json.stringify(stageView.stageData, null, ' '));
 		dirty = false;
+		notify('Saved: $path');
 	}
 
 	function leaveEditor() {
@@ -700,7 +1360,11 @@ class StageEditor extends MusicBeatState {
 
 	override public function destroy() {
 		clearStageView();
-		dragOffset.put();
+		selectionObj = FlxDestroyUtil.destroy(selectionObj);
+		charArea = FlxDestroyUtil.destroy(charArea);
+		dragStartMouse.put();
+		dragStartPos.put();
+		dragStartData.put();
 		lastMouseScreen.put();
 		super.destroy();
 

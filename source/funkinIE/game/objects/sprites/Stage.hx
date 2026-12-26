@@ -19,6 +19,11 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 
 	public var stageData:StageData;
 	public var elements:Array<FunkinSprite> = [];
+
+	public var elementData:Array<StageElement> = [];
+
+	// data already in memory for editor
+	var presetData:Null<StageData> = null;
 	public var charProps:Map<String, StageElement> = [];
 	public var hideGF:Bool = false;
 
@@ -30,9 +35,10 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 	public var stageScript:ScriptHandler;
 	#end
 
-	public function new(stage:String) {
+	public function new(stage:String, ?data:StageData) {
 		super();
 		this.stage = stage;
+		presetData = data;
 		#if HSCRIPT_ALLOWED
 		initStageScript();
 		#end
@@ -64,7 +70,7 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 		// hardcoder reference!1
 		switch (stage) {
 			default:
-				stageData = StageDataConfig.parseStageData(stage);
+				stageData = presetData ?? StageDataConfig.parseStageData(stage);
 				if (stageData == null)
 					return;
 
@@ -162,6 +168,7 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 		add(obj);
 
 	var extraChars:Map<FlxBasic, Character> = new Map();
+	var backdropZ:Map<FlxBasic, Int> = new Map();
 
 	public function addExtraCharacter(char:Character):Void {
 		var group = new FlxTypedGroup<FlxBasic>();
@@ -189,6 +196,8 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 			return charLayerZ;
 		if (extraChars.exists(obj))
 			return extraChars.get(obj).zIndex;
+		if (backdropZ.exists(obj))
+			return backdropZ.get(obj);
 		var z:Dynamic = Reflect.getProperty(obj, 'zIndex');
 		return z != null ? Std.int(z) : 0;
 	}
@@ -297,6 +306,7 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 					sprite = new FunkinSprite();
 				sprite.loadProps(element.props, 'game/stages');
 				elements.push(sprite);
+				elementData.push(element);
 				add(sprite);
 
 				if (element.props?.name != null)
@@ -314,6 +324,11 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 				if (element.props.repeatY != null)
 					sprite.repeatY = element.props.repeatY;
 				elements.push(sprite);
+				elementData.push(element);
+				#if V_SLICE_SUPPORT
+				if (element.zIndex != null)
+					backdropZ.set(sprite, element.zIndex);
+				#end
 				add(sprite);
 
 				if (element.props?.name != null)
@@ -327,6 +342,7 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 				}
 				sprite.loadSolidGraphic(element.props);
 				elements.push(sprite);
+				elementData.push(element);
 				add(sprite);
 
 				if (element.props?.name != null)
@@ -412,6 +428,7 @@ class Stage extends FlxTypedGroup<FlxBasic> {
 		for (element in elements)
 			element.destroy();
 		elements = null;
+		elementData = null;
 		charProps = null;
 		charLayer.destroy();
 		charLayer = null;

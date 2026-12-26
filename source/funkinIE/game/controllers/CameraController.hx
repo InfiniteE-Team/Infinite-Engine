@@ -3,6 +3,8 @@ package funkinIE.game.controllers;
 import flixel.FlxObject;
 import core.graphics.Camera;
 import flixel.math.FlxMath;
+import flixel.tweens.FlxTween;
+import flixel.tweens.FlxEase;
 import funkinIE.game.objects.sprites.Character;
 
 class CameraController {
@@ -29,12 +31,12 @@ class CameraController {
 	public var bopEvery:Int = 4;
 	public var bopIntensity:Float = 1.0;
 
-	var zoomTween:flixel.tweens.FlxTween;
+	var zoomTween:FlxTween;
 
 	public var focusX:Float = 0;
 	public var focusY:Float = 0;
 
-	var focusTween:flixel.tweens.FlxTween;
+	var focusTween:FlxTween;
 	var focusProgress:Float = 0;
 	var focusStartX:Float = 0;
 	var focusStartY:Float = 0;
@@ -153,17 +155,17 @@ class CameraController {
 		#end
 	}
 
-	public function zoomTo(target:Float, duration:Float, ?ease:flixel.tweens.FlxEase.EaseFunction):Void {
+	public function zoomTo(target:Float, duration:Float, ?ease:EaseFunction):Void {
 		zoomTween?.cancel();
 		if (duration <= 0 || ease == null) {
 			defaultZoom = target;
 			camGame.zoom = target;
 			return;
 		}
-		zoomTween = flixel.tweens.FlxTween.num(defaultZoom, target, duration, {ease: ease}, v -> defaultZoom = v);
+		zoomTween = FlxTween.num(defaultZoom, target, duration, {ease: ease}, v -> defaultZoom = v);
 	}
 
-	public function focusOn(target:Null<Character>, x:Float, y:Float, duration:Float, ?ease:flixel.tweens.FlxEase.EaseFunction, snap:Bool = false):Void {
+	public function focusOn(target:Null<Character>, x:Float, y:Float, duration:Float, ?ease:EaseFunction, snap:Bool = false):Void {
 		cancelFocusTween();
 		isLock = false;
 		char = target;
@@ -189,7 +191,7 @@ class CameraController {
 		focusStartY = camGame.scroll.y + camGame.height * 0.5;
 		focusProgress = 0;
 		camGame.followLerp = 1;
-		focusTween = flixel.tweens.FlxTween.num(0, 1, duration, {
+		focusTween = FlxTween.num(0, 1, duration, {
 			ease: ease,
 			onComplete: _ -> cancelFocusTween()
 		}, v -> focusProgress = v);

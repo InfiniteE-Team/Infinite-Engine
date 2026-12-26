@@ -30,7 +30,7 @@ class PopUp extends FlxTypedSpriteContainer<FunkinSprite> {
 		#if HSCRIPT_ALLOWED
 		scriptPop = script;
 		#end
-		onNoteHitPlayer = () -> onComboPopUp(PlayState.instance.playStateConfig.rating, funkinIE.game.PlayStateConfig.combo);
+		onNoteHitPlayer = () -> onComboPopUp(PlayState.instance.config.rating, funkinIE.game.PlayStateConfig.combo);
 		onNoteHitMiss = onMissPopup;
 	}
 

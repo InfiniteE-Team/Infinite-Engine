@@ -26,7 +26,7 @@ class GameOverSubstate extends states.substates.MusicBeatSubstate {
 		super.create();
 
 		songFolder = PlayState.instance.songFolder;
-		curDifficulty = PlayState.instance.curDifficulty;
+		curDifficulty = PlayState.instance.config.curDifficulty;
 
 		funkin.play.GameOverSubState.instance = new funkin.play.GameOverSubState(this);
 

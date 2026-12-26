@@ -40,7 +40,7 @@ class VideoCutscene extends funkinIE.game.objects.cutscenes.Cutscene {
 
 		active = true;
 		var ps = funkinIE.game.PlayState.instance;
-		ps.isInCutscene = true;
+		ps.config.isInCutscene = true;
 
 		if (ps.cutscene != null && ps.cutscene.active)
 			ps.cutscene.destroy();

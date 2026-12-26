@@ -127,7 +127,7 @@ class Strumline {
 			baseX.push(bx);
 			baseY.push(charBaseY);
 
-			if (!PlayStateConfig.isStoryMode && !PlayState.instance.countDown.skipCountdown && !PlayState.instance.isRewind) {
+			if (!PlayStateConfig.isStoryMode && !PlayState.instance.countDown.skipCountdown && !PlayState.instance.config.isRewind) {
 				strum.alpha = 0;
 				flixel.tweens.FlxTween.tween(strum, {alpha: 1}, 0.5, {startDelay: 0.5 + (0.2 * i)});
 			}

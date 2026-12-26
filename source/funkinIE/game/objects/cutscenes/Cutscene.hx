@@ -59,7 +59,7 @@ class Cutscene {
 		blackBg.cameras = [ps.camOther];
 		ps.add(blackBg);
 
-		ps.isInCutscene = true;
+		ps.config.isInCutscene = true;
 		video.cameras = [ps.camOther];
 		ps.add(video);
 
@@ -81,7 +81,7 @@ class Cutscene {
 			FlxTween.tween(video, {alpha: 0}, 0.5, {
 				onComplete: function(twn:FlxTween) {
 					destroy();
-					PlayState.instance.isInCutscene = false;
+					PlayState.instance.config.isInCutscene = false;
 					if (cb != null)
 						cb();
 				}

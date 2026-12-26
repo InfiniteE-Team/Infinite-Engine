@@ -1,27 +1,24 @@
 package funkinIE.game.objects.sprites.notes;
 
 import flixel.graphics.tile.FlxDrawTrianglesItem.DrawData;
-import core.graphics.shaders.hardcode.RGBShader;
+import flixel.graphics.frames.FlxFrame;
 import core.schema.data.game.objects.NoteSkinData;
 
 /**
- * Triangle-mesh sustain trail (body only — the hold-end cap is a
- * separate NoteSustain sprite managed by NoteController).
+ * Sustain drawn as a triangle strip that follows the note path.
+ * Body and hold end share the mesh, so the cap bends with it.
  */
 class NoteSustainTrail extends NoteSustain {
-	public static var SEGMENTS:Int = 12;
+	public static var SEGMENT_PX:Float = 24;
+
+	static inline var MAX_SEGMENTS:Int = 96;
 
 	public var vertices:DrawData<Float> = new DrawData<Float>();
 	public var indices:DrawData<Int> = new DrawData<Int>();
 	public var uvtData:DrawData<Float> = new DrawData<Float>();
 
-	public var graphicWidth:Float = 0;
-	public var graphicHeight:Float = 0;
-
-	public var meshOffsetX:Float = 20;
-	public var meshOffsetY:Float = 50;
-
-	public var noteTrailControl:funkinIE.game.controllers.notes.NoteController = null;
+	var holdFrame:FlxFrame = null;
+	var capFrame:FlxFrame = null;
 
 	public function new(strumTime:Float, keys:Int, x:Float, y:Float, noteSkinData:NoteSkinData, noteSkin:String, direction:Int = 0, length:Float,
 			?noteType:String = 'normal', isSustainEnd:Bool = false) {
@@ -29,163 +26,162 @@ class NoteSustainTrail extends NoteSustain {
 		setupSustainData();
 	}
 
-	var holdFrame:flixel.graphics.frames.FlxFrame = null;
+	override public function reinitSustain(strumTime:Float, keys:Int, x:Float, y:Float, noteSkinData:NoteSkinData, noteSkin:String, direction:Int = 0,
+			length:Float, ?noteType:String = 'normal', isSustainEnd:Bool = false):Void {
+		super.reinitSustain(strumTime, keys, x, y, noteSkinData, noteSkin, direction, length, noteType, isSustainEnd);
+
+		setupSustainData();
+		clearMesh();
+	}
+
+	override function loadSprite(noteSkinData:NoteSkinData) {
+		super.loadSprite(noteSkinData);
+		setupSustainData();
+	}
 
 	public function setupSustainData():Void {
 		if (frames == null)
 			return;
-		var holdAnim = isSustainEnd ? 'note$direction-HoldEnd' : 'note$direction-Hold';
-		var anim = animation.getByName(holdAnim);
-		holdFrame = (anim != null && anim.frames.length > 0) ? frames.getByIndex(anim.frames[0]) : frame;
-		if (holdFrame != null)
-			graphicWidth = holdFrame.frame.width * scale.x;
+		var lane = direction % keys;
+		holdFrame = firstFrame('note$lane-Hold') ?? frame;
+		capFrame = firstFrame('note$lane-HoldEnd');
 	}
 
-	public function rebuildMesh(spawnX:Float, spawnY:Float, scaledH:Float, downscroll:Bool, songTime:Float = 0, scrollMult:Float = 1,
-			modchart:funkinIE.game.modchart.ModchartSystem = null, lane:Int = 0, crochet:Float = 500):Void {
-		var drawFrame = holdFrame ?? frame;
-		if (drawFrame == null || scaledH <= 0.1) {
-			visible = false;
-			vertices.length = 0;
-			indices.length = 0;
-			uvtData.length = 0;
+	function firstFrame(name:String):Null<FlxFrame> {
+		var anim = animation.getByName(name);
+		return (anim != null && anim.frames.length > 0) ? frames.getByIndex(anim.frames[0]) : null;
+	}
+
+	function clearMesh():Void {
+		vertices.length = 0;
+		indices.length = 0;
+		uvtData.length = 0;
+	}
+
+	override public function updateBody(songTime:Float):Void {
+		clearMesh();
+
+		var start = (isHeld && strumTime <= songTime) ? songTime : strumTime;
+		var end = strumTime + length;
+		bodyHeight = Math.max(0, end - start) * scrollMult;
+		if (holdFrame == null || scrollMult <= 0)
 			return;
-		}
-		visible = true;
-		graphicHeight = scaledH;
 
-		spawnX += meshOffsetX;
-		spawnY += meshOffsetY;
+		x = strum.x - strum.offset.x + strum.origin.x + (strum.frameWidth * 0.5 - strum.origin.x) * strum.scale.x;
+		y = strum.y - strum.offset.y + strum.origin.y + (strum.frameHeight * 0.5 - strum.origin.y) * strum.scale.y;
 
-		var uv = drawFrame.uv;
-		var uL:Float = uv.left;
-		var uR:Float = uv.right;
-		var vT:Float = uv.top;
-		var vB:Float = uv.bottom;
-		var uvTileH:Float = vB - vT;
-		var framePixH:Float = drawFrame.frame.height;
-		var uvAccum:Float = 0.0;
-
-		var numVerts = SEGMENTS * 4;
-		var numIdx = SEGMENTS * 6;
-		if (vertices.length != numVerts * 2)
-			vertices = new DrawData<Float>(numVerts * 2, true);
-		if (indices.length != numIdx)
-			indices = new DrawData<Int>(numIdx, true);
-		if (uvtData.length != numVerts * 2)
-			uvtData = new DrawData<Float>(numVerts * 2, true);
-
-		var W:Float = graphicWidth;
-		var halfW:Float = W * 0.5;
-
-		var vertIdx:Int = 0;
-		var idxIdx:Int = 0;
-		var uvIdx:Int = 0;
-
-		var clipStartMs:Float = isHeld ? Math.max(songTime, strumTime) : strumTime;
-		var clipEndMs:Float = strumTime + length;
-
-		var getPoint = function(t:Float):{x:Float, y:Float} {
+		var modchart = funkinIE.game.PlayState.instance?.modchartSystem;
+		var sign:Float = noteDownscroll ? -1 : 1;
+		var pointAt = function(ms:Float):{x:Float, y:Float} {
 			if (modchart == null)
-				return {x: halfW, y: t * scaledH};
-			var ms:Float = clipStartMs + (clipEndMs - clipStartMs) * t;
-			var timeDiff:Float = ms - songTime;
-			var beat:Float = crochet > 0 ? ms / crochet : 0.0;
-			var wp = modchart.evaluateNotePos(lane, beat, timeDiff, scrollMult, downscroll);
-			return {x: wp.x - spawnX + halfW, y: wp.y - spawnY};
+				return {x: 0.0, y: (ms - songTime) * scrollMult * sign};
+			return modchart.pathOffset(direction, songTime, ms, scrollMult, noteDownscroll);
 		};
 
-		for (i in 0...SEGMENTS) {
-			var t0:Float = i / SEGMENTS;
-			var t1:Float = (i + 1) / SEGMENTS;
+		if (end > start)
+			addStrip(pointAt, start, end, holdFrame, holdFrame.frame.height * scale.y);
 
-			var p0 = getPoint(t0);
-			var p1 = getPoint(t1);
+		if (capFrame != null && end >= songTime) {
+			var capMs = capFrame.frame.height * scale.y / scrollMult;
+			addStrip(pointAt, end, end + capMs, capFrame, 0);
+		}
+	}
 
-			var dx:Float = p1.x - p0.x;
-			var dy:Float = p1.y - p0.y;
-			var len:Float = Math.sqrt(dx * dx + dy * dy);
-			if (len < 0.001)
+	function addStrip(pointAt:Float->{x: Float, y: Float}, from:Float, to:Float, tex:FlxFrame, tileH:Float):Void {
+		var count = Math.ceil((to - from) * scrollMult / SEGMENT_PX);
+		count = count < 1 ? 1 : (count > MAX_SEGMENTS ? MAX_SEGMENTS : count);
+
+		var points = [for (i in 0...count + 1) pointAt(from + (to - from) * i / count)];
+		var dist:Array<Float> = [0];
+		for (i in 1...points.length) {
+			var dx = points[i].x - points[i - 1].x;
+			var dy = points[i].y - points[i - 1].y;
+			dist.push(dist[i - 1] + Math.sqrt(dx * dx + dy * dy));
+		}
+
+		var total = dist[count];
+		if (total < 0.1)
+			return;
+		if (tileH <= 0)
+			tileH = total;
+
+		var halfW = tex.frame.width * scale.x * 0.5;
+		var normals = [
+			for (i in 0...points.length) {
+				var a = points[i > 0 ? i - 1 : 0];
+				var b = points[i < count ? i + 1 : count];
+				var dx = b.x - a.x;
+				var dy = b.y - a.y;
+				var len = Math.sqrt(dx * dx + dy * dy);
+				len > 0.001 ? {x: dy / len * halfW, y: -dx / len * halfW} : {x: halfW, y: 0.0};
+			}
+		];
+
+		var sheetW:Float = tex.parent.width;
+		var sheetH:Float = tex.parent.height;
+		var left = (tex.frame.x + 0.5) / sheetW;
+		var right = (tex.frame.x + tex.frame.width - 0.5) / sheetW;
+		var top = (tex.frame.y + 0.5) / sheetH;
+		var bottom = (tex.frame.y + tex.frame.height - 0.5) / sheetH;
+		if (noteDownscroll) {
+			var swap = left;
+			left = right;
+			right = swap;
+		}
+
+		for (i in 0...count) {
+			var segment = dist[i + 1] - dist[i];
+			if (segment < 0.001)
 				continue;
 
-			var nx:Float = (-dy / len) * halfW;
-			var ny:Float = (dx / len) * halfW;
+			var d = dist[i];
+			while (d < dist[i + 1] - 0.001) {
+				var tile = Math.ceil((total - d) / tileH - 0.0001) - 1;
+				var next = Math.min(dist[i + 1], total - tile * tileH);
+				if (next <= d)
+					next = dist[i + 1];
 
-			var uvy0:Float = vT + ((uvAccum % framePixH) / framePixH) * uvTileH;
-			uvAccum += len;
-			var uvy1:Float = vT + ((uvAccum % framePixH) / framePixH) * uvTileH;
+				var v0 = 1 - (total - d - tile * tileH) / tileH;
+				var v1 = 1 - (total - next - tile * tileH) / tileH;
 
-			var base:Int = Std.int(vertIdx / 2);
+				var base = Std.int(vertices.length / 2);
+				for (end in [{d: d, v: v0}, {d: next, v: v1}]) {
+					var t = (end.d - dist[i]) / segment;
+					var px = points[i].x + (points[i + 1].x - points[i].x) * t;
+					var py = points[i].y + (points[i + 1].y - points[i].y) * t;
+					var nx = normals[i].x + (normals[i + 1].x - normals[i].x) * t;
+					var ny = normals[i].y + (normals[i + 1].y - normals[i].y) * t;
+					var v = top + (bottom - top) * end.v;
 
-			vertices[vertIdx++] = p0.x - nx;
-			vertices[vertIdx++] = p0.y - ny; // TL
-			vertices[vertIdx++] = p0.x + nx;
-			vertices[vertIdx++] = p0.y + ny; // TR
-			vertices[vertIdx++] = p1.x - nx;
-			vertices[vertIdx++] = p1.y - ny; // BL
-			vertices[vertIdx++] = p1.x + nx;
-			vertices[vertIdx++] = p1.y + ny; // BR
+					vertices.push(px - nx);
+					vertices.push(py - ny);
+					vertices.push(px + nx);
+					vertices.push(py + ny);
+					uvtData.push(left);
+					uvtData.push(v);
+					uvtData.push(right);
+					uvtData.push(v);
+				}
+				for (offset in [0, 1, 2, 1, 3, 2])
+					indices.push(base + offset);
 
-			uvtData[uvIdx++] = uL;
-			uvtData[uvIdx++] = uvy0; // TL
-			uvtData[uvIdx++] = uR;
-			uvtData[uvIdx++] = uvy0; // TR
-			uvtData[uvIdx++] = uL;
-			uvtData[uvIdx++] = uvy1; // BL
-			uvtData[uvIdx++] = uR;
-			uvtData[uvIdx++] = uvy1; // BR
-
-			indices[idxIdx++] = base; // TL
-			indices[idxIdx++] = base + 1; // TR
-			indices[idxIdx++] = base + 2; // BL
-			indices[idxIdx++] = base + 1; // TR
-			indices[idxIdx++] = base + 3; // BR
-			indices[idxIdx++] = base + 2; // BL
+				d = next;
+			}
 		}
 	}
 
-	override public function reinitSustain(strumTime:Float, keys:Int, x:Float, y:Float, noteSkinData:NoteSkinData, noteSkin:String, direction:Int = 0,
-			length:Float, ?noteType:String = 'normal', isSustainEnd:Bool = false):Void {
-		var prevSkin = this.noteSkin;
-		var prevType = this.noteType;
-
-		this.length = length;
-		this.isSustainEnd = isSustainEnd;
-		this.isHeld = false;
-		this.parentNote = null;
-		this.strumTime = strumTime;
-		clipRect = null;
-
-		reinit(strumTime, keys, x, y, noteSkinData, noteSkin, direction, noteType);
-
-		var animName = isSustainEnd ? 'note$direction-HoldEnd' : 'note$direction-Hold';
-		if (noteSkin != prevSkin || (noteType ?? 'normal') != (prevType ?? 'normal'))
-			loadSprite(noteSkinData);
-		else {
-			playAnim(animName, true);
-			RGBShader.applyByAnimation(this, noteSkinData, animName);
-		}
-		setupSustainData();
-	}
-
-	override function loadSprite(noteSkinData:NoteSkinData) {
-		loadProps(noteSkinData.props, 'game/noteskins/$noteSkin/strumnotes');
-		var animName = isSustainEnd ? 'note$direction-HoldEnd' : 'note$direction-Hold';
-		playAnim(animName);
-		RGBShader.applyByAnimation(this, noteSkinData, animName);
-	}
+	override public function isOffscreen():Bool
+		return false;
 
 	@:access(core.graphics.Camera)
 	override public function draw():Void {
-		var drawFrame = holdFrame ?? frame;
-		if (alpha == 0 || drawFrame == null || vertices == null || vertices.length == 0)
+		if (alpha == 0 || holdFrame == null || vertices.length == 0)
 			return;
-		var drawGraphic = drawFrame.parent;
 		for (camera in cameras) {
 			if (!camera.visible || !camera.exists)
 				continue;
-			getScreenPosition(_point, camera).subtract(offset);
-			camera.drawTriangles(drawGraphic, vertices, indices, uvtData, null, _point, blend, true, antialiasing, colorTransform, shader);
+			getScreenPosition(_point, camera);
+			camera.drawTriangles(holdFrame.parent, vertices, indices, uvtData, null, _point, blend, false, antialiasing, colorTransform, shader);
 		}
 	}
 }

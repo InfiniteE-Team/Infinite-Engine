@@ -58,7 +58,7 @@ class PlayState {
 		currentStage = stage;
 		currentSong = {id: songId};
 		var diffs = core.rhythm.DiffsUtils.difficulties;
-		var diff = engine()?.curDifficulty ?? 0;
+		var diff = engine()?.config.curDifficulty ?? 0;
 		if (diffs != null && diff < diffs.length)
 			currentDifficulty = diffs[diff];
 	}
@@ -88,11 +88,11 @@ class PlayState {
 		return engine()?.cameraController?.camPoint;
 
 	function get_health():Float
-		return engine()?.playStateConfig?.health ?? 0;
+		return engine()?.config?.health ?? 0;
 
 	function set_health(v:Float):Float {
-		if (engine()?.playStateConfig != null)
-			engine().playStateConfig.health = v;
+		if (engine()?.config != null)
+			engine().config.health = v;
 		return v;
 	}
 
@@ -102,12 +102,13 @@ class PlayState {
 	var savedVolumeKeys:Array<Array<flixel.input.keyboard.FlxKey>> = null;
 
 	function get_disableKeys():Bool
-		return engine()?.playStateConfig?.inputLocked == true;
+		return engine()?.config?.inputLocked == true;
 
 	// V-Slice also turns off the volume keys here so typing 0 doesn't mute the game - JloorDev
 	function set_disableKeys(v:Bool):Bool {
-		if (engine()?.playStateConfig != null)
-			engine().playStateConfig.inputLocked = v;
+		if (engine()?.config != null)
+			engine().config.inputLocked = v;
+
 		FlxG.mouse.visible = v;
 		if (v && savedVolumeKeys == null) {
 			savedVolumeKeys = [FlxG.sound.muteKeys, FlxG.sound.volumeUpKeys, FlxG.sound.volumeDownKeys];
@@ -146,7 +147,7 @@ class PlayState {
 		return engine()?.controllerHUD?.scoreText;
 
 	function get_isGamePaused():Bool
-		return engine()?.paused == true;
+		return engine()?.config.paused == true;
 
 	function get_isGameOverState():Bool
 		return GameOverSubState.instance != null;
@@ -264,7 +265,7 @@ class PlayState {
 	}
 
 	function get_startingSong():Bool
-		return engine()?.isInCountdown == true;
+		return engine()?.config.isInCountdown == true;
 
 	function get_conductorInUse():funkin.Conductor
 		return funkin.Conductor.instance;
@@ -285,12 +286,12 @@ class PlayState {
 	}
 
 	public function popUpScore(judgement:String, ?combo:Int):Void {
-		var cfg = engine()?.playStateConfig;
+		var cfg = engine()?.config;
 		engine()?.controllerHUD?.combo?.onComboPopUp(judgement, combo ?? funkinIE.game.PlayStateConfig?.combo ?? 0);
 	}
 
 	public function applyScore(score:Int, judgement:String, healthChange:Float, isComboBreak:Bool):Void {
-		var cfg = engine()?.playStateConfig;
+		var cfg = engine()?.config;
 		if (cfg == null)
 			return;
 		funkinIE.game.PlayStateConfig.score += score;
