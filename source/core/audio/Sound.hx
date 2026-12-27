@@ -144,7 +144,6 @@ class Sound extends FlxSound {
 		if (valid.length == 0)
 			return false;
 
-		#if (lime && !flash)
 		var sources:Array<AudioSource> = [];
 		for (s in valid) {
 			var src = s.getLimeAudioSource();
@@ -162,7 +161,6 @@ class Sound extends FlxSound {
 			AudioSource.playTogether(sources);
 			return true;
 		}
-		#end
 
 		for (s in valid)
 			s.play(false, startTimeMs);
