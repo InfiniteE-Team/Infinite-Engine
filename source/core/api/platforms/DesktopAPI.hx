@@ -17,7 +17,7 @@ class DesktopAPI {
 		if (FlxG.keys == null)
 			return false;
 		#if mac
-		return FlxG.keys.pressed.COMMAND;
+		return FlxG.keys.pressed.WINDOWS;
 		#else
 		return FlxG.keys.pressed.CONTROL;
 		#end
