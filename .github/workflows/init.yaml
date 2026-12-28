@@ -79,13 +79,8 @@ jobs:
       - name: Install Main Libraries
         shell: bash
         run: |
-          haxelib --global git hmm https://github.com/ALE-Psych-Crew/hmm
-          haxelib --global run hmm setup
+          haxelib --global git hmm https://github.com/FunkinCrew/hmm
           haxelib --global run hmm install
-          echo "--- diagnostic ---"
-          pwd
-          ls -a
-          haxelib config
           haxelib list
           haxelib libpath lime
           haxelib run libhxcpp setup
