@@ -60,6 +60,7 @@
 	<haxelib name="hxluajit-wrapper" if="LUA_ALLOWED" />
 
 	<haxelib name="jsonmod" />
+	<haxelib name="json2object" />
 
 	<haxelib name="hxdiscord_rpc" if="DISCORD_ALLOWED" />
 	<haxelib name="sl-windows-api" if="windows" />

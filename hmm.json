@@ -6,25 +6,25 @@
             "version": "8.4.0"
         },
         {
-			"name": "native-desktop",
-			"type": "haxelib",
-			"version": "1.2.2"
-		},
-		{
-			"name": "native-ipc",
-			"type": "haxelib",
-			"version": "1.0.0"
-		},
-		{
-			"name": "StageWebView",
-			"type": "haxelib",
-			"version": "1.1.2"
-		},
-		{
-			"name": "wsproto",
-			"type": "haxelib",
-			"version": "1.2.0"
-		},
+            "name": "native-desktop",
+            "type": "haxelib",
+            "version": "1.2.2"
+        },
+        {
+            "name": "native-ipc",
+            "type": "haxelib",
+            "version": "1.0.0"
+        },
+        {
+            "name": "StageWebView",
+            "type": "haxelib",
+            "version": "1.1.2"
+        },
+        {
+            "name": "wsproto",
+            "type": "haxelib",
+            "version": "1.2.0"
+        },
         {
             "name": "openfl",
             "type": "haxelib",
@@ -76,6 +76,12 @@
             "name": "jsonmod",
             "type": "haxelib",
             "version": "1.2.0"
+        },
+        {
+            "name": "json2object",
+            "type": "git",
+            "ref": "316eaefbbe6ea4aad9726611662a75605c2f6b20",
+            "url": "https://github.com/FunkinCrew/json2object"
         },
         {
             "name": "libhxcpp",
