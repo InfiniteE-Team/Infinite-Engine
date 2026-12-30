@@ -170,7 +170,7 @@ class ChartDefaults {
 
 	public static function listNames(kind:String):Array<String> {
 		var folders:Array<String> = ['${Library.baseFolder}/game/$kind'];
-		if (ModsRegistry.onMod && ModsRegistry.currentMod != null && ModsRegistry.currentMod != '')
+		if (Library.hasActiveMod())
 			folders.push('${Library.modsFolder}/${ModsRegistry.currentMod}/game/$kind');
 
 		var names:Array<String> = [];
@@ -199,8 +199,7 @@ class ChartDefaults {
 		if (found != null && Paths.exists(found))
 			return found;
 
-		var onMod = ModsRegistry.onMod && ModsRegistry.currentMod != null && ModsRegistry.currentMod != '';
-		return onMod ? '${Library.modsFolder}/${ModsRegistry.currentMod}/$file' : '${Library.baseFolder}/$file';
+		return Library.hasActiveMod() ? '${Library.modsFolder}/${ModsRegistry.currentMod}/$file' : '${Library.baseFolder}/$file';
 	}
 
 	public static function saveFile(file:String, content:String):String {

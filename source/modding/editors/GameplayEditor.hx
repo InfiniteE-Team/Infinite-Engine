@@ -272,11 +272,11 @@ class GameplayEditor extends MusicBeatState {
 			FlxG.sound.music.stop();
 
 		songDir = folder != null && folder != '' ? folder : (funkinIE.game.PlayState.instance?.songFolder ?? 'untitled');
-		#if sys
+
 		var resolvedDir = resolveSongDir(songDir);
 		if (resolvedDir != null)
 			songDir = resolvedDir;
-		#end
+
 		folder = null;
 		chartDiff = pickDiffName();
 		diff = null;
@@ -324,7 +324,6 @@ class GameplayEditor extends MusicBeatState {
 		FlxG.mouse.visible = true;
 	}
 
-	#if sys
 	static function resolveSongDir(name:String):String {
 		var basePath = 'assets/game/songs';
 		if (Paths.exists(basePath)) {
@@ -333,7 +332,7 @@ class GameplayEditor extends MusicBeatState {
 					return entry;
 			}
 		}
-		if (modding.mods.ModsRegistry.onMod && modding.mods.ModsRegistry.currentMod != '') {
+		if (Library.hasActiveMod()) {
 			var modPath = 'mods/${modding.mods.ModsRegistry.currentMod}/game/songs';
 			if (Paths.exists(modPath)) {
 				for (entry in sys.FileSystem.readDirectory(modPath)) {
@@ -344,7 +343,6 @@ class GameplayEditor extends MusicBeatState {
 		}
 		return name;
 	}
-	#end
 
 	function restartEditor():Void {
 		resumeActive = true;
@@ -1958,8 +1956,7 @@ class GameplayEditor extends MusicBeatState {
 					return;
 				}
 
-				var onMod = modding.mods.ModsRegistry.onMod && modding.mods.ModsRegistry.currentMod != '';
-				var songDst = onMod ? 'mods/${modding.mods.ModsRegistry.currentMod}/game/songs/$folderName' : 'assets/game/songs/$folderName';
+				var songDst = Library.hasActiveMod() ? 'mods/${modding.mods.ModsRegistry.currentMod}/game/songs/$folderName' : 'assets/game/songs/$folderName';
 
 				var existsInEngine = Paths.exists(songDst) || Library.findLib('game/songs/$folderName/charts') != null;
 
@@ -1967,6 +1964,7 @@ class GameplayEditor extends MusicBeatState {
 					var audioSrc = '$path/audio';
 					if (Paths.exists(audioSrc)) {
 						ChartDefaults.makeDirs('$songDst/audio');
+
 						for (file in sys.FileSystem.readDirectory(audioSrc)) {
 							var src = '$audioSrc/$file';
 							if (!sys.FileSystem.isDirectory(src))
@@ -1976,6 +1974,7 @@ class GameplayEditor extends MusicBeatState {
 					var chartsSrc = '$path/charts';
 					if (Paths.exists(chartsSrc)) {
 						ChartDefaults.makeDirs('$songDst/charts');
+
 						for (file in sys.FileSystem.readDirectory(chartsSrc)) {
 							var src = '$chartsSrc/$file';
 							if (!sys.FileSystem.isDirectory(src))

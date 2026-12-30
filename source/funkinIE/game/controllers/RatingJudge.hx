@@ -34,7 +34,9 @@ class RatingJudge {
 		for (r in data.ratings) {
 			if (r.window != null) {
 				ratings.push(r);
-				if (r.window > best) best = r.window;
+
+				if (r.window > best)
+					best = r.window;
 			} else if (r.miss == true) {
 				missHealth = r.health;
 				missScore = r.score;
@@ -44,27 +46,52 @@ class RatingJudge {
 		worstWindow = best > 0 ? best : 166.0;
 	}
 
+	public function getScoreForDiff(diff:Float, rating:Null<RatingDataType>):Int {
+		if (rating == null)
+			return missScore;
+		if (data?.useTimingScore != true || rating.miss == true)
+			return rating.score;
+
+		var absTiming = Math.abs(diff);
+		if (absTiming > 160.0)
+			return missScore;
+		if (absTiming < 5.0)
+			return 500;
+
+		var factor = 1.0 - (1.0 / (1.0 + Math.exp(-0.080 * (absTiming - 54.99))));
+		return Std.int(500 * factor + 9.0);
+	}
+
+	public function isComboBreak(rating:Null<RatingDataType>):Bool {
+		return rating == null || (rating.comboBreak ?? rating.miss == true);
+	}
+
 	public function getRatingForDiff(diff:Float):Null<RatingDataType> {
-		if (ratings.length == 0) return null;
+		if (ratings.length == 0)
+			return null;
 		#if HSCRIPT_ALLOWED
-		if (script.callCancellable('onRatingDiffCancel', [])) return null;
+		if (script.callCancellable('onRatingDiffCancel', []))
+			return null;
 		#end
 		var a = Math.abs(diff);
 		for (r in ratings)
-			if (a <= r.window) return r;
+			if (a <= r.window)
+				return r;
 		return null;
 	}
 
 	public function getHealthDrain(note:Note):Float {
 		#if HSCRIPT_ALLOWED
-		if (script.callCancellable('onHealthDrainCancel', [])) return 0.0;
+		if (script.callCancellable('onHealthDrainCancel', []))
+			return 0.0;
 		#end
 		return missHealth;
 	}
 
 	public function getMissScore():Int {
 		#if HSCRIPT_ALLOWED
-		if (script.callCancellable('onMissScoreCancel', [])) return 0;
+		if (script.callCancellable('onMissScoreCancel', []))
+			return 0;
 		#end
 		return missScore;
 	}

@@ -270,11 +270,11 @@ class CharacterController extends FunkinSpriteRegistry {
 			if (diff <= 0) {
 				strums[i].startConfirm();
 				note.wasGoodHit = true;
-				var ratingType = nc.getRatingForDiff(0);
+				var ratingType = nc.getRatingForDiff(diff);
 				if (ratingType != null) {
-					PlayStateConfig.score += ratingType.score;
+					PlayStateConfig.score += nc.judge.getScoreForDiff(diff, ratingType);
 					cfg.health += ratingType.health;
-					PlayStateConfig.combo++;
+					PlayStateConfig.combo = nc.judge.isComboBreak(ratingType) ? 0 : PlayStateConfig.combo + 1;
 					note.rating = ratingType.name;
 					cfg.rating = ratingType.name;
 				}

@@ -103,7 +103,7 @@ class Library {
 		return null;
 	}
 
-	private static inline function hasActiveMod():Bool
+	public static inline function hasActiveMod():Bool
 		return ModsRegistry.onMod && ModsRegistry.currentMod != null && ModsRegistry.currentMod != '';
 
 	private static inline function cacheModPath(key:String, value:Null<String>):Void {

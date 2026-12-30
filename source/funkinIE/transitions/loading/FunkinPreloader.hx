@@ -10,6 +10,7 @@ import flixel.FlxSprite;
 import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
 import core.audio.Sound;
+import core.assets.Library;
 import core.graphics.shaders.hardcode.VFDOverlay;
 
 /**
@@ -196,10 +197,10 @@ class FunkinPreloader extends MusicBeatState {
 
 		var roots:Array<String> = [];
 
-		if (modding.mods.ModsRegistry.onMod && modding.mods.ModsRegistry.currentMod != null && modding.mods.ModsRegistry.currentMod != '')
-			roots.push('${core.assets.Library.modsFolder}/${modding.mods.ModsRegistry.currentMod}');
+		if (Library.hasActiveMod())
+			roots.push('${Library.modsFolder}/${modding.mods.ModsRegistry.currentMod}');
 
-		roots.push(core.assets.Library.baseFolder);
+		roots.push(Library.baseFolder);
 
 		for (root in roots) {
 			scanForImages('$root/game', '$root/game');

@@ -41,7 +41,7 @@ class NoteSkinLoader {
 
 	public static function list():Array<String> {
 		var folders = ['${Library.baseFolder}/game/noteskins'];
-		if (ModsRegistry.onMod && ModsRegistry.currentMod != null && ModsRegistry.currentMod != '')
+		if (Library.hasActiveMod())
 			folders.push('${Library.modsFolder}/${ModsRegistry.currentMod}/game/noteskins');
 
 		var names:Array<String> = [];

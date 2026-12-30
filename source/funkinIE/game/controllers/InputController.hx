@@ -188,13 +188,14 @@ class InputController {
 		scoreBeforeHit = PlayStateConfig.score;
 
 		if (rating != null) {
-			PlayStateConfig.score += rating.score;
+			var gainedScore = nc.judge.getScoreForDiff(diff, rating);
+			PlayStateConfig.score += gainedScore;
 			cfg.health += rating.health;
 			note.rating = rating.name;
 			cfg.rating = rating.name;
 			PlayStateConfig.hitNotes++;
 			PlayStateConfig.totalNotes++;
-			PlayStateConfig.combo = rating.miss == true ? 0 : PlayStateConfig.combo + 1;
+			PlayStateConfig.combo = nc.judge.isComboBreak(rating) ? 0 : PlayStateConfig.combo + 1;
 		}
 
 		note.wasGoodHit = true;

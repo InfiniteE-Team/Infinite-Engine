@@ -78,7 +78,7 @@ class LuaScript {
 		if class then
 			rawset(_G, alias or path:match("[^.]+$"), class)
 		else
-			print(""Lua" import: not exist " .. path)
+			print("Lua -> import: not exist " .. path)
 		end
 		return class
 	end
@@ -102,7 +102,7 @@ class LuaScript {
 		this.name = Path.withoutDirectory(path);
 		this.target = target;
 		lastModified = sys.FileSystem.stat(path).mtime.getTime();
-		LuaError.errorHandler = msg -> Console.log('[Lua] $msg', true);
+		LuaError.errorHandler = msg -> Console.log('Lua -> $msg', true);
 	}
 
 	public function start(vars:Map<String, Dynamic>):Void {
@@ -169,7 +169,7 @@ class LuaScript {
 	static function switchTo(cls:String):Void {
 		final type = Type.resolveClass(cls);
 		if (type == null) {
-			Console.log('"Lua" switchTo: not exist $cls', true);
+			Console.log('Lua -> switchTo: not exist $cls', true);
 			return;
 		}
 		states.MusicBeatState.switchState(() -> cast Type.createInstance(type, []));
@@ -178,7 +178,7 @@ class LuaScript {
 	function run(status:Int):Void {
 		if (status != Lua.OK) {
 			final error:String = Lua.tostring(vm, -1);
-			Console.log('[Lua] $error', true);
+			Console.log('Lua -> $error', true);
 		}
 		Lua.settop(vm, 0);
 	}

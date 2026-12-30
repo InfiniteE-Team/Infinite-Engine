@@ -364,7 +364,7 @@ class CharacterEditor extends MusicBeatState {
 		buildAnimProps(px, py + 75);
 		buildIconProps(px, py + 320);
 
-		importErrorText = new FlxText(px + 10, py + 340, 270, '');
+		importErrorText = new FlxText(px + 10, py + 500, 270, '');
 		importErrorText.setFormat(Paths.font('Funkin.otf'), 20, flixel.util.FlxColor.RED, 'left');
 		importErrorText.setBorderStyle(FlxTextBorderStyle.OUTLINE, flixel.util.FlxColor.BLACK, 1);
 		importErrorText.scrollFactor.set(0, 0);
@@ -382,7 +382,7 @@ class CharacterEditor extends MusicBeatState {
 		label(null, col1 + 140, y + 35, '(Enter)').size = 14;
 		iconPathInput.onEnter.add(setIconPath);
 
-		iconSizeStepper = stepper(null, col1, y + 65, 'Size px:', 1, setIconSize, 0, 1, 9999);
+		iconSizeStepper = stepper(null, col1, y + 65, 'Size PX:', 1, setIconSize, 0, 1, 9999);
 		iconSizeStepper.x += 36;
 		iconBeatStepper = stepper(null, col1 + 180, y + 65, 'Beats:', 1, setIconBeatStep, 0, 1, 32);
 		iconBeatStepper.x += 26;
@@ -637,7 +637,7 @@ class CharacterEditor extends MusicBeatState {
 		newButton.cameras = [camHud];
 		g.add(newButton);
 
-		label(null, col2 + 60, rows + 160, 'New name:');
+		label(null, col2 + 60, rows + 160, 'New Character Name:');
 		newNameInput = input(null, col2 + 60, rows + 176);
 	}
 
