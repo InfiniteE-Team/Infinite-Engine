@@ -84,6 +84,13 @@
             "url": "https://github.com/FunkinCrew/json2object"
         },
         {
+            "name": "hxjsonast",
+            "type": "git",
+            "dir": null,
+            "ref": "20e72cc68c823496359775ac1f06500e67f189d5",
+            "url": "https://github.com/nadako/hxjsonast/"
+        },
+        {
             "name": "libhxcpp",
             "type": "haxelib",
             "version": "6.0.4"
