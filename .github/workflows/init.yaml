@@ -20,7 +20,7 @@ jobs:
             artifact_path: export/windows/bin
 
           - platform: Linux
-            os: ubuntu-22.04
+            os: ubuntu-24.04
             build_cmd: haxelib run lime build linux
             artifact_path: export/linux/bin
 
