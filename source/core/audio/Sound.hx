@@ -60,7 +60,7 @@ class Sound extends FlxSound {
 				cacheAndApply(absPath, streamed);
 				return;
 			}
-			var size = sys.FileSystem.exists(absPath) ? sys.FileSystem.stat(absPath).size : -1;
+			var size = Paths.exists(absPath) ? sys.FileSystem.stat(absPath).size : -1;
 			trace('Sound: Error loading audio ($absPath) [size=$size]: $error');
 		});
 	}

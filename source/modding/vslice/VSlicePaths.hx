@@ -95,15 +95,14 @@ class VSlicePaths {
 		if (dirCache.exists(base))
 			return dirCache.get(base);
 		var dirs:Array<String> = [];
-		#if sys
-		if (sys.FileSystem.exists(base) && sys.FileSystem.isDirectory(base)) {
+
+		if (Paths.exists(base) && sys.FileSystem.isDirectory(base)) {
 			for (entry in sys.FileSystem.readDirectory(base)) {
 				var full = Path.join([base, entry]);
 				if (sys.FileSystem.isDirectory(full))
 					dirs.push(full);
 			}
 		}
-		#end
 		dirCache.set(base, dirs);
 		return dirs;
 	}

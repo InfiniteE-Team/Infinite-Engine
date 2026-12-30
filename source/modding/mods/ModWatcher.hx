@@ -75,7 +75,7 @@ class ModWatcher {
 	}
 
 	static function scan(folder:String, out:Map<String, String>):Void {
-		if (!FileSystem.exists(folder))
+		if (!Paths.exists(folder))
 			return;
 
 		for (name in FileSystem.readDirectory(folder)) {

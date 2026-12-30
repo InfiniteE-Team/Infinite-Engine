@@ -10,6 +10,7 @@ import funkinIE.game.objects.sprites.Character;
 import core.schema.data.editors.EditorAction;
 import flixel.addons.display.FlxGridOverlay;
 import funkinIE.game.objects.sprites.hud.Icon;
+import core.assets.Library;
 // ui
 import ui.*;
 
@@ -646,7 +647,7 @@ class CharacterEditor extends MusicBeatState {
 			charDropDown.destroy();
 		}
 
-		final chars = core.assets.Library.listJsonAssets('game/characters');
+		final chars = Library.listJsonAssets('game/characters');
 		if (!chars.contains(curCharacter))
 			chars.push(curCharacter);
 
@@ -702,7 +703,7 @@ class CharacterEditor extends MusicBeatState {
 			return;
 		}
 
-		if (core.assets.Library.listJsonAssets('game/characters').contains(name)) {
+		if (Library.listJsonAssets('game/characters').contains(name)) {
 			showImportError('"$name" already exists');
 			return;
 		}
@@ -1037,7 +1038,7 @@ class CharacterEditor extends MusicBeatState {
 	}
 
 	function getCharAssetDir():String
-		return core.assets.Library.writePath('game/characters/$curCharacter/$curCharacter');
+		return Library.writePath('game/characters/$curCharacter/$curCharacter');
 
 	function importAsset(paths:Array<String>) {
 		var result:{sprite:FunkinSprite, name:String};
@@ -1113,15 +1114,16 @@ class CharacterEditor extends MusicBeatState {
 
 	function copyAsset(source:String, fileName:String):String {
 		final file = 'game/characters/$curCharacter/$fileName';
-		final dest = core.assets.Library.writePath(file);
+		final dest = Library.writePath(file);
 		final directory = haxe.io.Path.directory(dest);
-		if (!sys.FileSystem.exists(directory))
+
+		if (!Paths.exists(directory))
 			sys.FileSystem.createDirectory(directory);
 
-		if (!sys.FileSystem.exists(dest) || sys.FileSystem.fullPath(source) != sys.FileSystem.fullPath(dest))
+		if (!Paths.exists(dest) || sys.FileSystem.fullPath(source) != sys.FileSystem.fullPath(dest))
 			sys.io.File.copy(source, dest);
 
-		core.assets.Library.forget(file);
+		Library.forget(file);
 		return dest;
 	}
 

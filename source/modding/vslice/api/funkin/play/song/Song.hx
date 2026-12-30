@@ -24,7 +24,7 @@ class Song {
 			return [];
 
 		var dir = core.assets.Library.findLib('game/songs/$entryId') ?? core.assets.Library.findLib('gameplay/songs/$entryId');
-		if (dir == null || !sys.FileSystem.exists(dir))
+		if (dir == null || !Paths.exists(dir))
 			return [];
 
 		return [
