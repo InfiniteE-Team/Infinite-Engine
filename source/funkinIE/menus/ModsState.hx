@@ -499,7 +499,6 @@ class ModsState extends MusicBeatState {
 		FlxTimer.wait(2, () -> {
 			MasterAudio.playSFX(Paths.sound('menus/mods/smoke-cloud'));
 			camOther.flash(0xFFFFFFFF, 2);
-			acceptOption = false;
 
 			for (electrocuted in [boyfriend, gf]) {
 				electrocuted.playAnim('crispy');

@@ -4,19 +4,26 @@ import sys.io.Process;
 import openfl.events.Event;
 
 class FileDialog {
-	public static function open(title:String, filter:String, onSelect:String->Void) {
+	public static function open(title:String, filter:String, onSelect:String->Void)
+		show(title, filter, false, paths -> onSelect(paths[0]));
+
+	public static function openMultiple(title:String, filter:String, onSelect:Array<String>->Void)
+		show(title, filter, true, onSelect);
+
+	static function show(title:String, filter:String, multiple:Bool, onSelect:Array<String>->Void) {
 		// the picker blocks, so it runs on a thread; only the main thread touches the game, it picks the result up here -JloorDev
 		var result = new sys.thread.Deque<Null<String>>();
 		var stage = openfl.Lib.application.window.stage;
 
 		var listener:Event->Void = null;
 		listener = function(_) {
-			var path = result.pop(false);
-			if (path == null)
+			var output = result.pop(false);
+			if (output == null)
 				return;
 			stage.removeEventListener(Event.ENTER_FRAME, listener);
-			if (path.length > 0)
-				onSelect(path);
+			final paths = output.split('|').filter(p -> p.length > 0);
+			if (paths.length > 0)
+				onSelect(paths);
 		};
 		stage.addEventListener(Event.ENTER_FRAME, listener);
 
@@ -33,17 +40,31 @@ class FileDialog {
 					+ '${dollar}f = New-Object System.Windows.Forms.OpenFileDialog; '
 					+ '${dollar}f.Title = \'$powerShellTitle\'; '
 					+ '${dollar}f.Filter = \'$powerShellFilter\'; '
+					+ (multiple ? '${dollar}f.Multiselect = ${dollar}true; ' : '')
 					+ '[void]${dollar}f.ShowDialog(); '
-					+ 'Write-Output ${dollar}f.FileName';
+					+ 'Write-Output (${dollar}f.FileNames -join \'|\')';
 
 				process = new Process('powershell', ['-Command', powerShell]);
 				#elseif mac
 				final extList = extractExtensions(filter).map(e -> '"$e"').join(', ');
-				final script = extList.length > 0 ? 'POSIX path of (choose file of type {$extList} with prompt "$title")' : 'POSIX path of (choose file with prompt "$title")';
+				final type = extList.length > 0 ? 'of type {$extList} ' : '';
+				final many = multiple ? ' with multiple selections allowed' : '';
 
-				process = new Process('osascript', ['-e', script]);
+				process = new Process('osascript', [
+					'-e', 'set picked to choose file ${type}with prompt "$title"$many',
+					'-e', 'if class of picked is not list then set picked to {picked}',
+					'-e',                                              'set out to ""',
+					'-e',                                    'repeat with f in picked',
+					'-e',                     'set out to out & POSIX path of f & "|"',
+					'-e',                                                 'end repeat',
+					'-e',                                                 'return out'
+				]);
 				#elseif linux
 				var args = ['--file-selection', '--title=$title'];
+				if (multiple) {
+					args.push('--multiple');
+					args.push('--separator=|');
+				}
 				var parts = filter.split('|');
 				var i = 0;
 

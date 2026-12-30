@@ -63,6 +63,16 @@
             "version": "2.1.0"
         },
         {
+            "name": "hxluajit",
+            "type": "git",
+            "url": "https://github.com/MAJigsaw77/hxluajit"
+        },
+        {
+            "name": "hxluajit-wrapper",
+            "type": "git",
+            "url": "https://github.com/MAJigsaw77/hxluajit-wrapper"
+        },
+        {
             "name": "jsonmod",
             "type": "haxelib",
             "version": "1.2.0"

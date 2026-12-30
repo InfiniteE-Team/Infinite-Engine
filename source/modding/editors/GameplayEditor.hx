@@ -1349,6 +1349,7 @@ class GameplayEditor extends MusicBeatState {
 			return;
 
 		if (dragEntry == null && moveOrigins == null && !boxActive) {
+			#if desktop
 			if (DesktopAPI.ctrl) {
 				if (FlxG.keys.justPressed.A)
 					selectAll();
@@ -1385,6 +1386,7 @@ class GameplayEditor extends MusicBeatState {
 				else
 					cycleType(1);
 			}
+			#end
 
 			if (selected.length > 0) {
 				if (FlxG.keys.justPressed.DELETE || FlxG.keys.justPressed.BACKSPACE) {

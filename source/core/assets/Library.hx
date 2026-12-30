@@ -128,6 +128,13 @@ class Library {
 		return roots;
 	}
 
+	public static function forget(file:String):Void {
+		@:privateAccess {
+			Memory.pathCache.remove(file);
+			Memory.persistentPathCache.remove(file);
+		}
+	}
+
 	public static function writePath(file:String):String {
 		var roots = getRoots();
 		return Path.join([roots[roots.length - 1], file]);

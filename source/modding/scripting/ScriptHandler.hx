@@ -4,6 +4,9 @@ import haxe.io.Path;
 import hxscript.Script;
 import hxscript.error.Sink;
 import modding.scripting.interp.GameInterp;
+#if LUA_ALLOWED
+import modding.scripting.lua.LuaScript;
+#end
 
 typedef ScriptEntry = {
 	final script:Script;
@@ -17,26 +20,15 @@ typedef CachedCall = {
 }
 
 class ScriptHandler {
-	static final ALIASES:Map<String, Array<String>> = [
-		"onCreate" => ["onCreate", "create", "onLoad"],
-		"postCreate" => ["postCreate", "onPostCreate", "loaded"],
-		"onUpdate" => ["onUpdate", "update"],
-		"postUpdate" => ["postUpdate", "onPostUpdate"],
-		"onDestroy" => ["onDestroy", "destroy", "onUnload"],
-		"onPause" => ["onPause", "pause"],
-		"onResume" => ["onResume", "resume"],
-		"onCountdown" => ["onCountdown", "countdown"],
-		"onEndSong" => ["onEndSong", "endSong", "finish"],
-		"onBeatHit" => ["onBeatHit", "beatHit"],
-		"onStepHit" => ["onStepHit", "stepHit"],
-	];
-
 	public var hasScripts(get, never):Bool;
 
 	inline function get_hasScripts():Bool
-		return entries.length > 0;
+		return entries.length > 0 #if LUA_ALLOWED || luaScripts.length > 0 #end;
 
 	final entries:Array<ScriptEntry> = [];
+	#if LUA_ALLOWED
+	final luaScripts:Array<LuaScript> = [];
+	#end
 	final pendingPaths:Array<String> = [];
 	final extraVars:Map<String, Dynamic> = [];
 	final callCache:Map<String, Array<CachedCall>> = new Map();
@@ -50,6 +42,10 @@ class ScriptHandler {
 		extraVars.set(name, value);
 		for (entry in entries)
 			entry.script.variables.set(name, value);
+		#if LUA_ALLOWED
+		for (lua in luaScripts)
+			lua.set(name, value);
+		#end
 	}
 
 	public function loadFolder(folder:String):Void {
@@ -75,6 +71,15 @@ class ScriptHandler {
 
 	public function executeAll():Void {
 		for (path in pendingPaths) {
+			#if LUA_ALLOWED
+			if (Path.extension(path) == 'lua') {
+				final lua = new LuaScript(path, superInstance);
+				lua.start(extraVars);
+				luaScripts.push(lua);
+				continue;
+			}
+			#end
+
 			final script = buildScript(path);
 			if (script == null)
 				continue;
@@ -98,6 +103,13 @@ class ScriptHandler {
 		var result:Dynamic = null;
 		for (fn in resolveHookFns(hook))
 			result = safeCall(fn.script, fn.fun, args);
+		#if LUA_ALLOWED
+		for (lua in luaScripts) {
+			final value = callLua(lua, hook, args);
+			if (value != null)
+				result = value;
+		}
+		#end
 
 		return result;
 	}
@@ -109,9 +121,22 @@ class ScriptHandler {
 		for (fn in resolveHookFns(hook))
 			if (safeCall(fn.script, fn.fun, args) == true)
 				return true;
-
+		#if LUA_ALLOWED
+		for (lua in luaScripts)
+			if (callLua(lua, hook, args) == true)
+				return true;
+		#end
 		return false;
 	}
+
+	#if LUA_ALLOWED
+	function callLua(lua:LuaScript, hook:ScriptHooks, args:Array<Dynamic>):Dynamic {
+		for (alias in hook.getAliases())
+			if (lua.has(alias))
+				return lua.call(alias, args);
+		return null;
+	}
+	#end
 
 	function resolveHookFns(hook:ScriptHooks):Array<CachedCall> {
 		final cached = callCache.get(hook);
@@ -142,6 +167,22 @@ class ScriptHandler {
 			if (mtime > entry.lastModified)
 				reload(entry, mtime);
 		}
+		#if LUA_ALLOWED
+		for (lua in luaScripts) {
+			if (!Paths.exists(lua.path))
+				continue;
+
+			final mtime = sys.FileSystem.stat(lua.path).mtime.getTime();
+			if (mtime > lua.lastModified) {
+				lua.destroy();
+				final index = luaScripts.indexOf(lua);
+				final fresh = new LuaScript(lua.path, superInstance);
+				fresh.start(extraVars);
+				luaScripts[index] = fresh;
+				Console.log('ScriptHandler: hot-reloaded: ${fresh.path}');
+			}
+		}
+		#end
 	}
 
 	public function destroy():Void {
@@ -151,7 +192,12 @@ class ScriptHandler {
 			if (interp != null)
 				interp.setContext(null);
 		}
+		#if LUA_ALLOWED
+		for (lua in luaScripts)
+			lua.destroy();
 
+		luaScripts.resize(0);
+		#end
 		entries.resize(0);
 		pendingPaths.resize(0);
 		callCache.clear();

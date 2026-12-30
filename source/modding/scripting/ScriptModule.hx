@@ -27,7 +27,7 @@ class ScriptModule {
 		final result:Array<String> = [];
 		for (file in sys.FileSystem.readDirectory(dir)) {
 			final ext = Path.extension(file);
-			if (ext == 'hx' || ext == 'hxc')
+			if (ext == 'hx' || ext == 'hxc' #if LUA_ALLOWED || ext == 'lua' #end)
 				result.push(dir + '/' + file);
 		}
 

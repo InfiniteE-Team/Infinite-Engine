@@ -125,7 +125,10 @@ class Paths {
 		var skipHxc = #if V_SLICE_SUPPORT modding.vslice.VSliceUtil.active()?.skipsHxc() ?? #end
 		false;
 
-		return !skipHxc && exists(Library.findLib('$path.hxc')) ? '$path.hxc' : '$path.hx';
+		if (!skipHxc && exists(Library.findLib('$path.hxc')))
+			return '$path.hxc';
+
+		return exists(Library.findLib('$path.lua')) ? '$path.lua' : '$path.hx';
 	}
 
 	public static function getAnimated(path:Null<String>):Dynamic {

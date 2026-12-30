@@ -225,60 +225,7 @@ class CharacterEditor extends MusicBeatState {
 
 		tabRight();
 
-		final chars = core.assets.Library.listJsonAssets('game/characters');
-
-		final dd2 = new DropDown(0, 30, curCharacter, chars, function(selected) {
-			for (layer in ghostChar.layers)
-				remove(layer, true);
-			remove(ghostChar, true);
-			ghostChar.destroy();
-			ghostChar = null;
-
-			if (char == null)
-				return;
-
-			for (layer in char.layers)
-				remove(layer, true);
-			remove(char, true);
-			char.destroy();
-			char = null;
-
-			for (imported in importedLayers) {
-				remove(imported.sprite, true);
-				imported.sprite.destroy();
-			}
-			importedLayers = [];
-			clearHistory();
-			selectedLayer = null;
-			selectedLayerName = '';
-
-			curCharacter = selected;
-			ghostChar = loadCharacter('idk', selected, 0, 0);
-			ghostChar.alpha = 0.7;
-			for (layer in ghostChar.layers)
-				layer.alpha = 0.7;
-			ghostChar.visible = false;
-
-			char = loadCharacter('idk', selected, 0, 0);
-			remove(selectionObj, true);
-			add(selectionObj);
-			refreshPreviewBar();
-
-			if (char.characterData != null
-				&& char.characterData.render != null
-				&& char.characterData.render.layers != null
-				&& char.characterData.render.layers.length > 0) {
-				refreshAnimList(char.characterData.render.layers[0].name);
-				refreshLayerList();
-			}
-			refreshCharProps();
-			animPropsKey = '';
-
-			centerCameraOnChar();
-		}, camHud);
-		dd2.screenCenter(X);
-		dd2.cameras = [camHud];
-		add(dd2);
+		createCharDropDown();
 
 		final watermark = new FlxText(0, FlxG.height * 0.94, 0, 'Character Editor (PROTOTYPE)');
 		watermark.setFormat(Paths.font('Funkin.otf'), 24, FlxColor.WHITE, 'right');
@@ -362,6 +309,9 @@ class CharacterEditor extends MusicBeatState {
 	var playableBox:CheckBox;
 	var flipXBox:CheckBox;
 	var flipYBox:CheckBox;
+
+	var newNameInput:InputText;
+	var charDropDown:DropDown;
 
 	var newAnimButton:ButtonPlus;
 
@@ -614,9 +564,10 @@ class CharacterEditor extends MusicBeatState {
 		final col3 = px + 245;
 
 		label(g, col1, y, 'Files:');
+
 		final importButton = new Button(col1, y + 20, 'Import', function() {
-			core.api.FileDialog.open('Select a file to import.', 'Images|*.png|Atlas|*.xml;*.json', function(path) {
-				importAsset(path);
+			core.assets.AssetImporter.pick(paths -> {
+				importAsset(paths);
 				refreshCharProps();
 			});
 		}, camHud, 70, 25.9);
@@ -680,6 +631,99 @@ class CharacterEditor extends MusicBeatState {
 		final saveButton = new Button(col1 + 80, y + 20, 'Save', saveCharacter, camHud, 70, 25.9);
 		saveButton.cameras = [camHud];
 		g.add(saveButton);
+
+		final newButton = new Button(col1 + 80, y + 55, 'New', newCharacter, camHud, 70, 25.9);
+		newButton.cameras = [camHud];
+		g.add(newButton);
+
+		label(null, col2 + 60, rows + 160, 'New name:');
+		newNameInput = input(null, col2 + 60, rows + 176);
+	}
+
+	function createCharDropDown() {
+		if (charDropDown != null) {
+			remove(charDropDown, true);
+			charDropDown.destroy();
+		}
+
+		final chars = core.assets.Library.listJsonAssets('game/characters');
+		if (!chars.contains(curCharacter))
+			chars.push(curCharacter);
+
+		charDropDown = new DropDown(0, 30, curCharacter, chars, switchCharacter, camHud);
+		charDropDown.screenCenter(X);
+		charDropDown.cameras = [camHud];
+		add(charDropDown);
+	}
+
+	function switchCharacter(selected:String) {
+		for (old in [ghostChar, char]) {
+			if (old == null)
+				continue;
+			for (layer in old.layers)
+				remove(layer, true);
+			remove(old, true);
+			old.destroy();
+		}
+		ghostChar = null;
+		char = null;
+		importedLayers = [];
+		clearHistory();
+		selectedLayer = null;
+		selectedLayerName = '';
+		activeAnim = '';
+		animPropsKey = '';
+		listScroll = 0;
+
+		curCharacter = selected;
+		reloadGhostChar();
+		char = loadCharacter('idk', selected, 0, 0);
+		remove(selectionObj, true);
+		add(selectionObj);
+
+		final layers = char.characterData.render.layers;
+		refreshAnimList(layers.length > 0 ? layers[0].name : '');
+		refreshLayerList();
+		refreshCharProps();
+		centerCameraOnChar();
+
+		advertency.visible = false;
+	}
+
+	function newCharacter() {
+		if (advertency.visible) {
+			showImportError('Save your changes first');
+			return;
+		}
+
+		final name = StringTools.trim(newNameInput.text);
+		if (!InfiniteUtil.isValidName(name)) {
+			showImportError('Type a valid name\n(letters, numbers, - or _)');
+			return;
+		}
+
+		if (core.assets.Library.listJsonAssets('game/characters').contains(name)) {
+			showImportError('"$name" already exists');
+			return;
+		}
+
+		final data = {
+			meta: {isPlayer: false},
+			gameplay: {position: [0, 0], cameraOffset: [0, 0]},
+			render: {layers: []},
+			icon: {}
+		};
+
+		FormatJson.saveText('game/characters/$name/$name.json', haxe.Json.stringify(data, null, '\t'));
+
+		try {
+			switchCharacter(name);
+			createCharDropDown();
+			newNameInput.text = '';
+		} catch (e:Dynamic) {
+			trace('error: $e\n' + haxe.CallStack.toString(haxe.CallStack.exceptionStack()));
+			showImportError('Error: $e');
+		}
 	}
 
 	function buildAnimProps(px:Float, y:Float) {
@@ -722,7 +766,8 @@ class CharacterEditor extends MusicBeatState {
 			animNameInput,
 			animPrefixInput,
 			healthBarColorInput,
-			iconPathInput
+			iconPathInput,
+			newNameInput
 		])
 			if (field != null && field.hasFocus)
 				return true;
@@ -994,99 +1039,21 @@ class CharacterEditor extends MusicBeatState {
 	function getCharAssetDir():String
 		return core.assets.Library.writePath('game/characters/$curCharacter/$curCharacter');
 
-	function importAsset(path:String) {
-		if (path == null || path.length == 0)
+	function importAsset(paths:Array<String>) {
+		var result:{sprite:FunkinSprite, name:String};
+		try {
+			result = core.assets.AssetImporter.importSprite(paths, 'game/characters/$curCharacter');
+		} catch (e:Dynamic) {
+			showImportError('Import failed:\n$e');
 			return;
-
-		var ext = path.split('.').pop().toLowerCase();
-		var baseName = haxe.io.Path.withoutExtension(haxe.io.Path.withoutDirectory(path));
-
-		var destDir = getCharAssetDir();
-		if (!Paths.exists(destDir)) {
-			try {
-				sys.FileSystem.createDirectory(destDir);
-			} catch (e:Dynamic) {
-				showImportError('Could not create asset folder:\n$destDir');
-				Console.log('CharacterEditor: createDirectory failed: $e', true);
-				return;
-			}
 		}
+		final sprite = result.sprite;
+		final baseName = result.name;
 
-		var sprite = new FunkinSprite(0, 0, true);
-		var baseNoExt = path.substr(0, path.lastIndexOf('.'));
-
-		var pngSrc:String = null;
-		var atlasSrc:String = null;
-		var atlasExt:String = null;
-
-		switch (ext) {
-			case 'png' | 'jpg' | 'jpeg':
-				pngSrc = path;
-				// Auto-detect companion atlas next to the PNG
-				for (candidate in ['xml', 'json']) {
-					var p = baseNoExt + '.' + candidate;
-					if (Paths.exists(p)) {
-						atlasSrc = p;
-						atlasExt = candidate;
-						break;
-					}
-				}
-
-			case 'xml' | 'json':
-				atlasSrc = path;
-				atlasExt = ext;
-				pngSrc = baseNoExt + '.png';
-				if (!Paths.exists(pngSrc)) {
-					showImportError('PNG not found:\n$baseName.png\n(put it next to the .$ext)');
-					Console.log('CharacterEditor: PNG not found: $pngSrc', true);
-					return;
-				}
-
-			default:
-				showImportError('Unsupported format: .$ext');
-				Console.log('CharacterEditor: Unsupported: $ext', true);
-				return;
-		}
-
-		// Copy PNG to dest
-		var destPng = '$destDir/$baseName.png';
-		if (!Paths.exists(destPng))
-			sys.io.File.copy(pngSrc, destPng);
-
-		if (atlasSrc != null) {
-			var destAtlas = '$destDir/$baseName.$atlasExt';
-			if (!Paths.exists(destAtlas))
-				sys.io.File.copy(atlasSrc, destAtlas);
-
-			var frames:flixel.graphics.frames.FlxAtlasFrames = null;
-			try {
-				var bmp = openfl.display.BitmapData.fromFile(destPng);
-				if (bmp != null) {
-					var graphic = flixel.graphics.FlxGraphic.fromBitmapData(bmp, false, destPng);
-					var atlasData = sys.io.File.getContent(destAtlas);
-					frames = atlasExt == 'xml' ? flixel.graphics.frames.FlxAtlasFrames.fromSparrow(graphic,
-						atlasData) : flixel.graphics.frames.FlxAtlasFrames.fromTexturePackerJson(graphic, atlasData);
-				}
-			} catch (e:Dynamic) {
-				Console.log('CharacterEditor: could not parse $atlasSrc: $e', true);
-			}
-
-			if (frames == null) {
-				showImportError('Failed to parse atlas:\n$baseName.$atlasExt');
-				Console.log('CharacterEditor: frames null for: $atlasSrc', true);
-				return;
-			}
-			sprite.frames = frames;
-		} else {
-			var bmp = openfl.display.BitmapData.fromFile(destPng);
-			if (bmp == null) {
-				showImportError('Failed to load:\n$baseName.png');
-				return;
-			}
-			sprite.loadGraphic(flixel.graphics.FlxGraphic.fromBitmapData(bmp, false, destPng));
-		}
-
-		var layerName = 'imported_' + importedLayers.length;
+		var n = 0;
+		while (char.layerMap.exists('imported_$n'))
+			n++;
+		var layerName = 'imported_$n';
 		var layerPath = '$curCharacter/$baseName';
 
 		sprite.setPosition(char.x, char.y);
@@ -1107,6 +1074,10 @@ class CharacterEditor extends MusicBeatState {
 		advertency.visible = true;
 
 		refreshLayerList();
+
+		selectedLayer = sprite;
+		selectedLayerName = layerName;
+		refreshAnimList(layerName);
 
 		final addedSprite = sprite;
 		final addedName = layerName;
@@ -1138,6 +1109,20 @@ class CharacterEditor extends MusicBeatState {
 		});
 
 		Console.log('CharacterEditor: Layer added: $layerName');
+	}
+
+	function copyAsset(source:String, fileName:String):String {
+		final file = 'game/characters/$curCharacter/$fileName';
+		final dest = core.assets.Library.writePath(file);
+		final directory = haxe.io.Path.directory(dest);
+		if (!sys.FileSystem.exists(directory))
+			sys.FileSystem.createDirectory(directory);
+
+		if (!sys.FileSystem.exists(dest) || sys.FileSystem.fullPath(source) != sys.FileSystem.fullPath(dest))
+			sys.io.File.copy(source, dest);
+
+		core.assets.Library.forget(file);
+		return dest;
 	}
 
 	function refreshAnimList(layerName:String, ?select:String) {
@@ -1368,7 +1353,7 @@ class CharacterEditor extends MusicBeatState {
 	function reloadGhostChar() {
 		if (ghostChar != null) {
 			for (layer in ghostChar.layers)
-				remove(ghostChar, true);
+				remove(layer, true);
 			remove(ghostChar, true);
 			ghostChar.destroy();
 			ghostChar = null;
@@ -1638,7 +1623,7 @@ class CharacterEditor extends MusicBeatState {
 			}
 		}
 
-		var path = Paths.json('game/characters/$curCharacter/$curCharacter');
+		final path = FormatJson.saveText('game/characters/$curCharacter/$curCharacter.json', haxe.Json.stringify(char.characterData, null, '\t'));
 
 		var directory = haxe.io.Path.directory(path);
 		if (!Paths.exists(directory))

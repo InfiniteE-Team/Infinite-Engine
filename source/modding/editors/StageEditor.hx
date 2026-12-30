@@ -625,29 +625,14 @@ class StageEditor extends MusicBeatState {
 		camEditor.zoom = value;
 	}
 
-	function stageDir():String {
-		return core.assets.Library.writePath('game/stages/$curStage');
-	}
-
 	function importImage() {
-		core.api.FileDialog.open('Select an image.', 'Images|*.png', function(path) {
-			// the dialog answers later, the editor may be gone by then
-			if (stageView == null || path == null || path == '')
+		core.assets.AssetImporter.pick(paths -> {
+			if (stageView == null)
 				return;
 
-			var source = haxe.io.Path.withoutExtension(path);
-			var baseName = haxe.io.Path.withoutDirectory(source);
-			var folder = stageDir();
+			var baseName:String;
 			try {
-				if (!Paths.exists(folder))
-					sys.FileSystem.createDirectory(folder);
-				for (ext in ['png', 'xml', 'json']) {
-					var from = '$source.$ext';
-					var to = '$folder/$baseName.$ext';
-
-					if (Paths.exists(from) && !Paths.exists(to) && !(ext == 'json' && baseName == curStage))
-						sys.io.File.copy(from, to);
-				}
+				baseName = core.assets.AssetImporter.copyFiles(paths, 'game/stages/$curStage').name;
 			} catch (e:Dynamic) {
 				notify('Import failed: $e');
 				return;
@@ -799,8 +784,10 @@ class StageEditor extends MusicBeatState {
 		super.update(elapsed);
 		panelTabs.handleInput();
 
-		if (!typing)
+		if (!typing) {
 			handleShortcuts();
+			moveCamera(elapsed);
+		}
 		var menuBlocking = handleMenuBar();
 		var overPanel = FlxG.mouse.getViewPosition(camHud).x >= FlxG.width - PANEL_W - 8;
 
@@ -812,6 +799,7 @@ class StageEditor extends MusicBeatState {
 			if (dragging && dragMoved)
 				panelDirty = true;
 			dragging = false;
+			panningCamera = false;
 		}
 
 		updateSelection();
@@ -821,6 +809,7 @@ class StageEditor extends MusicBeatState {
 	}
 
 	function handleShortcuts() {
+		#if desktop
 		if (DesktopAPI.ctrl) {
 			if (FlxG.keys.justPressed.Z) {
 				if (FlxG.keys.pressed.SHIFT)
@@ -839,6 +828,7 @@ class StageEditor extends MusicBeatState {
 				importStage();
 			return;
 		}
+		#end
 
 		if (FlxG.keys.justPressed.RBRACKET || FlxG.keys.justPressed.PAGEUP)
 			moveLayer(1);
@@ -862,19 +852,44 @@ class StageEditor extends MusicBeatState {
 			setZoom(camEditor.zoom - 0.1);
 	}
 
+	function moveCamera(elapsed:Float) {
+		var speedShift:Float = FlxG.keys.pressed.SHIFT ? 2.0 : 1.0;
+		var speed:Float = 600 * speedShift * elapsed;
+		var dx:Float = 0;
+		var dy:Float = 0;
+
+		if (Controls.UI_LEFT)
+			dx -= 1;
+		if (Controls.UI_RIGHT)
+			dx += 1;
+		if (Controls.UI_UP)
+			dy -= 1;
+		if (Controls.UI_DOWN)
+			dy += 1;
+
+		if (dx != 0 && dy != 0) {
+			var invSqrt2 = 1 / Math.sqrt(2);
+			dx *= invSqrt2;
+			dy *= invSqrt2;
+		}
+
+		camEditor.scroll.x += dx * speed;
+		camEditor.scroll.y += dy * speed;
+	}
+
 	function handleCameraControls() {
 		if (FlxG.mouse.wheel != 0)
 			setZoom(camEditor.zoom + FlxG.mouse.wheel * 0.05);
 
 		var wantsPan = FlxG.mouse.pressedMiddle || (FlxG.keys.pressed.SPACE && FlxG.mouse.pressed);
-		if (wantsPan && !panningCamera) {
+		if (wantsPan && !panningCamera && !dragging) {
 			panningCamera = true;
 			lastMouseScreen.set(FlxG.mouse.screenX, FlxG.mouse.screenY);
-		} else if (!wantsPan) {
+		} else if (!wantsPan && !FlxG.mouse.pressed) {
 			panningCamera = false;
 		}
 
-		if (panningCamera) {
+		if (panningCamera && FlxG.mouse.pressed) {
 			var dx = (FlxG.mouse.screenX - lastMouseScreen.x) / camEditor.zoom;
 			var dy = (FlxG.mouse.screenY - lastMouseScreen.y) / camEditor.zoom;
 			camEditor.scroll.x -= dx;
@@ -912,9 +927,15 @@ class StageEditor extends MusicBeatState {
 
 		if (FlxG.mouse.justPressed) {
 			selected = findTargetAt(mouse.x, mouse.y);
-			startDrag(mouse);
-		} else if (dragging && FlxG.mouse.pressed)
+			if (selected.match(None) && !FlxG.keys.pressed.SPACE) {
+				panningCamera = true;
+				lastMouseScreen.set(FlxG.mouse.screenX, FlxG.mouse.screenY);
+			} else {
+				startDrag(mouse);
+			}
+		} else if (dragging && FlxG.mouse.pressed) {
 			updateDrag(mouse);
+		}
 
 		mouse.put();
 	}
@@ -1344,19 +1365,14 @@ class StageEditor extends MusicBeatState {
 		if (stageView?.stageData == null)
 			return;
 
-		var folder = stageDir();
-		var path = '$folder/$curStage.json';
-		if (!Paths.exists(folder))
-			sys.FileSystem.createDirectory(folder);
+		final path = FormatJson.saveText('game/stages/$curStage/$curStage.json', Json.stringify(stageView.stageData, null, ' '));
 
-		sys.io.File.saveContent(path, Json.stringify(stageView.stageData, null, ' '));
 		dirty = false;
 		notify('Saved: $path');
 	}
 
-	function leaveEditor() {
-		ScriptClass.switchState('MainMenuState');
-	}
+	function leaveEditor()
+		MusicBeatState.switchState(() -> new DebugMenu());
 
 	override public function destroy() {
 		clearStageView();

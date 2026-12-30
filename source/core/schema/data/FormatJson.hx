@@ -1,5 +1,6 @@
 package core.schema.data;
 
+import haxe.io.Path;
 import core.schema.data.JsonWatcher;
 import jsonmod.Json as JsonMod;
 
@@ -18,6 +19,18 @@ class FormatJson {
 		#end
 
 		return cast JsonMod.parse(content);
+	}
+
+	public static function saveText(file:String, content:String):String {
+		final path = core.assets.Library.writePath(file);
+		final directory = Path.directory(path);
+		if (!Paths.exists(directory))
+			sys.FileSystem.createDirectory(directory);
+
+		sys.io.File.saveContent(path, content);
+		core.assets.Library.forget(file);
+
+		return path;
 	}
 
 	public static function getIconDataPlaceholder(?customData:core.schema.data.game.objects.CharacterData.IconData):core.schema.data.game.objects.CharacterData.IconData {

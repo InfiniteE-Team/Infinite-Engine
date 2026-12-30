@@ -30,7 +30,7 @@ class ScriptClass {
 
 		var content = sys.io.File.getContent(path);
 
-		if (checkIsClass(content)) {
+		if (#if LUA_ALLOWED !isLua(path) && #end checkIsClass(content)) {
 			var state = loadAsClass(path, className, content, args);
 			if (state != null) {
 				state.scriptClassName = className;
@@ -79,7 +79,7 @@ class ScriptClass {
 
 		var content = sys.io.File.getContent(path);
 
-		if (checkIsClass(content)) {
+		if (#if LUA_ALLOWED !isLua(path) && #end checkIsClass(content)) {
 			var sub = loadAsClass(path, className, content, args);
 			return sub != null ? sub : loadSubFallback(className, args);
 		}
@@ -164,6 +164,11 @@ class ScriptClass {
 		var cls:hxscript.types.ScriptedClass = cast type;
 		return cast cls.typeCreateInstance(args ?? []);
 	}
+
+	#if LUA_ALLOWED
+	static inline function isLua(path:String):Bool
+		return StringTools.endsWith(path, '.lua');
+	#end
 
 	static function checkIsClass(content:String):Bool {
 		var clean = COMMENT_REGEX.replace(content, '');

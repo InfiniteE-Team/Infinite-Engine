@@ -71,4 +71,16 @@ class InfiniteUtil {
 			return target;
 		return base + alpha * (target - base);
 	}
+
+	public static function isValidName(name:String):Bool {
+		if (name.length == 0)
+			return false;
+
+		final allowed = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-';
+		for (i in 0...name.length)
+			if (allowed.indexOf(name.charAt(i)) == -1)
+				return false;
+
+		return true;
+	}
 }

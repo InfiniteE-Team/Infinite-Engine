@@ -9,7 +9,7 @@ import funkinIE.game.modchart.modifiers.Modifiers;
 class ImportsGlobals {
 	static var initialized:Bool = false;
 
-	static var hxClassPaths:Array<String> = [
+	public static var hxClassPaths:Array<String> = [
 		// Flixel
 		'flixel.FlxG',
 		'flixel.FlxSprite',
