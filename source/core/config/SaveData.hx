@@ -126,8 +126,8 @@ class SaveData {
 				SaveData.data.currentMod = startMod ?? '';
 		}
 
-		if (SaveData.data.logInScreen == null)
-			SaveData.data.logInScreen = true;
+		if (SaveData.data.logOnScreen == null)
+			SaveData.data.logOnScreen = true;
 
 		flush();
 	}

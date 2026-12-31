@@ -38,7 +38,7 @@ class Console {
 		if (textGroup != null) {
 			var showLogs:Bool = false;
 			try {
-				showLogs = SaveData.data != null && SaveData.data.logInScreen;
+				showLogs = SaveData.data != null && SaveData.data.logOnScreen;
 			} catch (e:Dynamic) {
 				showLogs = false;
 			}

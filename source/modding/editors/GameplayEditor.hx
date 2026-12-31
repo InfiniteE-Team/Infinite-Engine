@@ -169,7 +169,7 @@ class GameplayEditor extends MusicBeatState {
 	var sustainNotes:Array<core.schema.data.song.SongData.NoteData> = [];
 	var noteIndex:Int = 0;
 
-	var previousLogInScreen:Null<Bool> = null;
+	var previouslogOnScreen:Null<Bool> = null;
 
 	var dirty:Bool = false;
 	var leaveArmed:Bool = false;
@@ -291,8 +291,8 @@ class GameplayEditor extends MusicBeatState {
 		});
 		#end
 
-		previousLogInScreen = SaveData.data.logInScreen;
-		SaveData.data.logInScreen = false;
+		previouslogOnScreen = SaveData.data.logOnScreen;
+		SaveData.data.logOnScreen = false;
 		Console.updateVisibility();
 
 		if (core.ui.FPSCounter.instance != null)
@@ -2105,7 +2105,7 @@ class GameplayEditor extends MusicBeatState {
 		if (director != null)
 			director.destroy();
 		director = null;
-		SaveData.data.logInScreen = previousLogInScreen;
+		SaveData.data.logOnScreen = previouslogOnScreen;
 		Console.updateVisibility();
 		if (core.ui.FPSCounter.instance != null)
 			core.ui.FPSCounter.instance.updateVisibility();

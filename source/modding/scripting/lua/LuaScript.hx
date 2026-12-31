@@ -1,20 +1,29 @@
 package modding.scripting.lua;
 
 import haxe.io.Path;
+import cpp.Function;
+import cpp.RawPointer;
 import hxluajit.Lua;
 import hxluajit.LuaL;
 import hxluajit.Types;
+import hxluajit.wrapper.LuaConverter;
 import hxluajit.wrapper.LuaError;
 import hxluajit.wrapper.LuaFunction;
 import hxluajit.wrapper.LuaUtils;
 
+@:allow(modding.scripting.lua.LuaBridge)
 class LuaScript {
-	public var vm:cpp.RawPointer<Lua_State>;
+	public var vm:RawPointer<Lua_State>;
 	public final path:String;
 	public final name:String;
 	public var lastModified:Float;
 
 	var target:Dynamic;
+
+	static final scripts:Map<Int, LuaScript> = [];
+	static var nextId:Int = 0;
+
+	final id:Int = nextId++;
 
 	final refs:Map<Int, Dynamic> = [];
 	var nextRef:Int = 0;
@@ -109,15 +118,21 @@ class LuaScript {
 		vm = LuaL.newstate();
 		LuaL.openlibs(vm);
 
-		LuaUtils.addFunction(vm, "__hx_get", hxGet);
-		LuaUtils.addFunction(vm, "__hx_set", hxSet);
-		LuaUtils.addFunction(vm, "__hx_call", Reflect.makeVarArgs(hxCall));
-		LuaUtils.addFunction(vm, "__hx_free", (id:Int) -> {
-			refs.remove(id);
-		});
-		LuaUtils.addFunction(vm, "__hx_str", (id:Int) -> Std.string(refs.get(id)));
-		LuaUtils.addFunction(vm, "__hx_len", (id:Int) -> (Reflect.getProperty(refs.get(id), "length") : Dynamic));
-		LuaUtils.addFunction(vm, "__hx_import", (cls:String) -> encode(resolve(cls)));
+		scripts.set(id, this);
+		for (fnName in [
+			"__hx_get",
+			"__hx_set",
+			"__hx_call",
+			"__hx_free",
+			"__hx_str",
+			"__hx_len",
+			"__hx_import"
+		]) {
+			Lua.pushinteger(vm, id);
+			Lua.pushstring(vm, fnName);
+			Lua.pushcclosure(vm, Function.fromStaticFunction(LuaBridge.handler), 2);
+			Lua.setglobal(vm, fnName);
+		}
 
 		run(LuaL.dostring(vm, PRELUDE));
 
@@ -128,8 +143,10 @@ class LuaScript {
 		}
 		for (key => value in hxscript.Config.globalVariables)
 			set(key, value);
+
 		for (key => value in vars)
 			set(key, value);
+
 		set("game", target);
 		set("switchTo", switchTo);
 
@@ -156,11 +173,14 @@ class LuaScript {
 		var found:Dynamic = Type.resolveClass(cls);
 		if (found == null)
 			found = Type.resolveEnum(cls);
+
 		if (found != null)
 			return found;
+
 		final parts = cls.split('.');
 		if (parts.length > 1)
 			parts.splice(parts.length - 2, 1);
+
 		final path = parts.join('.');
 		found = Type.resolveClass(path);
 		return found != null ? found : Type.resolveEnum(path);
@@ -172,7 +192,27 @@ class LuaScript {
 			Console.log('Lua -> switchTo: not exist $cls', true);
 			return;
 		}
-		states.MusicBeatState.switchState(() -> cast Type.createInstance(type, []));
+		MusicBeatState.switchState(() -> cast Type.createInstance(type, []));
+	}
+
+	function native(fnName:String, args:Array<Dynamic>):Dynamic {
+		switch (fnName) {
+			case "__hx_get":
+				return hxGet(Std.int(args[0]), args[1]);
+			case "__hx_set":
+				hxSet(Std.int(args[0]), args[1], args[2]);
+			case "__hx_call":
+				return hxCall(args);
+			case "__hx_free":
+				refs.remove(Std.int(args[0]));
+			case "__hx_str":
+				return Std.string(refs.get(Std.int(args[0])));
+			case "__hx_len":
+				return Reflect.getProperty(refs.get(Std.int(args[0])), "length");
+			case "__hx_import":
+				return encode(resolve(args[0]));
+		}
+		return null;
 	}
 
 	function run(status:Int):Void {
@@ -240,7 +280,6 @@ class LuaScript {
 		final value:Dynamic = Reflect.getProperty(obj, key);
 		if (value == null && key == "new" && Std.isOfType(obj, Class))
 			return encode(Reflect.makeVarArgs(args -> Type.createInstance(obj, args)));
-
 		return encode(value);
 	}
 
@@ -292,9 +331,34 @@ class LuaScript {
 			vm = null;
 
 			Lua.close(state);
-			LuaUtils.cleanupStateFunctions(state);
+			scripts.remove(id);
 		}
 		refs.clear();
 		target = null;
+	}
+}
+
+@:access(modding.scripting.lua.LuaScript)
+private class LuaBridge {
+	public static function handler(L:RawPointer<Lua_State>):Int {
+		final script = LuaScript.scripts.get(Std.int(Lua.tointeger(L, Lua.upvalueindex(1))));
+
+		final fnName:String = Lua.tostring(L, Lua.upvalueindex(2));
+
+		final args:Array<Dynamic> = [
+			for (i in 0...Lua.gettop(L))
+				LuaConverter.fromLua(L, i + 1)
+		];
+
+		try {
+			final result:Dynamic = script.native(fnName, args);
+			if (result == null)
+				return 0;
+			LuaConverter.toLua(L, result);
+			return 1;
+		} catch (e:haxe.Exception)
+			LuaL.error(L, '$fnName: ${e.message}');
+
+		return 0;
 	}
 }

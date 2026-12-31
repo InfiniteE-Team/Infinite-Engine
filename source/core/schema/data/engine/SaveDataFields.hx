@@ -31,7 +31,7 @@ typedef SaveDataFields = {
 	var ?uiKeys:Array<Array<String>>;
 
 	// debug
-	var logInScreen:Null<Bool>;
+	var logOnScreen:Null<Bool>;
 
 	// mods
 	var onMod:Null<Bool>;
