@@ -1,4 +1,4 @@
-package core.schema.data.game.objects;
+package core.schema.data.game;
 
 import core.assets.Library;
 #if V_SLICE_SUPPORT

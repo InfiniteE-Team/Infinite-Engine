@@ -1,7 +1,7 @@
 package modding.editors.gameplay;
 
 import core.schema.data.song.SongData;
-import core.schema.data.song.SongData.NoteDataUtil;
+import core.schema.data.song.SongNote;
 import core.assets.Library;
 import modding.mods.ModsRegistry;
 import sys.FileSystem;
@@ -38,6 +38,7 @@ class ChartDefaults {
 
 	public static function blankChart(song:String, bpm:Float = 120, stage:String = 'stage'):SongData {
 		return {
+			lbase: 1,
 			meta: {
 				song: song,
 				bpm: bpm > 0 ? bpm : DEFAULT_BPM,
@@ -81,8 +82,8 @@ class ChartDefaults {
 		if (data.notes == null)
 			data.notes = [];
 
-		var rawLbase:Float = 0.0;
-		NoteDataUtil.normalize(data.notes, rawLbase);
+		SongNote.toMs(data.notes, data.lbase);
+		data.lbase = 1;
 
 		var chars:Array<CharDataJson> = [];
 		var seen:Map<String, Bool> = new Map();
@@ -113,35 +114,29 @@ class ChartDefaults {
 		}
 		data.gameplay.chars = chars;
 
-		var notes:Array<NoteData> = [];
+		var notes:Array<SongNote> = [];
 		var orphans:Int = 0;
-		for (n in data.notes) {
-			if (n == null || Reflect.field(n, 'time') == null) {
+		for (note in data.notes) {
+			final raw:Dynamic = note;
+			if (raw == null || raw.t == null) {
 				fixes.push('A note without a time was removed.');
 				continue;
 			}
-			var time:Float = Std.parseFloat(Std.string(Reflect.field(n, 'time')));
-			if (Math.isNaN(time) || time < 0 || !Math.isFinite(time)) {
+			if (Math.isNaN(note.time) || note.time < 0 || !Math.isFinite(note.time)) {
 				fixes.push('A note with an invalid time was removed.');
 				continue;
 			}
-			if (Reflect.field(n, 'lane') == null)
-				Reflect.setField(n, 'lane', 0);
-			var lane:Float = Std.parseFloat(Std.string(Reflect.field(n, 'lane')));
-			if (Math.isNaN(lane) || lane < 0 || lane > 63) {
+			if (raw.l == null)
+				note.lane = 0;
+			if (note.lane < 0 || note.lane > 63) {
 				fixes.push('A note with an invalid lane was removed.');
 				continue;
 			}
-			if (Reflect.field(n, 'length') == null)
-				Reflect.setField(n, 'length', 0);
-			var len:Float = Std.parseFloat(Std.string(Reflect.field(n, 'length')));
-			if (Math.isNaN(len) || len < 0)
-				Reflect.setField(n, 'length', 0);
-			if (Reflect.field(n, 'type') == null)
-				Reflect.setField(n, 'type', 'normal');
-			if (n.char == null || !seen.exists(n.char))
+			if (note.length < 0)
+				note.length = 0;
+			if (note.char == null || !seen.exists(note.char))
 				orphans++;
-			notes.push(n);
+			notes.push(note);
 		}
 		data.notes = notes;
 

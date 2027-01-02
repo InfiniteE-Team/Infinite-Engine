@@ -1,4 +1,4 @@
-package core.schema.interfaces;
+package core.schema.data.engine;
 
 typedef VisualizerAudioInfo = {
 	var left:Float;

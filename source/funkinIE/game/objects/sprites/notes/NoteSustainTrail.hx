@@ -2,7 +2,7 @@ package funkinIE.game.objects.sprites.notes;
 
 import flixel.graphics.tile.FlxDrawTrianglesItem.DrawData;
 import flixel.graphics.frames.FlxFrame;
-import core.schema.data.game.objects.NoteSkinData;
+import core.schema.data.game.NoteSkinData;
 
 /**
  * Sustain drawn as a triangle strip that follows the note path.

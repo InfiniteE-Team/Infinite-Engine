@@ -1,11 +1,14 @@
 package funkinIE.game.controllers;
 
+import funkinIE.game.PlayState;
 import core.schema.enums.InputType;
 import funkinIE.game.audio.SongAudio;
 import funkinIE.game.controllers.notes.NoteController;
 import funkinIE.game.objects.sprites.notes.Note;
 import funkinIE.game.objects.sprites.notes.StrumNote;
 import funkinIE.game.objects.sprites.notes.NoteSustain;
+import modding.scripting.events.PlayerHitEvent;
+import modding.scripting.events.PlayerMissEvent;
 
 private typedef InputEvent = {
 	lane:Int,
@@ -60,15 +63,21 @@ class InputController {
 		return Nothing;
 	}
 
-	public function applyMiss(playStateConfig:PlayStateConfig, noteController:NoteController, songAudio:SongAudio, ?missedNote:Note):Void {
+	public function applyMiss(playStateConfig:PlayStateConfig, noteController:NoteController, songAudio:SongAudio, ?missedNote:Note):PlayerMissEvent {
+		final event = noteController.dispatchEvent('onPlayerMiss',
+			new PlayerMissEvent(missedNote, noteController.getMissScore(), noteController.getHealthDrain(missedNote)));
+		if (event.cancelled)
+			return event;
+
 		onMiss();
 		songAudio.onMiss();
 		noteController.noteTypeManager?.onNoteMiss(missedNote);
-		playStateConfig.health += noteController.getHealthDrain(missedNote);
-		PlayStateConfig.score += noteController.getMissScore();
+		playStateConfig.health += event.health;
+		PlayStateConfig.score += event.score;
 		PlayStateConfig.misses++;
 		PlayStateConfig.combo = 0;
 		PlayStateConfig.totalNotes++;
+		return event;
 	}
 
 	function onPressed(i:Int, strum:StrumNote, nc:NoteController, audio:SongAudio, cfg:PlayStateConfig, songPos:Float):InputType {
@@ -155,7 +164,7 @@ class InputController {
 			}
 		}
 		strum.playAnim('static$i', true);
-		final hud = funkinIE.game.PlayState.instance?.controllerHUD.scoreText;
+		final hud = PlayState.instance?.controllerHUD.scoreText;
 		if (hud != null)
 			hud.lerpScore = false;
 		return dropped ? SustainDropped : Nothing;
@@ -187,10 +196,14 @@ class InputController {
 		var rating = nc.getRatingForDiff(diff);
 		scoreBeforeHit = PlayStateConfig.score;
 
-		if (rating != null) {
-			var gainedScore = nc.judge.getScoreForDiff(diff, rating);
-			PlayStateConfig.score += gainedScore;
-			cfg.health += rating.health;
+		final event = nc.dispatchEvent('onPlayerHit',
+			new PlayerHitEvent(note, rating?.name, rating != null ? nc.judge.getScoreForDiff(diff, rating) : 0, rating?.health ?? 0.0, rating?.splash == true));
+		note.countHit = !event.cancelled;
+		note.playHitAnim = event.playAnim;
+
+		if (rating != null && !event.cancelled) {
+			PlayStateConfig.score += event.score;
+			cfg.health += event.health;
 			note.rating = rating.name;
 			cfg.rating = rating.name;
 			PlayStateConfig.hitNotes++;
@@ -211,14 +224,14 @@ class InputController {
 				}
 			}
 		}
-		final hud = funkinIE.game.PlayState.instance?.controllerHUD.scoreText;
-		if (hud != null)
+		final hud = PlayState.instance?.controllerHUD.scoreText;
+		if (hud != null && !event.cancelled)
 			hud.hitSustainNotes(hasSustain, sustainLength, scoreBeforeHit, rating);
 
 		note.kill();
 		strum.playAnim('confirm$i', false);
 		strum.confirmHoldTimer = -1;
-		if (rating?.splash)
+		if (event.splash && !event.cancelled)
 			nc.spawnSplash(strum, i, note.noteType);
 	}
 

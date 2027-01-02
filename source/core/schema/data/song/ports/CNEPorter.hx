@@ -52,7 +52,7 @@ class CNEPorter implements FormatChartConverter {
 			});
 		}
 
-		var notes:Array<SongData.NoteData> = [];
+		var notes:Array<core.schema.data.song.SongNote> = [];
 		for (sl in strumLines) {
 			if (sl.type == 2)
 				continue;
@@ -62,11 +62,12 @@ class CNEPorter implements FormatChartConverter {
 			var slNotes:Array<Dynamic> = cast sl.notes ?? [];
 			for (n in slNotes) {
 				notes.push({
-					char: charId,
-					lane: cast n.id,
-					time: cast n.time,
-					length: n.sLen != null ? cast n.sLen : 0.0,
-					type: n.type != null && n.type != 0 ? Std.string(n.type) : 'normal'});
+					c: charId,
+					l: cast n.id,
+					t: cast n.time,
+					d: n.sLen != null ? Math.round(n.sLen) : 0,
+					type: n.type != null && n.type != 0 ? Std.string(n.type) : 'normal'
+				});
 			}
 		}
 
@@ -81,6 +82,7 @@ class CNEPorter implements FormatChartConverter {
 		}
 
 		return {
+			lbase: 1,
 			meta: meta,
 			gameplay: {chars: chars, events: convertedEvents},
 			notes: notes

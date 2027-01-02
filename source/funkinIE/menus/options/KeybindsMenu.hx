@@ -5,7 +5,7 @@ import flixel.text.FlxText;
 import flixel.input.keyboard.FlxKey;
 import core.graphics.sprites.FunkinSprite;
 import funkinIE.game.objects.sprites.notes.StrumNote;
-import core.schema.data.game.objects.NoteSkinData;
+import core.schema.data.game.NoteSkinData;
 
 class KeybindsMenu extends flixel.group.FlxGroup {
 	var curKeyCount:Int = 4;

@@ -1,8 +1,13 @@
 package funkinIE.game.objects.sprites.hud;
 
-import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import core.graphics.sprites.FunkinSprite;
+import core.schema.data.extensions.SpriteData.ObjectData;
+import core.schema.data.extensions.TweenData;
+import core.schema.data.game.RatingData;
+import funkinIE.game.controllers.RatingJudge;
+import funkinIE.game.PlayState;
+import funkinIE.game.PlayStateConfig;
 import flixel.group.FlxSpriteContainer;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
@@ -17,11 +22,15 @@ class PopUp extends FlxTypedSpriteContainer<FunkinSprite> {
 	var comboPool:Array<FunkinSprite> = [];
 	var numberPool:Array<FunkinSprite> = [];
 	var missPool:Array<FunkinSprite> = [];
-	var poolPaths:Map<FunkinSprite, String> = [];
 
 	public var offsets:Array<Float> = [0, 0];
 
-	public var onNoteHitPlayer:Void->Void = () -> {};
+	var judge(get, never):Null<RatingJudge>;
+
+	inline function get_judge():Null<RatingJudge>
+		return PlayState.instance?.noteController?.judge;
+
+	public var onPlayerHit:Void->Void = () -> {};
 	public var onNoteHitMiss:Void->Void = () -> {};
 
 	public function new(x:Float = 0, y:Float = 0, script:ScriptHandler) {
@@ -30,7 +39,7 @@ class PopUp extends FlxTypedSpriteContainer<FunkinSprite> {
 		#if HSCRIPT_ALLOWED
 		scriptPop = script;
 		#end
-		onNoteHitPlayer = () -> onComboPopUp(PlayState.instance.config.rating, funkinIE.game.PlayStateConfig.combo);
+		onPlayerHit = () -> onComboPopUp(PlayState.instance.config.rating, PlayStateConfig.combo);
 		onNoteHitMiss = onMissPopup;
 	}
 
@@ -43,19 +52,18 @@ class PopUp extends FlxTypedSpriteContainer<FunkinSprite> {
 		killPoolInstant(comboPool);
 		killPoolInstant(numberPool);
 
-		var comboSprite = getFromPool(comboPool);
+		final skin = judge?.data?.skin;
+		final rating = findRating(r -> r.name == comboName);
+		final custom:Dynamic = getSkinData('rating', comboName);
 
-		var defaultPath = Paths.image('game/ui/popup/${funkinIE.game.PlayStateConfig.comboSkin}/$comboName');
-		var skinData = getSkinData('rating', comboName);
+		final style = resolveStyle(custom, skin?.rating, rating, 0.62, -160, -90);
+		final path:String = custom?.path ?? findImage([rating?.path], comboName);
 
-		final comboPath:String = (skinData != null && skinData.path != null) ? skinData.path : (defaultPath ?? "");
-		setupSprite(comboSprite, comboPath, skinData != null && skinData.scale != null ? skinData.scale : 0.62,
-			this.x + (skinData != null && skinData.offsetX != null ? skinData.offsetX : -160),
-			this.y + (skinData != null && skinData.offsetY != null ? skinData.offsetY : -90));
+		final comboSprite = getFromPool(comboPool);
+		setupSprite(comboSprite, path, style, this.x, this.y);
+		playStandardPopupTween(comboSprite, true, style.tween);
 
-		playStandardPopupTween(comboSprite);
-
-		if (combo >= 10)
+		if (combo >= (skin?.numbers?.minCombo ?? 10))
 			onShowComboNumbers(combo);
 	}
 
@@ -65,34 +73,21 @@ class PopUp extends FlxTypedSpriteContainer<FunkinSprite> {
 			return;
 		#end
 
-		var comboStr = StringTools.lpad(Std.string(combo), "0", 3);
-		var separatedScore = [];
+		final numbers = judge?.data?.skin?.numbers;
+		final comboStr = StringTools.lpad(Std.string(combo), "0", numbers?.minDigits ?? 3);
+		final prefix:String = numbers?.path ?? "nums/digit-";
 
-		for (i in 0...comboStr.length)
-			separatedScore.push(Std.parseInt(comboStr.charAt(i)));
+		for (i in 0...comboStr.length) {
+			final digit = comboStr.charAt(i);
+			final custom:Dynamic = getSkinData('number', digit);
 
-		var daLoop = 0;
-		for (i in separatedScore) {
-			var numScore = getFromPool(numberPool);
-			var digitStr = Std.string(i);
+			final style = resolveStyle(custom, numbers, null, 0.38, -150, 0);
+			final spacing:Float = custom?.spacing ?? numbers?.spacing ?? 32.0;
+			final path:String = custom?.path ?? findImage([prefix + digit], 'nums/digit-$digit');
 
-			var defaultPath = Paths.image('game/ui/popup/${funkinIE.game.PlayStateConfig.comboSkin}/nums/digit-$i');
-			var skinDigit = getSkinData('number', digitStr);
-
-			var spacing = skinDigit != null && skinDigit.spacing != null ? skinDigit.spacing : 32;
-			final digitPath:String = (skinDigit != null && skinDigit.path != null) ? skinDigit.path : (defaultPath ?? "");
-
-			setupSprite(numScore, digitPath, skinDigit != null && skinDigit.scale != null ? skinDigit.scale : 0.38,
-				this.x
-				+ (spacing * daLoop)
-				+ (skinDigit != null && skinDigit.offsetX != null ? skinDigit.offsetX : -150)
-				+ offsets[0],
-				this.y
-				+ (skinDigit != null && skinDigit.offsetY != null ? skinDigit.offsetY : 0)
-				+ offsets[1]);
-
-			playStandardPopupTween(numScore, false);
-			daLoop++;
+			final numScore = getFromPool(numberPool);
+			setupSprite(numScore, path, style, this.x + (spacing * i) + offsets[0], this.y + offsets[1]);
+			playStandardPopupTween(numScore, false, style.tween);
 		}
 	}
 
@@ -104,43 +99,112 @@ class PopUp extends FlxTypedSpriteContainer<FunkinSprite> {
 
 		killPoolInstant(missPool);
 
-		var rating = getFromPool(missPool);
-		var defaultPath = Paths.image('game/ui/popup/${funkinIE.game.PlayStateConfig.comboSkin}/miss');
-		var skinData = getSkinData('miss', 'miss');
+		final skin = judge?.data?.skin;
+		final rating = findRating(r -> r.name == "miss");
+		final custom:Dynamic = getSkinData('miss', 'miss');
 
-		final comboPath:String = (skinData != null && skinData.path != null) ? skinData.path : (defaultPath ?? "");
-		setupSprite(rating, comboPath, skinData != null && skinData.scale != null ? skinData.scale : 0.62,
-			this.x + (skinData != null && skinData.offsetX != null ? skinData.offsetX : -145),
-			this.y + (skinData != null && skinData.offsetY != null ? skinData.offsetY : -90));
+		final style = resolveStyle(custom, skin?.miss, rating, 0.62, -145, -90);
+		final path:String = custom?.path ?? findImage([rating?.path, skin?.miss?.path], 'miss');
 
-		playStandardPopupTween(rating);
+		final sprite = getFromPool(missPool);
+		setupSprite(sprite, path, style, this.x, this.y);
+		playStandardPopupTween(sprite, true, style.tween);
+	}
+
+	function findRating(match:RatingDataType->Bool):Null<RatingDataType> {
+		final list = judge?.data?.ratings;
+		if (list != null)
+			for (r in list)
+				if (match(r))
+					return r;
+		return null;
+	}
+
+	function resolveStyle(custom:Dynamic, section:Null<PopupData>, own:Null<PopupData>, scale:Float, x:Float, y:Float):PopupData {
+		final merged:Dynamic = {
+			scale: [scale, scale],
+			position: [x, y],
+			alpha: 1.0,
+			visible: true,
+			angle: 0.0,
+			flipX: false,
+			flipY: false,
+			antialiasing: true,
+			scrollFactor: [scrollFactor.x, scrollFactor.y]
+		};
+		final layers:Array<Dynamic> = [{antialiasing: judge?.data?.skin?.antialiasing}, section, own, custom];
+
+		for (layer in layers) {
+			if (layer == null)
+				continue;
+			for (field in Reflect.fields(layer)) {
+				final value:Dynamic = Reflect.field(layer, field);
+				if (value != null)
+					Reflect.setField(merged, field, value);
+			}
+		}
+
+		final s:Dynamic = merged.scale;
+		if (s is Float)
+			merged.scale = [s, s];
+		else if (s.length == 1)
+			merged.scale = [s[0], s[0]];
+
+		if (custom?.offsetX != null)
+			merged.position = [custom.offsetX, merged.position[1]];
+		if (custom?.offsetY != null)
+			merged.position = [merged.position[0], custom.offsetY];
+
+		return cast merged;
+	}
+
+	function findImage(names:Array<Null<String>>, fallback:String):String {
+		final folder:String = judge?.data?.skin?.folder ?? PlayStateConfig.comboSkin;
+		final base = 'game/ui/popup/$folder';
+
+		for (name in names) {
+			if (name == null || name == "")
+				continue;
+			for (key in ['$base/$name', name]) {
+				final file = Paths.image(key);
+				if (file != null && Paths.exists(file))
+					return key;
+			}
+		}
+
+		return '$base/$fallback';
 	}
 
 	/**
 	 * Configure the visibility, graphic, scale, and position of a sprite in a clean way.
 	 */
-	function setupSprite(sprite:FunkinSprite, assetPath:String, scaleMultiplier:Float, posX:Float, posY:Float) {
-		sprite.alpha = 1;
-		sprite.visible = true;
+	@:nullSafety(Off)
+	function setupSprite(sprite:FunkinSprite, assetKey:String, data:ObjectData, baseX:Float, baseY:Float) {
+		sprite.color = 0xFFFFFFFF;
+		sprite.blend = null;
+		sprite.shader = null;
+		sprite.setPosition(baseX, baseY);
 
-		if (poolPaths.get(sprite) != assetPath) {
-			sprite.loadGraphic(assetPath);
-			poolPaths.set(sprite, assetPath);
-		}
+		data.path = assetKey;
+		data.folder = null;
 
-		sprite.x = posX;
-		sprite.y = posY;
+		if (Paths.exists(assetKey)) {
+			sprite.loadGraphic(assetKey);
+			sprite.loadParams(data);
+			sprite.scale.set(data.scale[0], data.scale[1]);
+			sprite.updateHitbox();
+		} else
+			sprite.loadProps(data, "");
 
-		sprite.scale.set(1, 1);
-		sprite.updateHitbox();
-		sprite.setGraphicSize(Std.int(sprite.width * scaleMultiplier));
-		sprite.updateHitbox();
+		final color = data.color != null ? flixel.util.FlxColor.fromString(data.color) : null;
+		if (color != null)
+			sprite.color = color;
 	}
 
 	/*
 	 * Effect Bump
 	 */
-	function playStandardPopupTween(sprite:FunkinSprite, ?isRating:Bool = true) {
+	function playStandardPopupTween(sprite:FunkinSprite, ?isRating:Bool = true, ?tween:TweenData) {
 		FlxTween.cancelTweensOf(sprite);
 
 		if (isRating == null)
@@ -151,7 +215,6 @@ class PopUp extends FlxTypedSpriteContainer<FunkinSprite> {
 			return;
 		#end
 
-		sprite.alpha = 1;
 		sprite.velocity.set(0, 0);
 
 		if (isRating) {
@@ -164,14 +227,14 @@ class PopUp extends FlxTypedSpriteContainer<FunkinSprite> {
 			sprite.velocity.x = FlxG.random.float(-5, 5);
 		}
 
-		var delay = RhythmCore.crochet * (isRating ? 0.001 : 0.002);
+		final delay:Float = tween?.delay ?? RhythmCore.crochet * (isRating ? 0.001 : 0.002);
 
-		FlxTween.tween(sprite, {alpha: 0}, 0.2, {
-			onComplete: function(tween:FlxTween) {
+		FlxTween.tween(sprite, {alpha: 0}, tween?.duration ?? 0.2, {
+			onComplete: function(_) {
 				sprite.kill();
 			},
 			startDelay: delay,
-			ease: core.util.EaseUtil.stepped(2)
+			ease: core.util.EaseUtil.resolveEase(tween?.ease ?? "stepped")
 		});
 	}
 
@@ -183,7 +246,7 @@ class PopUp extends FlxTypedSpriteContainer<FunkinSprite> {
 				return result;
 		}
 		#end
-		return funkinIE.game.PlayState.instance?.noteController?.popupImage(type, details);
+		return PlayState.instance?.noteController?.popupImage(type, details);
 	}
 
 	public function killPoolInstant(pool:Array<FunkinSprite>) {
@@ -214,7 +277,6 @@ class PopUp extends FlxTypedSpriteContainer<FunkinSprite> {
 		comboPool = [];
 		numberPool = [];
 		missPool = [];
-		poolPaths.clear();
 
 		super.destroy();
 	}

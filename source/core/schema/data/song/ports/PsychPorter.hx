@@ -1,7 +1,7 @@
 package core.schema.data.song.ports;
 
 import core.schema.data.song.SongData.EventsData;
-import core.schema.data.song.SongData.NoteData;
+import core.schema.data.song.SongNote;
 
 class PsychPorter implements FormatChartConverter {
 	public function new() {}
@@ -23,7 +23,7 @@ class PsychPorter implements FormatChartConverter {
 
 		var events:Array<EventsData> = [];
 
-		var notes:Array<NoteData> = [];
+		var notes:Array<SongNote> = [];
 		var currentBpm:Float = song.bpm ?? 120;
 		var currentTime:Float = 0.0;
 
@@ -54,19 +54,19 @@ class PsychPorter implements FormatChartConverter {
 
 				if (formatVersion == null) {
 					notes.push({
-						char: isPlayer ? p2 : p1,
-						lane: over ? lane - 4 : lane,
-						time: note[0],
+						c: isPlayer ? p2 : p1,
+						l: over ? lane - 4 : lane,
+						t: note[0],
 						type: 'normal',
-						length: note[2]
+						d: Math.round(note[2])
 					});
 				} else {
 					notes.push({
-						char: over ? p2 : p1,
-						lane: over ? lane - 4 : lane,
-						time: note[0],
+						c: over ? p2 : p1,
+						l: over ? lane - 4 : lane,
+						t: note[0],
 						type: 'normal',
-						length: note[2]
+						d: Math.round(note[2])
 					});
 				}
 
@@ -98,6 +98,7 @@ class PsychPorter implements FormatChartConverter {
 		}
 
 		return {
+			lbase: 1,
 			meta: {
 				song: song.song ?? 'Unknown',
 				bpm: song.bpm ?? 120,

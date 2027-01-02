@@ -461,7 +461,7 @@ class Memory {
 			FlxG.bitmap.removeByKey(file);
 
 		soundSizes.clear();
-		core.schema.data.game.objects.NoteSkinData.NoteSkinDataConfig.clearCache();
+		core.schema.data.game.NoteSkinData.NoteSkinDataConfig.clearCache();
 
 		if (core.graphics.sprites.FunkinSprite.cacheOffsets != null)
 			core.graphics.sprites.FunkinSprite.cacheOffsets.clear();

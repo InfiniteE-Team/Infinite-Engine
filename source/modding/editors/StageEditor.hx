@@ -4,7 +4,7 @@ import haxe.Json;
 import core.api.platforms.DesktopAPI;
 // visual
 import flixel.FlxSprite;
-import core.schema.data.game.objects.StageData;
+import core.schema.data.game.StageData;
 import funkinIE.game.objects.sprites.Stage;
 import funkinIE.game.objects.sprites.Character;
 import funkinIE.game.controllers.CharacterController;

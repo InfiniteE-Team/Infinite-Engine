@@ -1,6 +1,6 @@
 package core.schema.data.song.ports;
 import core.schema.data.song.SongData.EventsData;
-import core.schema.data.song.SongData.NoteData;
+import core.schema.data.song.SongNote;
 
 class LegacyPorter implements FormatChartConverter {
 	public function new () {}
@@ -13,7 +13,7 @@ class LegacyPorter implements FormatChartConverter {
 		var legacy = raw.song;
 		var p1:String = legacy.player1 ?? 'bf';
 		var p2:String = legacy.player2 ?? 'dad';
-		var notes:Array<NoteData> = [];
+		var notes:Array<SongNote> = [];
 		var events:Array<EventsData> = [];
 
 		for (section in (legacy.notes : Array<Dynamic>)) {
@@ -25,11 +25,11 @@ class LegacyPorter implements FormatChartConverter {
 				var lane = Std.int(note[1]);
 				var isP2 = lane > 3;
 				notes.push({
-					char: (isP2 ? !mustHit : mustHit) ? p1 : p2,
-					lane: isP2 ? lane - 4 : lane,
-					time: note[0],
+					c: (isP2 ? !mustHit : mustHit) ? p1 : p2,
+					l: isP2 ? lane - 4 : lane,
+					t: note[0],
 					type: 'normal',
-					length: note[2]
+					d: Math.round(note[2])
 				});
 
 				if (sectionStart == null || note[0] < sectionStart)
@@ -48,6 +48,7 @@ class LegacyPorter implements FormatChartConverter {
 		notes.sort((a, b) -> a.time < b.time ? -1 : 1);
 
 		return {
+			lbase: 1,
 			meta: {song: legacy.song, bpm: legacy.bpm, speed: legacy.speed},
 			gameplay: {
 				chars: [

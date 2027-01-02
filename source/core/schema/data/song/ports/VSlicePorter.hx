@@ -1,6 +1,7 @@
 package core.schema.data.song.ports;
 
 import core.schema.data.song.SongData;
+import core.schema.data.song.SongNote;
 import modding.vslice.VSliceNoteStyles;
 
 class VSlicePorter implements FormatChartConverter {
@@ -46,7 +47,7 @@ class VSlicePorter implements FormatChartConverter {
 				speed = cast Reflect.field(speedObj, speedFields[0]);
 		}
 
-		var notes:Array<NoteData> = [];
+		var notes:Array<SongNote> = [];
 		for (n in rawNotes) {
 			var t:Float = n.t ?? 0.0;
 			var d:Int = n.d ?? 0;
@@ -56,11 +57,11 @@ class VSlicePorter implements FormatChartConverter {
 			var isOpponent = d >= 4;
 
 			notes.push({
-				char: isOpponent ? 'dad' : 'bf',
-				lane: lane,
-				time: t,
+				c: isOpponent ? 'dad' : 'bf',
+				l: lane,
+				t: t,
 				type: 'normal',
-				length: l
+				d: Math.round(l)
 			});
 		}
 		notes.sort((a, b) -> a.time < b.time ? -1 : 1);
@@ -93,6 +94,7 @@ class VSlicePorter implements FormatChartConverter {
 		var vocs:Null<Array<String>> = raw._vocs;
 
 		return {
+			lbase: 1,
 			meta: {
 				song: songName,
 				bpm: bpm,
@@ -142,6 +144,7 @@ class VSlicePorter implements FormatChartConverter {
 
 	private function makeEmpty(song:String, bpm:Float, stage:String, player:String, opponent:String, girlfriend:String):SongData {
 		return {
+			lbase: 1,
 			meta: {
 				song: song,
 				bpm: bpm,

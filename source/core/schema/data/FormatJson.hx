@@ -33,7 +33,7 @@ class FormatJson {
 		return path;
 	}
 
-	public static function getIconDataPlaceholder(?customData:core.schema.data.game.objects.CharacterData.IconData):core.schema.data.game.objects.CharacterData.IconData {
+	public static function getIconDataPlaceholder(?customData:core.schema.data.game.CharacterData.IconData):core.schema.data.game.CharacterData.IconData {
 		if (customData == null) {
 			return {
 				props: null,
@@ -50,7 +50,7 @@ class FormatJson {
 		};
 	}
 
-	public static function getCharDataPlaceholder():core.schema.data.game.objects.CharacterData {
+	public static function getCharDataPlaceholder():core.schema.data.game.CharacterData {
 		return {
 			meta: {
 				isPlayer: true

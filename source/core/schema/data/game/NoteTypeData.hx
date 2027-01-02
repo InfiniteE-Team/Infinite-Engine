@@ -1,7 +1,7 @@
-package core.schema.data.game.objects;
+package core.schema.data.game;
 
 import core.schema.data.extensions.SpriteData.ObjectData;
-import core.schema.data.game.objects.NoteSkinData;
+import core.schema.data.game.NoteSkinData;
 
 typedef NoteTypeData = {
     var ?meta:NoteTypeMeta;

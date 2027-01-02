@@ -3,7 +3,7 @@ package funkinIE.game.objects.sprites.notes;
 import core.graphics.sprites.FunkinSprite;
 import core.schema.data.extensions.SpriteData.ObjectData;
 import core.graphics.shaders.hardcode.RGBShader;
-import core.schema.data.game.objects.NoteSkinData;
+import core.schema.data.game.NoteSkinData;
 
 class NoteSustain extends Note {
 	public var length:Float = 0;

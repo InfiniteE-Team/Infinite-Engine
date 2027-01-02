@@ -4,6 +4,7 @@ import core.schema.data.song.SongConfig;
 import funkinIE.game.PlayState;
 import core.schema.data.song.SongData.EventsData;
 import funkinIE.game.objects.sprites.Character;
+import modding.scripting.events.SongEvent;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end
@@ -305,6 +306,15 @@ class EventManager {
 	}
 
 	function handleEvent(event:EventsData) {
+		#if HSCRIPT_ALLOWED
+		final script = @:privateAccess PlayState.instance?.script;
+		if (script != null) {
+			final ev = script.dispatch('onSongEvent', new SongEvent(event.name, event.arguments, event.time));
+			if (ev.cancelled)
+				return;
+			event = {name: ev.name, arguments: ev.arguments, time: ev.time};
+		}
+		#end
 		switch (event.name) {
 			case 'Change Character':
 				var charId:String = event.arguments.char;

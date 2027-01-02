@@ -1,6 +1,5 @@
 package core;
 
-import core.system.EngineData;
 import core.ui.FPSCounter;
 import openfl.display.Sprite;
 // crash handler

@@ -93,7 +93,6 @@ class Hud extends FlxSpriteContainer {
 		add(healthBar);
 
 		scoreText = new Scoring(0, healthBarY + 40, scriptHUD);
-		add(scoreText);
 
 		icons = new FlxSpriteContainer();
 		if (iconP2 != null)
@@ -101,6 +100,8 @@ class Hud extends FlxSpriteContainer {
 		if (iconP1 != null)
 			icons.add(iconP1);
 		add(icons);
+
+		add(scoreText);
 
 		updateIconPositions(0.016, true);
 

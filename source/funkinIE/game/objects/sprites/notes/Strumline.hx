@@ -3,7 +3,7 @@ package funkinIE.game.objects.sprites.notes;
 import funkinIE.game.PlayState;
 import funkinIE.game.PlayStateConfig;
 import core.schema.data.song.SongConfig;
-import core.schema.data.game.objects.NoteSkinData;
+import core.schema.data.game.NoteSkinData;
 import flixel.group.FlxGroup.FlxTypedGroup;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
@@ -14,14 +14,44 @@ import modding.scripting.ScriptHandler;
  * notes, splashes, and sustains, organized by character.
  */
 class Strumline {
+	/**
+	 * The character ID associated with this strumline.
+	 */
 	public var charId:String;
+
+	/**
+	 * Indicates whether this strumline belongs to the player.
+	 */
 	public var isPlayer:Bool;
 
+	/**
+	 * The black background sprite for the strumline.
+	 */
 	public var blackBack:flixel.FlxSprite;
+
+	/**
+	 * The group of strum notes for this strumline.
+	 */
 	public var strums:FlxTypedGroup<StrumNote> = new FlxTypedGroup<StrumNote>();
+
+	/**
+	 * The group of notes for this strumline.
+	 */
 	public var notes:FlxTypedGroup<Note> = new FlxTypedGroup<Note>();
+
+	/**
+	 * The group of sustain notes for this strumline.
+	 */
 	public var sustains:FlxTypedGroup<NoteSustain> = new FlxTypedGroup<NoteSustain>();
+
+	/**
+	 * The group of note splashes for this strumline.
+	 */
 	public var splashes:FlxTypedGroup<NoteSplash> = new FlxTypedGroup<NoteSplash>();
+
+	/**
+	 * The group of hold splashes for this strumline.
+	 */
 	public var holdsplashes:FlxTypedGroup<HoldSplash> = new FlxTypedGroup<HoldSplash>();
 
 	public var keys:Int = 4;

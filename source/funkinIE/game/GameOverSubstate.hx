@@ -2,7 +2,7 @@ package funkinIE.game;
 
 import funkinIE.game.PlayState;
 import flixel.tweens.FlxTween;
-import core.schema.data.game.objects.CharacterData;
+import core.schema.data.game.CharacterData;
 import funkinIE.game.objects.sprites.Character;
 
 class GameOverSubstate extends states.substates.MusicBeatSubstate {

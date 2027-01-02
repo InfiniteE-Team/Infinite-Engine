@@ -50,14 +50,14 @@ class ModConfig {
 
 	private static function get_title():String {
 		if (modData == null || modData.title == null)
-			return core.system.EngineData.title;
+			return EngineData.title;
 		return modData.title;
 	}
 
 	private static function get_apiMods():String {
 		if (modData == null)
 			return "";
-		return modData.api_version ?? core.system.EngineData.apiMods;
+		return modData.api_version ?? EngineData.apiMods;
 	}
 
 	private static function get_appIconPath():String {
@@ -66,7 +66,7 @@ class ModConfig {
 			if (Paths.exists(modIcon))
 				return modIcon;
 		}
-		return Paths.raw(core.system.EngineData.DEFAULT_ICON + '.png');
+		return Paths.raw(EngineData.DEFAULT_ICON + '.png');
 	}
 
 	public static function loadForMod(modName:String):ModData {

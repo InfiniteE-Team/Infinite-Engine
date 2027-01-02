@@ -1,7 +1,7 @@
 package core.graphics.shaders.hardcode;
 
 import flixel.addons.display.FlxRuntimeShader;
-import core.schema.data.game.objects.NoteSkinData;
+import core.schema.data.game.NoteSkinData;
 
 class RGBShader {
 	static var _src:String = null;

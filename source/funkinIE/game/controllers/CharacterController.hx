@@ -196,7 +196,7 @@ class CharacterController extends FunkinSpriteRegistry {
 					modding.vslice.VSliceHooks.dispatch('onNoteHit', modding.vslice.VSliceHooks.noteEvent('NOTE_HIT', note, 'sick'));
 					#end
 					#if HSCRIPT_ALLOWED
-					charScript?.call("onNoteHitCPU", [note]);
+					charScript?.call("onOpponentHit", [note]);
 					#end
 				} else {
 					#if HSCRIPT_ALLOWED
@@ -227,15 +227,17 @@ class CharacterController extends FunkinSpriteRegistry {
 
 		switch input.processLane(i, strums[i], nc, audio, cfg) {
 			case NoteHit(note):
-				setSing(char, note.direction);
-				char.isMiss = false;
+				if (note.playHitAnim) {
+					setSing(char, note.direction);
+					char.isMiss = false;
+				}
 				#if V_SLICE_SUPPORT
 				modding.vslice.VSliceHooks.dispatch('onNoteHit', modding.vslice.VSliceHooks.noteEvent('NOTE_HIT', note, note.rating));
 				#end
-				if (rating != null)
-					rating.onNoteHitPlayer();
+				if (rating != null && note.countHit)
+					rating.onPlayerHit();
 				#if HSCRIPT_ALLOWED
-				charScript?.call("onNoteHitPlayer", [note]);
+				charScript?.call("onPlayerHit", [note]);
 				#end
 
 			case GhostTap:
@@ -258,7 +260,7 @@ class CharacterController extends FunkinSpriteRegistry {
 		}
 
 		#if HSCRIPT_ALLOWED
-		charScript?.call("postNoteHitPlayer", []);
+		charScript?.call("postPlayerHit", []);
 		#end
 	}
 
@@ -290,6 +292,9 @@ class CharacterController extends FunkinSpriteRegistry {
 					nc.spawnSplash(strums[i], i, note.noteType);
 				setSing(char, note.direction);
 				char.isMiss = false;
+				#if HSCRIPT_ALLOWED
+				scriptMap.get(char.id)?.call("onPlayerHit", [note]);
+				#end
 				#if V_SLICE_SUPPORT
 				modding.vslice.VSliceHooks.dispatch('onNoteHit', modding.vslice.VSliceHooks.noteEvent('NOTE_HIT', note, note.rating));
 				#end
@@ -304,7 +309,7 @@ class CharacterController extends FunkinSpriteRegistry {
 
 	public function getCharMiss(char:Character, noteController:NoteController, strums, i:Int):Void {
 		for (note in noteController.notes.members) {
-			if (note == null || !note.alive || !note.wasMissed || note.wasGoodHit || note.strum != strums[i])
+			if (note == null || !note.alive || !note.wasMissed || note.wasGoodHit || !note.playMissAnim || note.strum != strums[i])
 				continue;
 			if (rating != null)
 				rating.onNoteHitMiss();
@@ -317,8 +322,7 @@ class CharacterController extends FunkinSpriteRegistry {
 			char.singCountTime = 0;
 			cryGf();
 			#if HSCRIPT_ALLOWED
-			var charScript = scriptMap.get(char.id);
-			charScript?.call("onNoteHitMiss", [note]);
+			scriptMap.get(char.id)?.call("onNoteHitMiss", [note]);
 			#end
 		}
 	}
@@ -336,8 +340,7 @@ class CharacterController extends FunkinSpriteRegistry {
 			char.isMiss = true;
 			char.singCountTime = 0;
 			#if HSCRIPT_ALLOWED
-			var charScript = scriptMap.get(char.id);
-			charScript?.call("onNoteHitMiss", []);
+			scriptMap.get(char.id)?.call("onNoteHitMiss", []);
 			#end
 		}
 	}

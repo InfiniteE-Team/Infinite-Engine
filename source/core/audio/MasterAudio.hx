@@ -1,7 +1,5 @@
 package core.audio;
 
-import core.audio.Sound;
-
 class MasterAudio {
 	public static var masterVolume(default, set):Float = 1.0; // wip
 	public static var musicVolume(default, set):Float = 1.0;

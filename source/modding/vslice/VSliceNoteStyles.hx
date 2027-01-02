@@ -1,7 +1,7 @@
 package modding.vslice;
 
 import core.assets.Library;
-import core.schema.data.game.objects.NoteSkinData;
+import core.schema.data.game.NoteSkinData;
 import core.schema.data.extensions.SpriteData.AnimData;
 import core.assets.NoteSkinLoader;
 import modding.vslice.VSlice.*;

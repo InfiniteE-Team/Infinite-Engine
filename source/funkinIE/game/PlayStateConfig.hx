@@ -18,10 +18,21 @@ class PlayStateConfig {
 
 	public var rating:String = "sick";
 	public var isBotplay:Bool = false;
-	// set by scripts for a moment (a minigame), never saved -JloorDev
+
+	/**
+	 * Indicates whether auto-play is enabled.
+	 */
 	public var autoPlay:Bool = false;
+
+	/**
+	 * Indicates whether input is locked.
+	 */
 	public var inputLocked:Bool = false;
 
+	/**
+	 * Indicates whether osu! mode is enabled, 
+	 * this is a game mode consisting only of strumlines and notes.
+	 */
 	public var osuMode:Bool = false;
 
 	// states

@@ -1,7 +1,7 @@
 package modding.vslice.format;
 
 import modding.vslice.VSliceUtil;
-import core.schema.data.game.objects.CharacterData;
+import core.schema.data.game.CharacterData;
 
 class VSliceFormat implements InterfaceFormat {
 	static var registered:Bool = false;

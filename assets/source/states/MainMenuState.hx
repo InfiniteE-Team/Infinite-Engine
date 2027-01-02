@@ -1,4 +1,4 @@
-import core.system.EngineData;
+import core.EngineData;
 import funkinIE.menus.options.OptionsMenuSubstate;
 import flixel.text.FlxTextBorderStyle;
 

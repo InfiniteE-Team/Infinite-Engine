@@ -3,7 +3,7 @@ package funkinIE.game.objects.sprites.hud;
 import flixel.math.FlxMath;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
-import core.schema.data.game.objects.CharacterData;
+import core.schema.data.game.CharacterData;
 
 class Icon extends modding.scripting.types.sprites.ScriptedSprite {
 	/**

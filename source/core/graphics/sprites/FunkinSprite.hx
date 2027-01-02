@@ -220,30 +220,29 @@ class FunkinSprite extends animate.FlxAnimate {
 
 	public function addAnim(name:String, prefix:String, fps:Float = 24, looped:Bool = true, ?indices:Array<Int>):Void {
 		var hasIndices:Bool = indices != null && indices.length > 0;
+		var isSymbol = false;
+		if (frames is FlxAnimateFrames)
+			isSymbol = hasFrameLabel(prefix) || cast(frames, FlxAnimateFrames).getSymbol(prefix) != null;
 
-		if (isAnimate) {
-			if (hasIndices) {
-				if (hasFrameLabel(prefix))
+		if (isSymbol) {
+			if (hasFrameLabel(prefix)) {
+				if (hasIndices)
 					this.anim.addByFrameLabelIndices(name, prefix, indices, fps, looped);
 				else
-					this.anim.addBySymbolIndices(name, prefix, indices, fps, looped);
-			} else {
-				if (hasFrameLabel(prefix)) {
 					this.anim.addByFrameLabel(name, prefix, fps, looped);
-				} else {
-					this.anim.addBySymbol(name, prefix, fps, looped);
-				}
-			}
-		} else {
-			if (hasIndices) {
-				if (prefix != null && prefix != "") {
-					animation.addByIndices(name, prefix, indices, "", fps, looped);
-				} else {
-					animation.add(name, indices, Std.int(fps), looped);
-				}
 			} else {
-				animation.addByPrefix(name, prefix, fps, looped);
+				if (hasIndices)
+					this.anim.addBySymbolIndices(name, prefix, indices, fps, looped);
+				else
+					this.anim.addBySymbol(name, prefix, fps, looped);
 			}
+		} else if (hasIndices) {
+			if (prefix != null && prefix != "")
+				animation.addByIndices(name, prefix, indices, "", fps, looped);
+			else
+				animation.add(name, indices, Std.int(fps), looped);
+		} else {
+			animation.addByPrefix(name, prefix, fps, looped);
 		}
 	}
 
@@ -324,10 +323,10 @@ class FunkinSprite extends animate.FlxAnimate {
 			merged.set(animPath, true);
 
 			var extra = Paths.getAnimated(joinPath(path, animPath));
-			if (extra == null || !(extra is FlxAnimateFrames))
+			if (extra == null || !(extra is FlxAtlasFrames))
 				continue;
 
-			animateFrames.addAtlas(cast(extra, FlxAnimateFrames));
+			animateFrames.addAtlas(cast extra);
 		}
 	}
 

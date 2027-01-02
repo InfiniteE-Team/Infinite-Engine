@@ -1,6 +1,6 @@
 package modding.vslice;
 
-import core.schema.data.game.objects.StageData;
+import core.schema.data.game.StageData;
 import core.schema.data.extensions.SpriteData.AnimData;
 import modding.vslice.VSlice.*;
 

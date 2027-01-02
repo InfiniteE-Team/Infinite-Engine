@@ -3,7 +3,7 @@ package core.audio.visualizer;
 import flixel.math.FlxMath;
 import flixel.sound.FlxSound;
 import lime.utils.Int16Array;
-import core.schema.interfaces.VisualizerAudioInfo;
+import core.schema.data.engine.VisualizerAudioInfo;
 
 class Analyzer {
 	public var snd:FlxSound;

@@ -1,6 +1,43 @@
 {
     "name": "Funkin' Combo",
     "useTimingScore": true,
+    "skin": {
+        "rating": {
+            "scale": [
+                0.62,
+                0.62
+            ],
+            "position": [
+                -160,
+                -90
+            ]
+        },
+        "numbers": {
+            "path": "nums/digit-",
+            "scale": [
+                0.38,
+                0.38
+            ],
+            "position": [
+                -150,
+                0
+            ],
+            "spacing": 32,
+            "minCombo": 10,
+            "minDigits": 3
+        },
+        "miss": {
+            "path": "miss",
+            "scale": [
+                0.62,
+                0.62
+            ],
+            "position": [
+                -145,
+                -90
+            ]
+        }
+    },
     "ratings": [
         {
             "name": "sick",

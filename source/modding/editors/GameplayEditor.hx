@@ -5,7 +5,7 @@ import core.graphics.Camera;
 import flixel.util.FlxColor;
 import funkinIE.game.audio.SongAudio;
 import core.schema.data.song.SongConfig;
-import core.schema.data.song.SongData.NoteDataUtil;
+import core.schema.data.song.SongNote;
 import flixel.addons.display.FlxGridOverlay;
 import funkinIE.game.controllers.events.EventManager;
 import funkinIE.game.objects.sprites.Subtitle;
@@ -870,7 +870,7 @@ class GameplayEditor extends MusicBeatState {
 				continue;
 
 			try {
-				var skinData:core.schema.data.game.objects.NoteSkinData = NoteSkinLoader.read(skin, 'strumnotes');
+				var skinData:core.schema.data.game.NoteSkinData = NoteSkinLoader.read(skin, 'strumnotes');
 				if (skinData == null)
 					continue;
 
@@ -2067,9 +2067,9 @@ class GameplayEditor extends MusicBeatState {
 			} else
 				Reflect.setField(gameplayCopy, 'ownEvents', true);
 
-			var lbase:Float = SONG.lbase > 0 ? SONG.lbase : 27500.0 / 1001.0;
-			var v2Notes = NoteDataUtil.toV2(SONG.songData.notes, lbase);
-			Reflect.setField(chartCopy, 'notes', v2Notes);
+			var lbase:Float = 1;
+			var notes = SONG.songData.notes;
+			Reflect.setField(chartCopy, 'notes', notes);
 			Reflect.setField(chartCopy, 'lbase', lbase);
 			sys.io.File.saveContent(path, haxe.Json.stringify(chartCopy));
 

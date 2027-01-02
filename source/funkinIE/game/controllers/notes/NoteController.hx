@@ -7,18 +7,20 @@ import core.schema.data.song.SongConfig;
 import funkinIE.game.audio.SongAudio;
 import funkinIE.game.PlayStateConfig;
 // note
-import core.schema.data.game.objects.NoteSkinData;
+import core.schema.data.game.NoteSkinData;
+import core.schema.data.game.NoteTypeData;
 import funkinIE.game.objects.sprites.notes.*;
 import core.assets.NoteSkinLoader;
 // rating
 import funkinIE.game.controllers.RatingJudge;
-import core.schema.data.game.objects.RatingData;
+import core.schema.data.game.RatingData;
 // controllers
 import funkinIE.game.controllers.CharacterController;
 import funkinIE.game.controllers.InputController;
 // flixel idk
 import flixel.group.FlxGroup.FlxTypedGroup;
 // modding
+import modding.scripting.events.CancellableEvent;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end
@@ -67,7 +69,7 @@ class NoteController {
 	public inline function getMissScore()
 		return judge.getMissScore();
 
-	var noteTypeCache:Map<String, core.schema.data.game.objects.NoteTypeData> = new Map();
+	var noteTypeCache:Map<String, core.schema.data.game.NoteTypeData> = new Map();
 
 	var daSong:SongConfig = new SongConfig();
 	var charMap:Map<String, CharDataJson> = new Map();
@@ -112,6 +114,13 @@ class NoteController {
 			if (sl.isPlayer)
 				return sl.input;
 		return strumlines.length > 0 ? strumlines[strumlines.length - 1].input : new funkinIE.game.controllers.InputController();
+	}
+
+	public function dispatchEvent<T:CancellableEvent>(hook:String, event:T):T {
+		#if HSCRIPT_ALLOWED
+		scriptNC.dispatch(hook, event);
+		#end
+		return event;
 	}
 
 	public function new(daSong:SongConfig, isDownscroll:Bool, isGhostTapping:Bool, script:ScriptHandler, playStateConfig:PlayStateConfig,
@@ -752,13 +761,15 @@ class NoteController {
 		return result;
 	}
 
-	function getNoteTypeData(noteType:String):Null<core.schema.data.game.objects.NoteTypeData> {
+	function getNoteTypeData(noteType:String):Null<NoteTypeData> {
 		if (noteType == null || noteType == 'normal' || noteType == '')
 			return null;
 		if (noteTypeCache.exists(noteType))
 			return noteTypeCache.get(noteType);
+
 		var path = Paths.json('game/notetypes/$noteType');
-		var data:core.schema.data.game.objects.NoteTypeData = path != null ? FormatJson.readJson(path) : null;
+
+		var data:NoteTypeData = path != null ? FormatJson.readJson(path) : null;
 		noteTypeCache.set(noteType, data);
 		return data;
 	}
@@ -775,8 +786,10 @@ class NoteController {
 			return;
 		note.wasMissed = true;
 		note.alpha = 0.4;
-		charController?.playMissAnim(note.direction);
-		note.strumline?.input.applyMiss(playStateConfig, this, songAudio);
+		final event = note.strumline?.input.applyMiss(playStateConfig, this, songAudio, note);
+		note.playMissAnim = event?.playAnim ?? true;
+		if (note.playMissAnim)
+			charController?.playMissAnim(note.direction);
 	}
 
 	public function destroy():Void {

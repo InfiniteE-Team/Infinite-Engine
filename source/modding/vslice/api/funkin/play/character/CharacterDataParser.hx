@@ -1,7 +1,7 @@
 package funkin.play.character;
 
 import funkinIE.game.objects.sprites.Character;
-import core.schema.data.game.objects.CharacterData;
+import core.schema.data.game.CharacterData;
 
 class CharacterDataParser {
 	public static function fetchCharacter(id:String):Dynamic

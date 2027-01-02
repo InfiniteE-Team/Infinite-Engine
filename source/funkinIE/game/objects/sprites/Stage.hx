@@ -2,7 +2,7 @@ package funkinIE.game.objects.sprites;
 
 import flixel.FlxBasic;
 import core.graphics.sprites.FunkinSprite;
-import core.schema.data.game.objects.StageData;
+import core.schema.data.game.StageData;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import funkinIE.game.controllers.CharacterController;
 #if HSCRIPT_ALLOWED

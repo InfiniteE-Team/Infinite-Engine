@@ -1,6 +1,7 @@
 package core.schema.data.song;
 
 import core.assets.Library;
+import core.schema.data.FormatJson2Obj;
 import modding.vslice.format.VSliceFormat;
 import modding.vslice.VSliceUtil;
 
@@ -16,9 +17,7 @@ class SongConfig {
 
 	public var chars:Array<SongData.CharDataJson> = [];
 
-	public var noteLane:Int = 0;
 	public var noteSkin:String = 'default';
-	public var noteTime:Float = 0;
 
 	public var strumsVisible:Bool = true;
 
@@ -31,6 +30,20 @@ class SongConfig {
 	public var absolutePath:String = null;
 
 	public function new() {}
+
+	function applyData():Void {
+		SongNote.toMs(songData.notes, songData.lbase);
+		songData.lbase = lbase = 1;
+		songName = songData.meta.song ?? 'Fresh';
+		bpmSong = songData.meta.bpm ?? 120;
+		speed = songData.meta.speed ?? 1.2;
+		needVoices = songData.meta.needVoices ?? true;
+		stage = songData.meta.stage ?? 'stage';
+		countdown = songData.meta.countdown ?? 'default';
+		instPrefix = songData.meta.instPrefix ?? '';
+		vocPrefix = songData.meta.vocPrefix ?? '';
+		vocs = songData.meta.vocs ?? [];
+	}
 
 	public function configSong(songFolder:String, diff:String) {
 		var osuPath:String = null;
@@ -64,12 +77,7 @@ class SongConfig {
 			nativeMeta = raw.meta != null;
 			nativeChart = raw.gameplay != null;
 			var converted = ChartPorter.tryConvert(raw, diff, meta);
-			songData = converted ?? cast raw;
-
-			if (raw.lbase != null) {
-				lbase = cast raw.lbase;
-				SongData.NoteDataUtil.normalize(songData.notes, lbase);
-			}
+			songData = converted ?? (nativeMeta ? FormatJson2Obj.readSong(Paths.json(baseFile)) : null) ?? cast raw;
 
 			Console.log('SongData: load Song path: $baseFile');
 		}
@@ -80,20 +88,7 @@ class SongConfig {
 		applyExternalMeta(rel -> Library.findLib('game/songs/$songFolder/$rel'), diff, nativeMeta);
 		loadSeparateEvents(rel -> Library.findLib('game/songs/$songFolder/$rel'), diff, nativeChart);
 
-		songName = songData.meta.song ?? 'Fresh';
-		bpmSong = songData.meta.bpm ?? 120;
-		speed = songData.meta.speed ?? 1.2;
-		needVoices = songData.meta.needVoices ?? true;
-		stage = songData.meta.stage ?? 'stage';
-		countdown = songData.meta.countdown ?? 'default';
-		instPrefix = songData.meta.instPrefix ?? '';
-		vocPrefix = songData.meta.vocPrefix ?? '';
-		vocs = songData.meta.vocs ?? [];
-
-		for (note in songData.notes) {
-			noteLane = note.lane ?? 0;
-			noteTime = note.time ?? 0;
-		}
+		applyData();
 
 		RhythmCore.changeBPM(bpmSong);
 
@@ -163,7 +158,7 @@ class SongConfig {
 			nativeMeta = raw.meta != null;
 			nativeChart = raw.gameplay != null;
 			var converted = ChartPorter.tryConvert(raw, diff, null);
-			songData = converted ?? cast raw;
+			songData = converted ?? (nativeMeta ? FormatJson2Obj.readSong(chartPath) : null) ?? cast raw;
 		}
 
 		if (songData == null)
@@ -173,15 +168,7 @@ class SongConfig {
 
 		loadSeparateEvents(rel -> '$folderPath/$rel', diff, nativeChart);
 
-		songName = songData.meta.song ?? 'Fresh';
-		bpmSong = songData.meta.bpm ?? 120;
-		speed = songData.meta.speed ?? 1.2;
-		needVoices = songData.meta.needVoices ?? true;
-		stage = songData.meta.stage ?? 'stage';
-		countdown = songData.meta.countdown ?? 'default';
-		instPrefix = songData.meta.instPrefix ?? '';
-		vocPrefix = songData.meta.vocPrefix ?? '';
-		vocs = songData.meta.vocs ?? null;
+		applyData();
 
 		RhythmCore.changeBPM(bpmSong);
 		chars = songData.gameplay.chars;

@@ -2,6 +2,7 @@ package core.schema.data.song.ports;
 
 import sys.io.File;
 import core.schema.data.song.SongData;
+import core.schema.data.song.SongNote;
 
 class OsuPorter implements FormatChartConverter {
 	static final PLAYER_CHAR:String = 'bf';
@@ -94,7 +95,7 @@ class OsuPorter implements FormatChartConverter {
 		if (firstBpmMs > 0)
 			bpm = 60000.0 / firstBpmMs;
 
-		var notes:Array<NoteData> = numCols == 8 ? parseHitObjectsSplit(hitObjects) : parseHitObjects(hitObjects);
+		var notes:Array<SongNote> = numCols == 8 ? parseHitObjectsSplit(hitObjects) : parseHitObjects(hitObjects);
 
 		notes.sort((a, b) -> a.time < b.time ? -1 : 1);
 
@@ -127,6 +128,7 @@ class OsuPorter implements FormatChartConverter {
 			];
 
 		return {
+			lbase: 1,
 			meta: {
 				song: title,
 				bpm: bpm,
@@ -143,8 +145,8 @@ class OsuPorter implements FormatChartConverter {
 	}
 
 	// 4K: lanes 0-3, all player
-	static function parseHitObjects(lines:Array<String>):Array<NoteData> {
-		var notes:Array<NoteData> = [];
+	static function parseHitObjects(lines:Array<String>):Array<SongNote> {
+		var notes:Array<SongNote> = [];
 
 		for (line in lines) {
 			var parts = line.split(',');
@@ -164,11 +166,11 @@ class OsuPorter implements FormatChartConverter {
 			var length:Float = parseLongNoteLength(parts, type, time);
 
 			notes.push({
-				char: PLAYER_CHAR,
-				lane: lane,
-				time: time,
+				c: PLAYER_CHAR,
+				l: lane,
+				t: time,
 				type: 'normal',
-				length: length
+				d: Math.round(length)
 			});
 		}
 
@@ -176,8 +178,8 @@ class OsuPorter implements FormatChartConverter {
 	}
 
 	// 8K: lanes 0-3 → opponent, lanes 4-7 → player (remapped to 0-3)
-	static function parseHitObjectsSplit(lines:Array<String>):Array<NoteData> {
-		var notes:Array<NoteData> = [];
+	static function parseHitObjectsSplit(lines:Array<String>):Array<SongNote> {
+		var notes:Array<SongNote> = [];
 
 		for (line in lines) {
 			var parts = line.split(',');
@@ -200,11 +202,11 @@ class OsuPorter implements FormatChartConverter {
 			var length:Float = parseLongNoteLength(parts, type, time);
 
 			notes.push({
-				char: charId,
-				lane: lane,
-				time: time,
+				c: charId,
+				l: lane,
+				t: time,
 				type: 'normal',
-				length: length
+				d: Math.round(length)
 			});
 		}
 

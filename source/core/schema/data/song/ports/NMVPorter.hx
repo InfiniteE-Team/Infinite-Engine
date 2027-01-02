@@ -56,7 +56,7 @@ class NMVPorter implements FormatChartConverter {
 		];
 
 		// Format: [time, lane, length, type:String, ?altAnim:Bool]
-		var notes:Array<SongData.NoteData> = [];
+		var notes:Array<core.schema.data.song.SongNote> = [];
 		var sections:Array<Dynamic> = cast s.notes ?? [];
 		var keyCount:Int = s.keys ?? 4;
 
@@ -84,10 +84,10 @@ class NMVPorter implements FormatChartConverter {
 				}
 
 				notes.push({
-					char: charId,
-					lane: lane,
-					time: time,
-					length: length,
+					c: charId,
+					l: lane,
+					t: time,
+					d: Math.round(length),
 					type: noteType
 				});
 			}
@@ -96,6 +96,7 @@ class NMVPorter implements FormatChartConverter {
 		var events:Array<SongData.EventsData> = convertPsychEvents(cast s.events ?? []);
 
 		return {
+			lbase: 1,
 			meta: meta,
 			gameplay: {chars: chars, events: events},
 			notes: notes

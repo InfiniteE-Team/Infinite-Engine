@@ -1,7 +1,7 @@
 package funkinIE.cutscenes;
 
 import core.graphics.sprites.FunkinSprite;
-import core.schema.data.game.objects.DialogueData;
+import core.schema.data.game.DialogueData;
 
 class DialogueState extends flixel.group.FlxSpriteContainer {
 	// dialogues for time

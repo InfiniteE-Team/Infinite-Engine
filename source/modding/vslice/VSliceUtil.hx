@@ -1,7 +1,7 @@
 package modding.vslice;
 
 import modding.vslice.format.InterfaceFormat;
-import core.schema.data.game.objects.CharacterData;
+import core.schema.data.game.CharacterData;
 
 class VSliceUtil {
 	static var list:Array<InterfaceFormat> = [];

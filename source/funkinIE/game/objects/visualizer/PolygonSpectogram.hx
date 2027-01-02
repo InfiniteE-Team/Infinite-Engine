@@ -1,6 +1,6 @@
 package funkinIE.game.objects.visualizer;
 
-import core.schema.interfaces.VisualizerAudioInfo;
+import core.schema.data.engine.VisualizerAudioInfo;
 import flixel.sound.FlxSound;
 import lime.utils.Int16Array;
 import core.schema.enums.VisualizerType;

@@ -13,7 +13,7 @@ import flixel.addons.display.FlxBackdrop;
 import funkinIE.menus.objects.CardFreeplay;
 import core.schema.data.song.SongConfig;
 import core.schema.data.menus.FreeplayData;
-import core.schema.data.game.objects.CharacterData;
+import core.schema.data.game.CharacterData;
 
 class FreeplayState extends MusicBeatState {
 	public static var curSelected:Int = 0;

@@ -1,4 +1,4 @@
-package core.schema.data.game.objects;
+package core.schema.data.game;
 
 import core.schema.data.extensions.AudioData;
 import core.schema.data.extensions.SpriteData.ObjectData;

@@ -1,7 +1,7 @@
 package funkinIE.game.controllers;
 
 import funkinIE.game.objects.sprites.notes.Note;
-import core.schema.data.game.objects.RatingData;
+import core.schema.data.game.RatingData;
 #if HSCRIPT_ALLOWED
 import modding.scripting.ScriptHandler;
 #end

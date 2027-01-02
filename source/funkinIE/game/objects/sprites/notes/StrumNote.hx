@@ -2,7 +2,7 @@ package funkinIE.game.objects.sprites.notes;
 
 import core.schema.data.extensions.SpriteData.ObjectData;
 import core.graphics.shaders.hardcode.RGBShader;
-import core.schema.data.game.objects.NoteSkinData;
+import core.schema.data.game.NoteSkinData;
 import core.graphics.sprites.FunkinSprite;
 
 class StrumNote extends FunkinSprite {

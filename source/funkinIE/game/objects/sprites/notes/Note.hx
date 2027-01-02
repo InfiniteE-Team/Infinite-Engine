@@ -4,7 +4,7 @@ import core.schema.data.extensions.SpriteData.ObjectData;
 import core.graphics.sprites.FunkinSprite;
 import funkinIE.game.controllers.notes.NoteController;
 import core.graphics.shaders.hardcode.RGBShader;
-import core.schema.data.game.objects.NoteSkinData;
+import core.schema.data.game.NoteSkinData;
 
 class Note extends FunkinSprite {
 	public var noteType:String = 'normal';
@@ -34,6 +34,10 @@ class Note extends FunkinSprite {
 	private var noteSkinData:NoteSkinData = null;
 
 	public var wasMissed:Bool = false;
+
+	public var countHit:Bool = true;
+	public var playHitAnim:Bool = true;
+	public var playMissAnim:Bool = true;
 
 	var lastAnimForShader:String = '';
 
@@ -65,6 +69,9 @@ class Note extends FunkinSprite {
 		mustPress = false;
 		tooLate = false;
 		wasMissed = false;
+		countHit = true;
+		playHitAnim = true;
+		playMissAnim = true;
 		rating = 'sick';
 		strum = null;
 		noteControl = null;

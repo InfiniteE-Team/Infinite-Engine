@@ -27,6 +27,7 @@ class EaseUtil {
 			case 'sineInOut': FlxEase.sineInOut;
 			case "cubeOut": FlxEase.cubeOut;
 			case "quartOut": FlxEase.quartOut;
+			case "stepped": core.util.EaseUtil.stepped(2);
 			default: FlxEase.linear;
 		}
 	}

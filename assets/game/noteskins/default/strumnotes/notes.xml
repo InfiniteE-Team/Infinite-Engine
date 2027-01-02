@@ -1,9 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TextureAtlas imagePath="notes.png">
-	<!-- Created with Adobe Animate version 24.0.12.3 -->
+	<!-- Created with Adobe Animate version 22.0.5.191 -->
 	<!-- http://www.adobe.com/products/animate.html -->
-	<SubTexture name="blue0000" x="0" y="0" width="157" height="154"/>
-	<SubTexture name="green0000" x="159" y="0" width="157" height="154"/>
-	<SubTexture name="purple0000" x="0" y="156" width="154" height="157"/>
-	<SubTexture name="red0000" x="156" y="156" width="154" height="157"/>
+	<!-- Sparrow-EX v0.0.1 -->
+	<SubTexture name="noteDown0000" x="3" y="3" width="157" height="154" frameX="0" frameY="0" frameWidth="157" frameHeight="154" rotated="false"/>
+	<SubTexture name="noteLeft0000" x="3" y="160" width="154" height="157" frameX="0" frameY="0" frameWidth="154" frameHeight="157" rotated="false"/>
+	<SubTexture name="noteRight0000" x="160" y="163" width="157" height="154" frameX="0" frameY="0" frameWidth="154" frameHeight="157" rotated="true"/>
+	<SubTexture name="noteUp0000" x="163" y="3" width="154" height="157" frameX="0" frameY="0" frameWidth="157" frameHeight="154" rotated="true"/>
 </TextureAtlas>

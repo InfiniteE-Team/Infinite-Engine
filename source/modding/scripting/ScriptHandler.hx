@@ -3,6 +3,7 @@ package modding.scripting;
 import haxe.io.Path;
 import hxscript.Script;
 import hxscript.error.Sink;
+import modding.scripting.events.CancellableEvent;
 import modding.scripting.interp.GameInterp;
 #if LUA_ALLOWED
 import modding.scripting.lua.LuaScript;
@@ -127,6 +128,21 @@ class ScriptHandler {
 				return true;
 		#end
 		return false;
+	}
+
+	public function dispatch<T:CancellableEvent>(hook:ScriptHooks, event:T):T {
+		if (!hasScripts)
+			return event;
+
+		for (fn in resolveHookFns(hook))
+			if (safeCall(fn.script, fn.fun, [event]) == true)
+				event.cancel();
+		#if LUA_ALLOWED
+		for (lua in luaScripts)
+			if (callLua(lua, hook, [event]) == true)
+				event.cancel();
+		#end
+		return event;
 	}
 
 	#if LUA_ALLOWED

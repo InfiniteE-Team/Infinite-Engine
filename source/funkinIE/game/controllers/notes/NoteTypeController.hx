@@ -29,7 +29,7 @@ class NoteTypeController {
 	}
 
 	public function onNoteHit(note:Note):Void {
-		if (note == null || note.noteType == null) return;
+		if (note == null || note.noteType == null)
 			return;
 		var handler = handlers.get(note.noteType);
 		if (handler != null)
@@ -45,7 +45,7 @@ class NoteTypeController {
 	}
 
 	public function onNoteGenerate(note:Note):Void {
-		if (note == null || note.noteType == null) return;
+		if (note == null || note.noteType == null)
 			return;
 		var handler = handlers.get(note.noteType);
 		if (handler != null)

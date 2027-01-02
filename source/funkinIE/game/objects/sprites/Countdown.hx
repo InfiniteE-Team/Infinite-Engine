@@ -3,7 +3,7 @@ package funkinIE.game.objects.sprites;
 import flixel.util.FlxTimer;
 import flixel.tweens.FlxTween;
 import core.graphics.sprites.FunkinSprite;
-import core.schema.data.game.objects.CountdownData;
+import core.schema.data.game.CountdownData;
 import core.assets.NoteSkinLoader;
 import flixel.group.FlxSpriteContainer;
 import core.schema.data.extensions.AudioData;

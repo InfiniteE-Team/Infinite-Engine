@@ -1,8 +1,8 @@
-package core.schema.data.game.objects;
+package core.schema.data.game;
 
 import core.schema.enums.ElementType;
 import core.schema.data.extensions.AudioData;
-import core.schema.data.game.objects.StageData.StageElement;
+import core.schema.data.game.StageData.StageElement;
 import core.schema.data.extensions.SpriteData.ObjectData;
 
 typedef DialogueData = {

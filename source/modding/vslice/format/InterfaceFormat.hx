@@ -1,6 +1,6 @@
 package modding.vslice.format;
 
-import core.schema.data.game.objects.CharacterData;
+import core.schema.data.game.CharacterData;
 
 interface InterfaceFormat {
 	public function isActive():Bool;

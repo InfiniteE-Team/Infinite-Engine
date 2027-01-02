@@ -4,7 +4,7 @@ import flixel.sound.FlxSound;
 import lime.utils.Int16Array;
 import core.audio.visualizer.Analyzer;
 import core.schema.enums.VisualizerType;
-import core.schema.interfaces.VisualizerAudioInfo;
+import core.schema.data.engine.VisualizerAudioInfo;
 import core.schema.enums.Orientation;
 import flixel.util.FlxColor;
 import flixel.math.FlxMath;

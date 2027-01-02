@@ -59,8 +59,6 @@ class Library {
 		Memory.clearModCache();
 		ModsRegistry.mods = getAvailableMods();
 
-		trace('Mods scan -> cwd: ${Sys.getCwd()} | found: ${ModsRegistry.mods}');
-
 		var savedMod:String = SaveData.data.currentMod;
 		if (savedMod != null && savedMod != '' && ModsRegistry.mods.contains(savedMod)) {
 			ModsRegistry.currentMod = savedMod;

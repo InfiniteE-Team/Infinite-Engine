@@ -1,7 +1,5 @@
 package core.audio;
 
-import flixel.tweens.FlxTween;
-import flixel.tweens.FlxEase;
 import flixel.sound.filters.FlxFilteredSound;
 
 /**

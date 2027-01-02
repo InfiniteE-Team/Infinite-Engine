@@ -1,7 +1,7 @@
 package core.assets.loading;
 
 import core.schema.data.song.SongConfig;
-import core.schema.data.game.objects.*;
+import core.schema.data.game.*;
 import core.schema.data.extensions.SpriteData.AnimData;
 import core.assets.NoteSkinLoader;
 

@@ -6,7 +6,7 @@ import modding.vslice.VSliceHooks;
 #end
 import core.graphics.sprites.FunkinSprite;
 import flixel.group.FlxGroup.FlxTypedGroup;
-import core.schema.data.game.objects.CharacterData;
+import core.schema.data.game.CharacterData;
 
 class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 	public var curCharacter:String = 'infinite';
@@ -312,7 +312,7 @@ class Character extends modding.scripting.types.sprites.ScriptedSpriteGroup {
 			return;
 
 		#if HSCRIPT_ALLOWED
-		if (script.callCancellable('onDance', []))
+		if (script.callCancellable('onDance', [isDancing]))
 			return;
 		#end
 
